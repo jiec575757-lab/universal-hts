@@ -80,13 +80,13 @@ Stage 6  Audit & Delivery ───── Approximation sensitivity (ISPIN/SOC/v
 
 ---
 
-## Engineering Highlights (`v2.0.0`)
+## Engineering Highlights (`v2.1.0` — Audit-Hardened)
 
-- **4 Built-In Evaluator Plugins**: `builtin_demo` (zero-dependency dry run), `ase_mlip` (EMT / LJ / MatterSim / MACE real relaxation), `vasp_hpc` (`ICORELEVEL=1`, `LORBIT=11`, auto `ALGO=All` retry & `WAVECAR`/`CHGCAR` hygiene), `qe_hpc` (`pw.x` `disk_io='none'` & `tmp_out` cleanup) — or drop in any custom `BaseHTSEvaluator` Python file.
-- **Zero-Dependency Live Web & Offline HTML Dashboard**: Run `run_hts.py dashboard --project <slug>` for a live browser dashboard (7-stage progress strip, funnel attrition bars, sentinel calibration KPIs, hard QA traffic lights, discovered polymorph switches, searchable material table), or `--export-html qa/dashboard.html` on headless HPC clusters.
-- **Production Slurm Array Generator**: `run_hts.py submit` emits ready-to-submit `.slurm` array scripts with node-local `/tmp` scratch isolation, `trap` cleanup, PMI/MPI env stripping, and per-material JSON checkpoint resumption.
-- **Automated Scientific Audit**: `run_hts.py report` automatically discovers same-composition polymorph switches, gray-zone counts, and writes a reviewer-grade `qa/audit_log.md`.
-- **Pinned Release `.zip`**: Every Git tag automatically validates, tests, and publishes a clean `universal-hts-<version>.zip` to GitHub Releases.
+- **Strict Physical-Metric Contracts (`MetricContractError`)**: Every evaluator explicitly declares `SUPPORTED_METRICS` (`ase_mlip`: `energy_per_atom_eV`; `vasp_hpc`/`qe_hpc`: `band_gap_eV`, `total_energy_eV`; `builtin_demo`: `--allow-demo` dry-run only). Static DFT plugins can NEVER mislabel a band gap as polarization or thermal conductivity, and scaffolded `evaluator.py` skeletons raise `NotImplementedError` until real domain physics is wired.
+- **Stoichiometry + Geometry Pool Deduplication**: Stage 0 deduplicates on `(exact_stoichiometry, spacegroup, nprim)` plus rotation/translation-invariant lattice & periodic pair-distance signatures — preserving distinct stoichiometries (e.g., `Si2O3` vs `Si3O2`) and same-spacegroup polymorphs.
+- **Non-Vacuous Sentinel & Missing-Field-Strict QA Gates**: Empty/unlabeled sentinel sets fail calibration; `run_hts.py funnel` checks the Stage 1 sentinel gate before launching; Stage 3 QA (`G0–G5`) fails on missing `min_dmin_ratio` or `max_strain_pct` while properly distinguishing cleanly Tier-1-filtered rows from Tier-2 failures.
+- **Fingerprint-Validated Atomic Checkpoints & Deferred Multi-Shard Merge**: Checkpoints bind SHA-256 hashes of `(recipe, evaluator version/source, CIF bytes, mode)` via atomic `os.replace()`. Multi-shard Slurm runs write lock-free per-material files merged atomically by `run_hts.py merge`.
+- **Zero-Dependency Dashboard, Audit Report & Pinned Release `.zip`**: Interactive live Web / offline HTML dashboard, automatic polymorph switch discovery (`qa/audit_log.md`), and automated GitHub Releases packaging. *(Deep Wannier decomposition, nested `chemsys` Group-CV modeling, and PRL vector figures are delegated to companion skills in [`matphys-skills`](https://github.com/jiec575757-lab/matphys-skills).)*
 
 ---
 

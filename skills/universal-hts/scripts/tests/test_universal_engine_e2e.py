@@ -45,7 +45,7 @@ def test_end_to_end_pool_funnel_and_hard_qa(tmp_path):
     assert len(kept_rows) == 2
     assert len(dropped_rows) == 1 and dropped_rows[0]["reason"] == "METALLIC_ALLOY"
 
-    # Stage 2: Sharded Multi-Tier Funnel (run across 2 shards using builtin_demo evaluator)
+    # Stage 2: Sharded Multi-Tier Funnel (run across 2 shards using builtin_demo evaluator + explicit merge)
     funnel_dir = tmp_path / "funnel"
     for sid in (1, 2):
         pf = subprocess.run(
@@ -54,6 +54,8 @@ def test_end_to_end_pool_funnel_and_hard_qa(tmp_path):
                 "--recipe", str(recipe_p),
                 "--pool", str(clean_csv),
                 "--evaluator", "builtin_demo",
+                "--allow-demo",
+                "--skip-sentinel-gate",
                 "--out-dir", str(funnel_dir),
                 "--shard-id", str(sid),
                 "--num-shards", "2",
@@ -61,6 +63,12 @@ def test_end_to_end_pool_funnel_and_hard_qa(tmp_path):
             text=True, capture_output=True,
         )
         assert pf.returncode == 0
+
+    pm = subprocess.run(
+        [sys.executable, str(RUN_HTS), "merge", "--out-dir", str(funnel_dir)],
+        text=True, capture_output=True,
+    )
+    assert pm.returncode == 0
 
     master_csv = funnel_dir / "funnel_master.csv"
     master_rows = list(csv.DictReader(master_csv.open(encoding="utf-8")))

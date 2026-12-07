@@ -1,6 +1,7 @@
-"""Pluggable BaseHTSEvaluator contract and dynamic plugin loader for universal-hts."""
+"""Pluggable BaseHTSEvaluator contract with strict physical-metric validation and dynamic plugin loader."""
 from __future__ import annotations
 
+import hashlib
 import importlib.util
 import inspect
 from abc import ABC, abstractmethod
@@ -11,22 +12,65 @@ from ase import Atoms
 from ase.neighborlist import neighbor_list
 
 
+class MetricContractError(ValueError):
+    """Raised when an evaluator cannot physically produce the recipe's declared target_metric."""
+
+
 class BaseHTSEvaluator(ABC):
-    """Abstract plugin interface connecting any domain calculator to the fixed 7-stage HTS engine."""
+    """Abstract plugin interface connecting any domain calculator to the fixed 7-stage HTS engine.
+
+    Subclasses MUST declare `SUPPORTED_METRICS` (exact metric names the plugin physically computes)
+    and `EVALUATOR_VERSION` (used to invalidate stale checkpoints when physics logic changes).
+    """
+
+    EVALUATOR_VERSION: str = "1.0.0"
+    SUPPORTED_METRICS: frozenset[str] = frozenset()
+    IS_DEMO_ONLY: bool = False
 
     def __init__(self, recipe: dict[str, Any]):
         self.recipe = recipe
 
+    def get_source_fingerprint(self) -> str:
+        """Return a stable fingerprint of evaluator class, version, and source file."""
+        cls = self.__class__
+        ident = f"{cls.__module__}.{cls.__qualname__}:{cls.EVALUATOR_VERSION}"
+        try:
+            src_file = inspect.getsourcefile(cls)
+            if src_file and Path(src_file).is_file():
+                digest = hashlib.sha256(Path(src_file).read_bytes()).hexdigest()[:16]
+                return f"{ident}:{digest}"
+        except Exception:
+            pass
+        return ident
+
+    def validate_metric_contract(self, allow_demo: bool = False) -> None:
+        """Enforce that this evaluator physically produces recipe['funnel']['target_metric']."""
+        target_metric = str(self.recipe["funnel"]["target_metric"])
+        cls_name = self.__class__.__name__
+
+        if self.IS_DEMO_ONLY and not allow_demo:
+            raise MetricContractError(
+                f"Evaluator '{cls_name}' is a DEMO-ONLY stub (IS_DEMO_ONLY=True) and cannot be used "
+                f"for production screening of '{target_metric}'. Pass --allow-demo for dry-run tests "
+                f"only, or wire a real domain evaluator."
+            )
+
+        if not self.IS_DEMO_ONLY:
+            if not self.SUPPORTED_METRICS:
+                raise MetricContractError(
+                    f"Evaluator '{cls_name}' declares an empty SUPPORTED_METRICS set. "
+                    f"Explicitly list the physical metrics this plugin computes."
+                )
+            if target_metric not in self.SUPPORTED_METRICS:
+                raise MetricContractError(
+                    f"Physical metric mismatch: recipe requires '{target_metric}', but evaluator "
+                    f"'{cls_name}' only physically computes {sorted(self.SUPPORTED_METRICS)}. "
+                    f"Refusing to mislabel a different physical observable as '{target_metric}'."
+                )
+
     @abstractmethod
     def tier1_evaluate(self, atoms: Atoms, meta: dict[str, Any], scratch_dir: Path) -> dict[str, Any]:
-        """Fast surrogate / MLIP / symmetry evaluation.
-
-        Must return a dict containing at least:
-          - status: 'OK' | 'ERROR' | 'UNSTABLE'
-          - converged: bool
-          - tier1_score: float
-          - pass_tier1: bool
-        """
+        """Fast surrogate / MLIP / symmetry evaluation."""
 
     @abstractmethod
     def tier2_evaluate(
@@ -36,23 +80,18 @@ class BaseHTSEvaluator(ABC):
         tier1_result: dict[str, Any],
         scratch_dir: Path,
     ) -> dict[str, Any]:
-        """High-fidelity first-principles confirmation.
-
-        Must return a dict containing at least:
-          - status: 'OK' | 'ERROR'
-          - converged: bool
-          - target_value: float (also stored under recipe['funnel']['target_metric'])
-          - label: 'positive' | 'negative' | 'neutral'
-          - min_dmin_ratio: float
-          - max_strain_pct: float
-        """
+        """High-fidelity first-principles confirmation."""
 
 
 class BuiltInStructureEvaluator(BaseHTSEvaluator):
-    """Deterministic zero-dependency demo evaluator (uses periodic coordination & volume per atom).
+    """Deterministic zero-dependency DEMO evaluator for dry-runs and CI wiring tests ONLY.
 
-    Ideal for dry-runs, CI tests, and verifying end-to-end funnel/QA wiring before attaching heavy DFT/MLIP.
+    Marked IS_DEMO_ONLY=True: refused in production unless --allow-demo is explicitly passed.
     """
+
+    EVALUATOR_VERSION = "2.1.0-demo"
+    IS_DEMO_ONLY = True
+    SUPPORTED_METRICS = frozenset({"demo_volume_metric"})
 
     def tier1_evaluate(self, atoms: Atoms, meta: dict[str, Any], scratch_dir: Path) -> dict[str, Any]:
         vol_per_atom = float(atoms.get_volume() / max(len(atoms), 1))
@@ -81,13 +120,11 @@ class BuiltInStructureEvaluator(BaseHTSEvaluator):
         mode = self.recipe["funnel"]["classification_mode"]
         thr = float(self.recipe["funnel"].get("positive_threshold", 0.0))
         val = round(float(tier1_result["tier1_score"]) * 1.02, 4)
-        if mode == "threshold_lt":
-            label = "positive" if val < thr else "negative"
-        else:
-            label = "positive" if val > thr else "negative"
+        label = ("positive" if val < thr else "negative") if mode == "threshold_lt" else ("positive" if val > thr else "negative")
         return {
             "status": "OK",
             "converged": True,
+            "is_demo_result": True,
             "target_value": val,
             target_key: val,
             "label": label,
@@ -96,35 +133,43 @@ class BuiltInStructureEvaluator(BaseHTSEvaluator):
         }
 
 
-def load_evaluator(spec: str | Path, recipe: dict[str, Any]) -> BaseHTSEvaluator:
-    """Load an evaluator plugin by short name ('builtin_demo', 'ase_mlip', 'vasp_hpc', 'qe_hpc') or Python file path."""
+def load_evaluator(
+    spec: str | Path,
+    recipe: dict[str, Any],
+    allow_demo: bool = False,
+    validate_contract: bool = True,
+) -> BaseHTSEvaluator:
+    """Load an evaluator plugin and enforce its physical-metric contract."""
     name = str(spec).strip()
     if name == "builtin_demo":
-        return BuiltInStructureEvaluator(recipe)
-    if name == "ase_mlip":
+        ev: BaseHTSEvaluator = BuiltInStructureEvaluator(recipe)
+    elif name == "ase_mlip":
         from plugins.ase_mlip_evaluator import ASEMlipEvaluator
-        return ASEMlipEvaluator(recipe)
-    if name == "vasp_hpc":
+        ev = ASEMlipEvaluator(recipe)
+    elif name == "vasp_hpc":
         from plugins.vasp_evaluator import VASPHPCEvaluator
-        return VASPHPCEvaluator(recipe)
-    if name == "qe_hpc":
+        ev = VASPHPCEvaluator(recipe)
+    elif name == "qe_hpc":
         from plugins.qe_evaluator import QEHPCEvaluator
-        return QEHPCEvaluator(recipe)
+        ev = QEHPCEvaluator(recipe)
+    else:
+        p = Path(spec).resolve()
+        if not p.is_file():
+            raise FileNotFoundError(f"Evaluator plugin file not found: {p}")
+        mod_spec = importlib.util.spec_from_file_location("uhts_user_evaluator", str(p))
+        if mod_spec is None or mod_spec.loader is None:
+            raise RuntimeError(f"Could not import evaluator module from {p}")
+        module = importlib.util.module_from_spec(mod_spec)
+        mod_spec.loader.exec_module(module)
+        candidates = [
+            obj
+            for _, obj in inspect.getmembers(module, inspect.isclass)
+            if issubclass(obj, BaseHTSEvaluator) and obj is not BaseHTSEvaluator
+        ]
+        if not candidates:
+            raise RuntimeError(f"No BaseHTSEvaluator subclass found in {p}")
+        ev = candidates[0](recipe)
 
-    p = Path(spec).resolve()
-    if not p.is_file():
-        raise FileNotFoundError(f"Evaluator plugin file not found: {p}")
-    mod_spec = importlib.util.spec_from_file_location("uhts_user_evaluator", str(p))
-    if mod_spec is None or mod_spec.loader is None:
-        raise RuntimeError(f"Could not import evaluator module from {p}")
-    module = importlib.util.module_from_spec(mod_spec)
-    mod_spec.loader.exec_module(module)
-
-    candidates = [
-        obj
-        for _, obj in inspect.getmembers(module, inspect.isclass)
-        if issubclass(obj, BaseHTSEvaluator) and obj is not BaseHTSEvaluator
-    ]
-    if not candidates:
-        raise RuntimeError(f"No BaseHTSEvaluator subclass found in {p}")
-    return candidates[0](recipe)
+    if validate_contract:
+        ev.validate_metric_contract(allow_demo=allow_demo)
+    return ev

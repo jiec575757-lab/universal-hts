@@ -1,8 +1,9 @@
 #!/usr/bin/env python3
-"""Scaffold a self-contained universal-hts campaign workspace and pluggable BaseHTSEvaluator from any recipe."""
+"""Scaffold a self-contained universal-hts campaign workspace, safe NotImplemented evaluator, and sentinel template."""
 from __future__ import annotations
 
 import argparse
+import csv
 import shutil
 import sys
 from datetime import date
@@ -11,10 +12,12 @@ from pathlib import Path
 sys.path.insert(0, str(Path(__file__).resolve().parent))
 from lib.recipe_loader import load_recipe
 
-EVALUATOR_TEMPLATE = '''"""Pluggable BaseHTSEvaluator for campaign '{name}' ({domain}).
+EVALUATOR_TEMPLATE = '''"""Pluggable BaseHTSEvaluator skeleton for campaign '{name}' ({domain}).
 
-Wire your domain-specific Tier-1 proxy and Tier-2 first-principles calculators below.
-All sharding, checkpointing, node-local /tmp cleanup, and QA gates are handled by universal-hts.
+SAFETY CONTRACT:
+  This generated skeleton raises NotImplementedError until you implement the real domain
+  Tier-1 and Tier-2 physics calculators for '{target_metric}' ({target_unit}).
+  It will NEVER fabricate volume-based fake scores with converged=True.
 """
 from __future__ import annotations
 
@@ -24,7 +27,6 @@ from typing import Any
 
 from ase import Atoms
 
-# Ensure universal-hts scripts/lib is importable when invoked standalone or via run_hts.py
 _UHTS_SCRIPTS = Path(r"{uhts_scripts}")
 if _UHTS_SCRIPTS.is_dir() and str(_UHTS_SCRIPTS) not in sys.path:
     sys.path.insert(0, str(_UHTS_SCRIPTS))
@@ -33,17 +35,13 @@ from lib.evaluator_base import BaseHTSEvaluator
 
 
 class DomainHTSEvaluator(BaseHTSEvaluator):
+    EVALUATOR_VERSION = "0.1.0-skeleton"
+    SUPPORTED_METRICS = frozenset({{"{target_metric}"}})
+
     def tier1_evaluate(self, atoms: Atoms, meta: dict[str, Any], scratch_dir: Path) -> dict[str, Any]:
-        # TODO: Replace demo logic with Tier-1 engine ({tier1_engine})
-        vol_pa = float(atoms.get_volume() / max(len(atoms), 1))
-        return {{
-            "status": "OK",
-            "converged": True,
-            "tier1_score": round(vol_pa * 0.1, 4),
-            "pass_tier1": True,
-            "min_dmin_ratio": 0.95,
-            "max_strain_pct": 1.0,
-        }}
+        raise NotImplementedError(
+            "Implement Tier-1 calculator ({tier1_engine}) for '{target_metric}' before running production."
+        )
 
     def tier2_evaluate(
         self,
@@ -52,28 +50,18 @@ class DomainHTSEvaluator(BaseHTSEvaluator):
         tier1_result: dict[str, Any],
         scratch_dir: Path,
     ) -> dict[str, Any]:
-        # TODO: Replace demo logic with Tier-2 engine ({tier2_engine})
-        target_key = self.recipe["funnel"]["target_metric"]
-        val = float(tier1_result["tier1_score"])
-        mode = self.recipe["funnel"]["classification_mode"]
-        thr = float(self.recipe["funnel"].get("positive_threshold", 0.0))
-        label = ("positive" if val < thr else "negative") if mode == "threshold_lt" else ("positive" if val > thr else "negative")
-        return {{
-            "status": "OK",
-            "converged": True,
-            "target_value": val,
-            target_key: val,
-            "label": label,
-            "min_dmin_ratio": float(tier1_result.get("min_dmin_ratio", 0.95)),
-            "max_strain_pct": float(tier1_result.get("max_strain_pct", 1.0)),
-        }}
+        raise NotImplementedError(
+            "Implement Tier-2 calculator ({tier2_engine}) for '{target_metric}' before running production."
+        )
 '''
 
-TEST_TEMPLATE = '''"""Smoke regression test for generated DomainHTSEvaluator."""
+TEST_TEMPLATE = '''"""Contract test for scaffolded DomainHTSEvaluator."""
 from __future__ import annotations
 
 import sys
 from pathlib import Path
+
+import pytest
 from ase.build import bulk
 
 sys.path.insert(0, str(Path(__file__).resolve().parent))
@@ -81,15 +69,13 @@ from evaluator import DomainHTSEvaluator
 from lib.recipe_loader import load_recipe
 
 
-def test_domain_evaluator_contract(tmp_path):
+def test_scaffolded_evaluator_declares_metric_and_refuses_unimplemented_run(tmp_path):
     recipe = load_recipe(Path(__file__).resolve().parent / "recipe.yaml")
     ev = DomainHTSEvaluator(recipe)
+    ev.validate_metric_contract()
     si = bulk("Si", "diamond", a=5.43)
-    t1 = ev.tier1_evaluate(si, {"material_id": "test-Si", "formula": "Si"}, tmp_path / "t1")
-    assert t1["status"] == "OK" and t1["converged"] is True
-    t2 = ev.tier2_evaluate(si, {"material_id": "test-Si", "formula": "Si"}, t1, tmp_path / "t2")
-    assert t2["status"] == "OK" and t2["converged"] is True
-    assert recipe["funnel"]["target_metric"] in t2
+    with pytest.raises(NotImplementedError):
+        ev.tier1_evaluate(si, {"material_id": "test-Si", "formula": "Si"}, tmp_path / "t1")
 '''
 
 
@@ -119,6 +105,8 @@ def main() -> int:
                 name=meta["name"],
                 domain=meta["domain"],
                 uhts_scripts=str(Path(__file__).resolve().parent),
+                target_metric=funnel["target_metric"],
+                target_unit=funnel["target_unit"],
                 tier1_engine=funnel["tier1"]["engine"],
                 tier2_engine=funnel["tier2"]["engine"],
             ),
@@ -128,6 +116,26 @@ def main() -> int:
     test_dst = out / "test_evaluator.py"
     if args.force or not test_dst.exists():
         test_dst.write_text(TEST_TEMPLATE, encoding="utf-8")
+
+    # Pre-populate sentinel/sentinel_pool.csv template directly from recipe benchmarks
+    sent_csv = out / "sentinel" / "sentinel_pool.csv"
+    if args.force or not sent_csv.exists():
+        benches = recipe["sentinels"]["benchmarks"]
+        with sent_csv.open("w", newline="", encoding="utf-8") as f:
+            w = csv.DictWriter(
+                f,
+                fieldnames=["material_id", "formula", "spacegroup", "expected_label", "cif_path", "notes"],
+            )
+            w.writeheader()
+            for idx, b in enumerate(benches, start=1):
+                w.writerow({
+                    "material_id": f"sentinel_{idx:02d}",
+                    "formula": b.get("formula", ""),
+                    "spacegroup": b.get("spacegroup", ""),
+                    "expected_label": b.get("expected_label", ""),
+                    "cif_path": f"REPLACE_WITH_PATH_TO_{b.get('formula', 'STRUCT')}.cif",
+                    "notes": b.get("notes", ""),
+                })
 
     brief_dst = out / "study_brief.md"
     if args.force or not brief_dst.exists():
@@ -139,19 +147,24 @@ def main() -> int:
 - **Target Metric**: `{funnel['target_metric']}` ({funnel['target_unit']})
 - **Tier-1 Engine**: `{funnel['tier1']['engine']}` — {funnel['tier1']['description']}
 - **Tier-2 Engine**: `{funnel['tier2']['engine']}` — {funnel['tier2']['description']}
-- **Companion Skills**: {", ".join(meta.get("companion_skills") or [])}
+- **Companion Skills (External)**: {", ".join(meta.get("companion_skills") or [])}
+
+## Before Running Production
+1. Implement real `{funnel['target_metric']}` physics in `evaluator.py` (skeleton raises `NotImplementedError` by design).
+2. Populate real CIF paths in `sentinel/sentinel_pool.csv` and pass Stage 1 sentinel calibration (`run_hts.py sentinel`).
 
 ## Checkpoints
 - [ ] Stage 0: Pool cleaned (`pool/clean_pool.csv`)
-- [ ] Stage 1: Sentinel calibration approved (`sentinel/sentinel_scoreboard.json`)
-- [ ] Stage 2: Multi-tier funnel complete (`funnel/funnel_master.csv`)
+- [ ] Stage 1: Sentinel calibration passed (`sentinel/sentinel_scoreboard.json`)
+- [ ] Stage 2: Multi-tier funnel complete & merged (`funnel/funnel_master.csv`)
 - [ ] Stage 3: Hard QA gate EXIT 0 (`qa/universal_qa_report.json`)
-- [ ] Stages 4–6: Mechanism, Leak-Free Descriptors & PRL Figures delivered
+- [ ] Stages 4–6: Audit report (`qa/audit_log.md`) + specialist companion skills
 """
         brief_dst.write_text(brief, encoding="utf-8")
 
     print(f"[ingest_recipe] Scaffolded '{meta['name']}' campaign at: {out}")
-    print(f"  - Edit {eval_dst} to wire domain calculators, then run Stage 0 -> 3 via run_hts.py")
+    print(f"  - Implement real physics in {eval_dst} (skeleton safely raises NotImplementedError)")
+    print(f"  - Fill CIF paths in {sent_csv} before running Stage 1 sentinel calibration")
     return 0
 
 

@@ -59,13 +59,13 @@ cp -r /path/to/universal-hts/skills/universal-hts .agents/skills/
 
 ---
 
-## 工程级核心亮点（`v2.0.0`）
+## 工程级安全与核心特性（`v2.1.0` — 审计加固版）
 
-- **内置 4 大开箱即用计算插件**：`builtin_demo`（零依赖干跑）、`ase_mlip`（支持 EMT / LJ / MatterSim / MACE 真实结构弛豫）、`vasp_hpc`（自动写 `ICORELEVEL=1 / LORBIT=11`、`ALGO=All` 失败重试、算完即删 `WAVECAR/CHGCAR`）、`qe_hpc`（`pw.x` `disk_io='none'` + `tmp_out` 清理），亦支持任意自定义 `BaseHTSEvaluator` 插件。
-- **零依赖实时 Web 看板 + 离线单文件 HTML 报告**：执行 `run_hts.py dashboard --project <slug>` 在本地浏览器实时查看 7 阶段进度、漏斗转化率、哨兵计分板、硬验收红绿灯、多晶型对照表和可搜索结果表；在无浏览器的超算上用 `--export-html qa/dashboard.html` 一键导出离线交互报告。
-- **生产级 Slurm 阵列脚本生成与断点续算**：`run_hts.py submit` 一键生成带节点本地 `/tmp` 隔离、`trap` 清理、PMI/MPI 剥离和每材料 JSON 断点续算的 `.slurm` 脚本。
-- **自动化科研审计报告**：`run_hts.py report` 自动挖掘同组分多晶型正反开关、统计小响应灰区，并生成审稿防御清单 `qa/audit_log.md`。
-- **GitHub Releases 自动打 `.zip` 包**：每次推送 `v*` 版本标签自动全量验收并发布干净的 `universal-hts-<version>.zip`。
+- **严格物理量契约防错标（`MetricContractError`）**：每个计算插件必须声明 `SUPPORTED_METRICS`（`ase_mlip`: `energy_per_atom_eV`；`vasp_hpc`/`qe_hpc`: `band_gap_eV`, `total_energy_eV`；`builtin_demo`: 仅限 `--allow-demo` 干跑）。静态 DFT 插件绝不会把带隙错标为铁电极化或热导率；脚手架生成的 `evaluator.py` 默认抛出 `NotImplementedError`，杜绝假分数写入结果表。
+- **精确化学计量 + 结构几何指纹去重**：Stage 0 按 `(精确化学计量, 空间群, 原胞原子数)` + 旋转/平移不变的晶格与周期近邻距离指纹去重，绝不误删 `Si2O3` vs `Si3O2` 或同空间群不同晶构。
+- **非空哨兵强门控 & 缺失必拒 QA 门**：空哨兵或无标签哨兵强制不通过；`run_hts.py funnel` 默认检验 Stage 1 哨兵通过才放行；Stage 3 QA（`G0–G5`）对缺失碰撞/应变指标强制判 `FAIL`，同时正确区分正常被 Tier-1 淘汰的记录与 Tier-2 失败。
+- **内容指纹校验的原子检查点 & 多分片延迟归并**：每条检查点绑定 `(配方, 插件版本/源码, CIF 字节, 模式)` 的 SHA-256 指纹并采用 `os.replace()` 原子写；改阈值或代码自动失效重算；多 Slurm 分片无锁并发，统一由 `run_hts.py merge` 原子归并。
+- **零依赖看板、审计报告与自动 Release 打包**：实时 Web / 离线 HTML 看板、同组分多晶型开关自动发现（`qa/audit_log.md`）与 GitHub Releases 自动打 `.zip`。*(深度 Wannier 分解、Nested `chemsys` Group-CV 与 PRL 矢量制图由伴生仓库 [`matphys-skills`](https://github.com/jiec575757-lab/matphys-skills) 承担。)*
 
 ---
 

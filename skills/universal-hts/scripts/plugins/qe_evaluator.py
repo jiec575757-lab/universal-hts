@@ -1,4 +1,4 @@
-"""Production Quantum ESPRESSO (pw.x) HPC Evaluator plugin with automatic tmp_out cleanup."""
+"""Production Quantum ESPRESSO (pw.x) HPC Evaluator strictly scoped to band_gap_eV and total_energy_eV."""
 from __future__ import annotations
 
 import os
@@ -11,11 +11,14 @@ from typing import Any
 from ase import Atoms
 
 from lib.dft_io import parse_qe_scf_output, write_qe_scf_input
-from lib.evaluator_base import BaseHTSEvaluator
+from lib.evaluator_base import BaseHTSEvaluator, MetricContractError
 
 
 class QEHPCEvaluator(BaseHTSEvaluator):
-    """Generic Quantum ESPRESSO pw.x Tier-2 evaluator with disk_io='none' hygiene."""
+    """Generic QE pw.x static SCF evaluator strictly supporting {'band_gap_eV', 'total_energy_eV'}."""
+
+    EVALUATOR_VERSION = "2.1.0"
+    SUPPORTED_METRICS = frozenset({"band_gap_eV", "total_energy_eV"})
 
     def __init__(self, recipe: dict[str, Any]):
         super().__init__(recipe)
@@ -23,10 +26,11 @@ class QEHPCEvaluator(BaseHTSEvaluator):
         self.pseudo_dir = os.environ.get("QE_UPF_DIR", "./pseudos")
 
     def tier1_evaluate(self, atoms: Atoms, meta: dict[str, Any], scratch_dir: Path) -> dict[str, Any]:
+        self.validate_metric_contract()
         return {
             "status": "OK",
             "converged": True,
-            "tier1_score": 0.0,
+            "tier1_score": None,
             "pass_tier1": True,
             "min_dmin_ratio": 1.0,
             "max_strain_pct": 0.0,
@@ -39,6 +43,8 @@ class QEHPCEvaluator(BaseHTSEvaluator):
         tier1_result: dict[str, Any],
         scratch_dir: Path,
     ) -> dict[str, Any]:
+        self.validate_metric_contract()
+        target_key = self.recipe["funnel"]["target_metric"]
         run_dir = scratch_dir / "qe_run"
         in_p = write_qe_scf_input(atoms, run_dir / "scf.in", pseudo_map={}, pseudo_dir=self.pseudo_dir)
         out_p = run_dir / "scf.out"
@@ -50,14 +56,27 @@ class QEHPCEvaluator(BaseHTSEvaluator):
         finally:
             shutil.rmtree(run_dir / "tmp_out", ignore_errors=True)
 
-        target_key = self.recipe["funnel"]["target_metric"]
-        val = parsed.get("band_gap_eV") if parsed.get("band_gap_eV") is not None else parsed.get("total_energy_eV")
+        if target_key == "band_gap_eV":
+            val = parsed.get("band_gap_eV")
+        elif target_key == "total_energy_eV":
+            val = parsed.get("total_energy_eV")
+        else:
+            raise MetricContractError(f"Unsupported metric '{target_key}' for QEHPCEvaluator")
+
+        mode = self.recipe["funnel"]["classification_mode"]
+        thr = float(self.recipe["funnel"].get("positive_threshold", 0.0))
+        label = "unknown"
+        if parsed["converged"] and val is not None:
+            label = ("positive" if val < thr else "negative") if mode == "threshold_lt" else ("positive" if val > thr else "negative")
+
         return {
             "status": parsed["status"],
             "converged": parsed["converged"],
             "target_value": val,
             target_key: val,
-            "label": "positive" if (val is not None and val > float(self.recipe["funnel"].get("positive_threshold", 0.0))) else "negative",
+            "band_gap_eV": parsed.get("band_gap_eV"),
+            "total_energy_eV": parsed.get("total_energy_eV"),
+            "label": label,
             "min_dmin_ratio": float(tier1_result.get("min_dmin_ratio", 1.0)),
             "max_strain_pct": float(tier1_result.get("max_strain_pct", 0.0)),
         }

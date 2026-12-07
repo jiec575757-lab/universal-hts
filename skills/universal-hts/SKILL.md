@@ -1,20 +1,22 @@
 ---
 name: universal-hts
 description: >-
-  Run or synthesize a complete, publication-grade high-throughput materials screening (HTS)
-  campaign using a fixed 7-stage scientific meta-paradigm and pluggable domain recipes. Use
-  when the user wants to launch a new HTS screening campaign for any crystal property
-  (finite-T band gap, thermoelectrics, solid electrolytes, ferroelectrics, 2D magnetism,
-  catalysis, etc.) without designing the workflow from scratch, or wants to ingest an
-  existing HTS paper/codebase into a reusable recipe and evaluator plugin. Connects seamlessly
-  with ftbg-hts, tb-mechanism-decomp, phys-descriptor-audit, and prl-figure-studio.
+  Build, run, and audit high-throughput materials screening (HTS) workflows using a fixed
+  7-stage meta-paradigm with strict physical-metric contracts, stoichiometry+geometry pool
+  deduplication, mandatory sentinel gates, fingerprint-validated atomic checkpoints, hard QA
+  gates, and a zero-dependency progress dashboard. Use when structuring a new crystal
+  screening campaign or ingesting an HTS paper/codebase into a reusable recipe + evaluator
+  plugin. Deep Wannier mechanism decomposition, Group-CV descriptor modeling, and PRL figure
+  rendering are delegated to external specialist skills (e.g., matphys-skills).
 ---
 
-# `universal-hts` — Universal 7-Stage High-Throughput Materials Screening Engine
+# `universal-hts` — Universal High-Throughput Materials Screening Framework (`v2.1.0`)
 
-Stop redesigning high-throughput computational workflows from scratch for every new materials property.
+A hardened, domain-agnostic high-throughput screening (HTS) framework that enforces **physical-metric integrity**, **non-vacuous sentinel & QA gates**, **exact stoichiometry + geometry deduplication**, and **fingerprint-validated atomic checkpoints**.
 
-Across computational materials physics, **~85–90% of a rigorous high-throughput campaign is invariant** (crystal pool hygiene, sentinel calibration, multi-tier HPC sharding & disk hygiene, hard QA gates, polymorph/control mechanism dissection, leak-free `chemsys` Group-CV descriptors, and PRL figure packaging). Only **~10–15% varies by domain**: the property evaluator (`Tier-1` proxy / `Tier-2` first-principles) and physical acceptance thresholds, encapsulated in a declarative **`recipe.yaml`**.
+> **Honest Scope Boundary**:
+> - **Delivered standalone by this repository**: Stage 0 crystal pool cleaning & stoichiometry+geometry deduplication, Stage 1 mandatory sentinel calibration, Stage 2 sharded resumable funnel + atomic `merge`, Stage 3 hard QA gatekeeper (`G0–G5`), built-in static evaluators (`ase_mlip` for `energy_per_atom_eV`, `vasp_hpc`/`qe_hpc` for `band_gap_eV`/`total_energy_eV`, `builtin_demo` gated by `--allow-demo`), Slurm script generation, Stage 4–6 polymorph-switch/audit summary (`qa/audit_log.md`), and live/offline HTML dashboard.
+> - **Domain physics & external companion skills**: The 6 built-in domain recipes (`finite_temp_bandgap`, `thermoelectric_zt`, `solid_electrolyte`, `ferroelectric_polar`, `2d_magnetism`, `catalysis_adsorption`) define validated scientific contracts & benchmark templates; running production calculations for domain-specific observables (e.g., spontaneous polarization, lattice $\kappa_L$, migration barrier) requires wiring the corresponding domain calculator inside `evaluator.py` (the scaffolded skeleton safely raises `NotImplementedError` rather than fabricating fake scores). Deep Wannier decomposition, nested `chemsys` Group-CV modeling, and PRL vector plotting are delegated to companion skills in [`matphys-skills`](https://github.com/jiec575757-lab/matphys-skills).
 
 ---
 
@@ -22,68 +24,45 @@ Across computational materials physics, **~85–90% of a rigorous high-throughpu
 
 | Mode | When to Use | What the Agent Does |
 | :--- | :--- | :--- |
-| **Mode A: Run a Domain Recipe** | User specifies a target material property & crystal pool | Pick a built-in recipe from `references/recipes/INDEX.md` (or customize one), run `ingest_recipe.py` to scaffold the campaign, execute the fixed 7-stage state machine |
-| **Mode B: Ingest Paper / Project → Recipe** | User drops an HTS paper or existing lab codebase and says *"turn this into a reusable HTS workflow"* | Read [references/ingest-paper-to-recipe.md](./references/ingest-paper-to-recipe.md), extract the 7-stage contract into a new `recipe.yaml` + `BaseHTSEvaluator` plugin + `pytest` regression test |
+| **Mode A: Run a Domain Recipe** | User specifies a target material property & crystal pool | Pick/adapt a recipe from `references/recipes/INDEX.md`, scaffold with `ingest_recipe.py` (generates `evaluator.py` skeleton + `sentinel/sentinel_pool.csv`), wire real domain calculator, run Stages 0–6 |
+| **Mode B: Ingest Paper / Project → Recipe** | User drops an HTS paper or existing lab codebase | Read [references/ingest-paper-to-recipe.md](./references/ingest-paper-to-recipe.md), extract the 7-stage contract into `recipe.yaml` + `BaseHTSEvaluator` declaring `SUPPORTED_METRICS` + `pytest` tests |
 
 ---
 
-## The Fixed 7-Stage Universal HTS Paradigm
+## Mandatory Engineering Safety Contracts (`v2.1.0`)
 
-```text
-Stage 0  Pool Hygiene ──────── CIF/POSCAR → spglib primitive reduction → element/size/dedup filter → clean_pool.csv
-Stage 1  Sentinel Calibration ─ 10–30 known +/- benchmarks → Recall/Specificity/MAE/cost → 🛑 Wait for User
-Stage 2  Multi-Tier Funnel ──── Tier-1 fast proxy → Tier-2 DFT confirmation (sharded, resumable, /tmp isolated)
-Stage 3  Hard Technical QA ──── universal_qa.py (convergence, finite values, collisions, phase, recipe gates; FAIL = exit 1)
-Stage 4  Mechanism & Controls ─ Positive/negative + same-composition polymorph dissection → delegate to tb-mechanism-decomp
-Stage 5  Leak-Free Descriptors ─ Strict ground-state features + Nested chemsys Group-CV → delegate to phys-descriptor-audit
-Stage 6  Audit & Delivery ───── Gray-zone & approximation sensitivity (ISPIN/SOC/functional) → delegate to prl-figure-studio
-```
+1. **Strict Physical-Metric Contract (`MetricContractError`)**: Every evaluator MUST declare `SUPPORTED_METRICS` (exact observable names it physically computes). Passing a static `vasp_hpc` (`band_gap_eV`/`total_energy_eV`) plugin to a ferroelectric (`spontaneous_polarization_uC_cm2`) recipe **immediately aborts** rather than mislabeling a band gap as polarization. Demo stubs (`IS_DEMO_ONLY=True`) are blocked unless `--allow-demo` is explicitly passed.
+2. **Non-Vacuous Sentinel Gate**: `sentinel_bench.py` requires $\ge 1$ labeled positive AND $\ge 1$ labeled negative benchmark (plus valid proxy–DFT pairs when `max_proxy_mae` is set). `run_hts.py funnel` checks `sentinel/sentinel_scoreboard.json` before starting unless `--skip-sentinel-gate` is explicitly passed.
+3. **Stoichiometry + Geometry Deduplication**: Stage 0 deduplicates on `(exact_stoichiometry, spacegroup, nprim)` **plus** rotation/translation-invariant lattice & periodic pair-distance signatures — distinct stoichiometries (`Si2O3` vs `Si3O2`) and distinct polymorphs with the same space group are never merged.
+4. **Fingerprint-Validated Atomic Checkpoints & Lock-Free Sharding**: Every `per_material/*.json` binds a SHA-256 `run_fingerprint` of `(recipe funnel/QA, evaluator class/version/source, CIF bytes, force_tier2)` and writes via `os.replace()`. Changing thresholds or code automatically invalidates stale caches. Multi-shard (`--num-shards > 1`) runs never concurrently overwrite `funnel_master.csv`; run `run_hts.py merge` once all shards complete.
+5. **Missing-Field-Strict & Tier-Aware QA (`G0–G5`)**: Missing/NaN `min_dmin_ratio` or `max_strain_pct` ALWAYS fails `G3/G4`. Legitimately Tier-1 filtered rows (`tier2_ran=False, status='OK', label='filtered_tier1'`) are audited for Tier-1 safety and NOT falsely failed for lacking Tier-2 values; an empty Tier-2 cohort fails `G0_NONEMPTY_TIER2`.
 
 ---
 
-## Universal Anti-Patterns (Enforced Across ALL Domains)
+## Step-by-Step Workflow
 
-1. **No raw-to-production blind launches**: Never submit >50 materials to HPC without passing **Stage 1 Sentinel Calibration** (🛑 Checkpoint 1).
-2. **No single-image primitive coordination**: Always compute neighbor counts via full periodic-image `neighbor_list`, never `get_all_distances(mic=True)`.
-3. **No artificial cuts that erase physical extrema**: Filter only on physical failure (non-convergence, melting, collapse, atomic clash), never arbitrary narrow empirical windows that clip valid soft/extreme candidates.
-4. **No silent soft-gate admission**: Unconverged DFT runs, NaN metrics, or broken structural fidelity MUST trigger exit code `1` in `run_hts.py qa`.
-5. **No Slurm PMI deadlocks or shared-disk scratch races**: Always run single-rank helper binaries with PMI/MPI env stripped and node-local `/tmp/<job>_s<shard>_<pid>` scratch cleaned in `finally:`.
-6. **No overclaiming proxy accuracy**: Always publish sentinel `MAE`, `Max Error`, and `Recall/Specificity` for Tier-1 proxies and state clearly which final entries were DFT-confirmed.
-7. **No chemical-system data leakage**: Any ML/descriptor validation in Stage 5 MUST group folds by canonical `chemsys` and report **both `ROC-AUC` and `PR-AUC (AP)`**.
-
----
-
-## Step-by-Step Execution
-
-### Step 0: Check Environment & Available Recipes
+### Step 0: Check Environment & Recipes
 ```bash
 sh <skill>/scripts/setup.sh
 python3 <skill>/scripts/list_recipes.py
 ```
 
-### Step 1: Confirm Scope & Choose Mode (🛑 Wait for User)
-Confirm:
-- Mode A (select recipe from `references/recipes/INDEX.md`) or Mode B (ingest paper/codebase into a new recipe);
-- Input crystal pool path & exclusion filters (alloys, radioactive elements, max primitive atoms);
-- Tier-1 proxy engine & Tier-2 DFT engine (`VASP`, `QE`, etc.) plus compute budget;
-- Required approximation audits (`ISPIN=2`, `SOC`, vdW, Hubbard `+U`).
-
-Summarize the plan and **wait for user confirmation**.
-
-### Step 2: Scaffold Campaign & Evaluator Plugin
+### Step 1: Confirm Scope & Scaffold Campaign (🛑 Wait for User)
+Confirm recipe/mode, CIF pool, real domain calculator implementation, and compute budget. Then scaffold:
 ```bash
 python3 <skill>/scripts/ingest_recipe.py \
   --recipe <skill>/references/recipes/<recipe_name>.yaml \
   --out-dir <project_slug>
 ```
-This creates `<project_slug>/` with `recipe.yaml`, `study_brief.md`, a ready-to-wire `evaluator.py` subclassing `BaseHTSEvaluator`, and `test_evaluator.py`.
+This creates `<project_slug>/` with `recipe.yaml`, `study_brief.md`, `sentinel/sentinel_pool.csv` (pre-filled from recipe benchmarks; populate real CIF paths), `evaluator.py` (raises `NotImplementedError` until wired), and `test_evaluator.py`.
 
-### Step 3: Stage 0 (Pool Hygiene) & Stage 1 (Sentinel Calibration — 🛑 Wait)
+### Step 2: Stage 0 (Pool Hygiene) & Stage 1 (Sentinel Calibration — 🛑 Wait)
 ```bash
 python3 <skill>/scripts/run_hts.py pool \
   --recipe <project_slug>/recipe.yaml \
   --input-dir <raw_cifs> \
-  --out <project_slug>/pool/clean_pool.csv
+  --out <project_slug>/pool/clean_pool.csv \
+  --dropped-out <project_slug>/pool/dropped.csv
 
 python3 <skill>/scripts/run_hts.py sentinel \
   --recipe <project_slug>/recipe.yaml \
@@ -91,46 +70,51 @@ python3 <skill>/scripts/run_hts.py sentinel \
   --evaluator <project_slug>/evaluator.py \
   --out-dir <project_slug>/sentinel
 ```
-Inspect `sentinel_scoreboard.json` (Recall, Specificity, MAE, Max Error, projected HPC hours) and **wait for user sign-off** before launching full production.
+Review `sentinel/sentinel_scoreboard.json` and **wait for user sign-off**.
 
-### Step 4: Stage 2 (Multi-Tier Funnel Execution)
+### Step 3: Stage 2 (Multi-Tier Funnel) & Atomic Merge
+Single-node / local run:
 ```bash
 python3 <skill>/scripts/run_hts.py funnel \
   --recipe <project_slug>/recipe.yaml \
   --pool <project_slug>/pool/clean_pool.csv \
   --evaluator <project_slug>/evaluator.py \
-  --out-dir <project_slug>/funnel \
-  --shard-id 1 --num-shards 1
+  --out-dir <project_slug>/funnel
 ```
-Supports seamless Slurm array sharding (`--shard-id $SLURM_ARRAY_TASK_ID --num-shards $SLURM_ARRAY_TASK_COUNT`) and per-material JSON checkpointing.
+Multi-shard Slurm HPC run:
+```bash
+python3 <skill>/scripts/run_hts.py submit --project <project_slug> --evaluator <project_slug>/evaluator.py --num-shards 16
+# After all Slurm shards complete, merge atomically:
+python3 <skill>/scripts/run_hts.py merge --out-dir <project_slug>/funnel
+```
 
-### Step 5: Stage 3 (Hard Technical QA Gate)
+### Step 4: Stage 3 (Hard Technical QA Gate)
 ```bash
 python3 <skill>/scripts/run_hts.py qa \
   --recipe <project_slug>/recipe.yaml \
   --results-csv <project_slug>/funnel/funnel_master.csv \
   --out-dir <project_slug>/qa
 ```
-**Must exit `0`**. Any failure writes exact offending IDs into `qa/universal_qa_report.json` and exits `1`.
+**Must exit `0`**.
 
-### Step 6: Stages 4–6 (Scientific Audit, Dashboard & Delivery)
-Generate the automated polymorph switch report, reviewer checklist (`qa/audit_log.md`), and interactive HTML dashboard:
+### Step 5: Stages 4–6 (Audit Report, Dashboard & Specialist Handoff)
 ```bash
 python3 <skill>/scripts/run_hts.py report --project <project_slug> --export-dashboard
 python3 <skill>/scripts/run_hts.py dashboard --project <project_slug> --port 8765
 ```
-For Slurm HPC execution, generate a production array script with node-local `/tmp` isolation and resumable checkpointing:
-```bash
-python3 <skill>/scripts/run_hts.py submit --project <project_slug> --evaluator ase_mlip --num-shards 16
-```
-Built-in evaluator plugins selectable via `--evaluator`:
-- `builtin_demo`: zero-dependency structural dry-run & CI plugin
-- `ase_mlip`: generic ASE/MLIP relaxation (`UHTS_MLIP_BACKEND=emt|lj|mattersim|mace`)
-- `vasp_hpc`: VASP 6.x (`ICORELEVEL=1, LORBIT=11`, auto `ALGO=All` retry, heavy-file cleanup)
-- `qe_hpc`: Quantum ESPRESSO `pw.x` (`disk_io='none'`, auto `tmp_out` cleanup)
-- Or any custom `<project_slug>/evaluator.py` subclassing `BaseHTSEvaluator`.
+Then delegate deep microscopic decomposition, nested `chemsys` Group-CV descriptors, and PRL figure rendering to companion skills (`tb-mechanism-decomp`, `phys-descriptor-audit`, `prl-figure-studio`).
 
-Hand off deep mechanism / descriptor / publication plotting to specialist companion skills (`tb-mechanism-decomp`, `phys-descriptor-audit`, `prl-figure-studio`) as needed.
+---
+
+## Built-In Evaluator Plugins & Supported Metrics
+
+| Plugin Name (`--evaluator`) | Supported Physical Metrics (`SUPPORTED_METRICS`) | Intended Use |
+| :--- | :--- | :--- |
+| `ase_mlip` | `energy_per_atom_eV` | Generic ASE/MLIP structural relaxation (`EMT`, `LJ`, `MatterSim`, `MACE`) |
+| `vasp_hpc` | `band_gap_eV`, `total_energy_eV` | Static VASP 6.x SCF (`ICORELEVEL=1`, `LORBIT=11`, auto `ALGO=All` retry) |
+| `qe_hpc` | `band_gap_eV`, `total_energy_eV` | Static Quantum ESPRESSO `pw.x` SCF (`disk_io='none'`) |
+| `builtin_demo` | `demo_volume_metric` (`IS_DEMO_ONLY=True`) | Pipeline dry-run & CI testing ONLY (requires `--allow-demo`) |
+| `<project>/evaluator.py` | Recipe's exact `target_metric` | Domain-specific calculator implemented for any of the 6 recipes or new papers |
 
 ---
 
@@ -139,22 +123,23 @@ Hand off deep mechanism / descriptor / publication plotting to specialist compan
 | Task | Command |
 | :--- | :--- |
 | Setup & self-tests | `sh $S/setup.sh` · `python3 $S/check_env.py` · `pytest $S/tests -v` |
-| List & validate built-in recipes | `python3 $S/list_recipes.py` |
-| Scaffold project from recipe | `python3 $S/ingest_recipe.py --recipe <yaml> --out-dir <slug>` |
-| Stage 0: Clean & deduplicate CIF pool | `python3 $S/run_hts.py pool --recipe <yaml> --input-dir <dir> --out <csv>` |
-| Stage 1: Sentinel benchmark & cost | `python3 $S/run_hts.py sentinel --recipe <yaml> --sentinel-csv <csv> --evaluator <plugin\|py> --out-dir <dir>` |
-| Stage 2: Sharded multi-tier funnel | `python3 $S/run_hts.py funnel --recipe <yaml> --pool <csv> --evaluator <plugin\|py> --out-dir <dir>` |
-| Stage 2 (HPC): Generate Slurm array | `python3 $S/run_hts.py submit --project <slug> --evaluator <plugin\|py> --num-shards 16` |
-| Stage 3: Universal hard QA gate | `python3 $S/run_hts.py qa --recipe <yaml> --results-csv <csv> --out-dir <dir>` |
-| Stage 4–6: Polymorph & audit report | `python3 $S/run_hts.py report --project <slug> --export-dashboard` |
-| Live Web / Offline HTML dashboard | `python3 $S/run_hts.py dashboard --project <slug> [--port 8765 \| --export-html <file>]` |
+| List & validate recipes | `python3 $S/list_recipes.py` |
+| Scaffold campaign + sentinel CSV | `python3 $S/ingest_recipe.py --recipe <yaml> --out-dir <slug>` |
+| Stage 0: Clean & dedup CIF pool | `python3 $S/run_hts.py pool --recipe <yaml> --input-dir <dir> --out <csv>` |
+| Stage 1: Sentinel calibration | `python3 $S/run_hts.py sentinel --recipe <yaml> --sentinel-csv <csv> --evaluator <plugin\|py> --out-dir <dir>` |
+| Stage 2: Sharded funnel | `python3 $S/run_hts.py funnel --recipe <yaml> --pool <csv> --evaluator <plugin\|py> --out-dir <dir>` |
+| Stage 2b: Atomic multi-shard merge | `python3 $S/run_hts.py merge --out-dir <slug>/funnel` |
+| Stage 2 (HPC): Slurm array script | `python3 $S/run_hts.py submit --project <slug> --evaluator <plugin\|py> --num-shards 16` |
+| Stage 3: Hard QA gatekeeper | `python3 $S/run_hts.py qa --recipe <yaml> --results-csv <csv> --out-dir <dir>` |
+| Stages 4–6: Audit report & HTML | `python3 $S/run_hts.py report --project <slug> --export-dashboard` |
+| Live Web / Offline dashboard | `python3 $S/run_hts.py dashboard --project <slug> [--port 8765 \| --export-html <file>]` |
 
 ## Reference Manuals (Read On Demand)
 
 | Reference File | When to Read |
 | :--- | :--- |
 | [references/recipes/INDEX.md](./references/recipes/INDEX.md) | Step 1: Browse all 6 built-in domain recipes + `_template.yaml` |
-| [references/universal-paradigm.md](./references/universal-paradigm.md) | Step 1 & 6: Detailed 7-stage methodology and cross-domain reviewer defense checklist |
-| [references/ingest-paper-to-recipe.md](./references/ingest-paper-to-recipe.md) | Mode B: Standard SOP to convert any published HTS paper or existing script directory into a reusable recipe |
-| [references/hpc-engine-contract.md](./references/hpc-engine-contract.md) | Step 2 & 4: `BaseHTSEvaluator` contract, Slurm sharding, PMI stripping, and scratch isolation |
-| [references/dashboard-and-audit.md](./references/dashboard-and-audit.md) | Step 6: Live local Web dashboard, offline HPC HTML export, and automated scientific audit |
+| [references/universal-paradigm.md](./references/universal-paradigm.md) | Step 1 & 5: 7-stage methodology and cross-domain reviewer defense checklist |
+| [references/ingest-paper-to-recipe.md](./references/ingest-paper-to-recipe.md) | Mode B: Convert any published HTS paper or codebase into a reusable recipe + plugin |
+| [references/hpc-engine-contract.md](./references/hpc-engine-contract.md) | Step 1–3: `BaseHTSEvaluator` contract, `SUPPORTED_METRICS`, Slurm sharding, and scratch hygiene |
+| [references/dashboard-and-audit.md](./references/dashboard-and-audit.md) | Step 5: Live Web dashboard, offline HTML export, and automated scientific audit |

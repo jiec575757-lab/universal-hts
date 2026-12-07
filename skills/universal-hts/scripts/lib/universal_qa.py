@@ -1,4 +1,4 @@
-"""Stage 3: Universal hard technical QA gatekeeper driven directly by recipe.yaml."""
+"""Stage 3: Universal hard technical QA gatekeeper with strict missing-field rejection and Tier-1/Tier-2 semantics."""
 from __future__ import annotations
 
 import math
@@ -12,14 +12,31 @@ def _to_bool(val: Any) -> bool:
 
 
 def _to_float(val: Any) -> float:
+    if val is None or str(val).strip() == "":
+        return float("nan")
     try:
         return float(val)
     except Exception:
         return float("nan")
 
 
+def _is_tier1_cleanly_filtered(row: dict[str, Any]) -> bool:
+    """Identify rows legitimately eliminated by the Tier-1 screening gate (not a Tier-2 failure)."""
+    lbl = str(row.get("label", "")).strip().lower()
+    t2_ran_raw = row.get("tier2_ran")
+    t2_ran = _to_bool(t2_ran_raw) if t2_ran_raw is not None and str(t2_ran_raw).strip() != "" else (lbl != "filtered_tier1")
+    return (not t2_ran) and lbl == "filtered_tier1" and str(row.get("status", "")).upper() == "OK"
+
+
 def evaluate_universal_qa(rows: list[dict[str, Any]], recipe: dict[str, Any]) -> dict[str, Any]:
-    """Run invariant hard gates (G1-G4) + recipe custom numeric bounds. Returns structured QA report."""
+    """Run invariant hard gates (G0-G5) + recipe custom numeric bounds.
+
+    Key semantics:
+      - Legitimately Tier-1 filtered rows (tier2_ran=False, label='filtered_tier1', status='OK') are audited
+        for Tier-1 convergence & structural safety, NOT falsely failed for missing Tier-2 target_value.
+      - Missing/NaN `min_dmin_ratio` or `max_strain_pct` ALWAYS fails G3/G4 (never silently skipped!).
+      - An empty Tier-2 cohort fails G0_NONEMPTY_TIER2 so vacuous tables cannot return PASS.
+    """
     qa_cfg = recipe["qa_gates"]
     target_key = recipe["funnel"]["target_metric"]
     req_conv = bool(qa_cfg.get("require_all_converged", True))
@@ -29,6 +46,7 @@ def evaluate_universal_qa(rows: list[dict[str, Any]], recipe: dict[str, Any]) ->
     custom_bounds = qa_cfg.get("custom_numeric_bounds") or {}
 
     failures: dict[str, list[str]] = {
+        "G0_NONEMPTY_TIER2": [],
         "G1_CONVERGENCE": [],
         "G2_FINITE_TARGET": [],
         "G3_NO_COLLISION": [],
@@ -36,25 +54,42 @@ def evaluate_universal_qa(rows: list[dict[str, Any]], recipe: dict[str, Any]) ->
         "G5_RECIPE_BOUNDS": [],
     }
     gray_zone: list[str] = []
+    n_tier1_filtered = 0
+    n_tier2_evaluated = 0
 
     for r in rows:
         key = f"{r.get('material_id', '?')}_{r.get('formula', '?')}"
-        if req_conv and not _to_bool(r.get("all_converged", False)):
-            failures["G1_CONVERGENCE"].append(key)
+        status = str(r.get("status", "OK")).strip().upper()
+
+        # Always require finite structural safety metrics (missing data MUST fail, never silently pass!)
+        dmin_ratio = _to_float(r.get("min_dmin_ratio"))
+        if not math.isfinite(dmin_ratio):
+            failures["G3_NO_COLLISION"].append(f"{key} (MISSING_DMIN_RATIO)")
+        elif dmin_ratio < min_dmin:
+            failures["G3_NO_COLLISION"].append(f"{key} (dmin_ratio={dmin_ratio:.3f} < {min_dmin})")
+
+        strain = _to_float(r.get("max_strain_pct"))
+        if not math.isfinite(strain):
+            failures["G4_SAME_PHASE"].append(f"{key} (MISSING_STRAIN_PCT)")
+        elif strain > max_strain:
+            failures["G4_SAME_PHASE"].append(f"{key} (strain={strain:.2f}% > {max_strain}%)")
+
+        if _is_tier1_cleanly_filtered(r):
+            n_tier1_filtered += 1
+            if req_conv and not _to_bool(r.get("tier1_converged", r.get("all_converged", False))):
+                failures["G1_CONVERGENCE"].append(f"{key} (tier1_unconverged)")
+            continue
+
+        # Tier-2 evaluated (or errored) entry
+        n_tier2_evaluated += 1
+        if status != "OK" or (req_conv and not _to_bool(r.get("all_converged", False))):
+            failures["G1_CONVERGENCE"].append(f"{key} (status={status}, conv={r.get('all_converged')})")
 
         val = _to_float(r.get(target_key, r.get("target_value")))
         if not math.isfinite(val):
             failures["G2_FINITE_TARGET"].append(f"{key} (missing/NaN {target_key})")
         elif gray_abs > 0.0 and abs(val) <= gray_abs:
             gray_zone.append(f"{key} ({val:+.4g})")
-
-        dmin_ratio = _to_float(r.get("min_dmin_ratio"))
-        if math.isfinite(dmin_ratio) and dmin_ratio < min_dmin:
-            failures["G3_NO_COLLISION"].append(f"{key} (dmin_ratio={dmin_ratio:.3f} < {min_dmin})")
-
-        strain = _to_float(r.get("max_strain_pct"))
-        if math.isfinite(strain) and strain > max_strain:
-            failures["G4_SAME_PHASE"].append(f"{key} (strain={strain:.2f}% > {max_strain}%)")
 
         for col, bounds in custom_bounds.items():
             if not isinstance(bounds, list) or len(bounds) != 2:
@@ -63,6 +98,9 @@ def evaluate_universal_qa(rows: list[dict[str, Any]], recipe: dict[str, Any]) ->
             cv = _to_float(r.get(col))
             if not math.isfinite(cv) or cv < lo or cv > hi:
                 failures["G5_RECIPE_BOUNDS"].append(f"{key} ({col}={cv} outside [{lo}, {hi}])")
+
+    if n_tier2_evaluated == 0:
+        failures["G0_NONEMPTY_TIER2"].append("ZERO_TIER2_EVALUATED_RECORDS")
 
     gates = {
         g: {"status": "PASS" if not items else "FAIL", "n_failed": len(items), "examples": items[:10]}
@@ -73,6 +111,8 @@ def evaluate_universal_qa(rows: list[dict[str, Any]], recipe: dict[str, Any]) ->
         "overall": overall,
         "recipe": recipe["metadata"]["name"],
         "n_materials": len(rows),
+        "n_tier1_filtered": n_tier1_filtered,
+        "n_tier2_evaluated": n_tier2_evaluated,
         "gates": gates,
         "scientific_audit_notices": {
             "GRAY_ZONE_SMALL_RESPONSE": {"count": len(gray_zone), "examples": gray_zone[:10]},

@@ -1,4 +1,4 @@
-"""Generic ASE / MLIP Evaluator plugin (supports EMT for zero-weight smoke tests, MatterSim, MACE, CHGNet)."""
+"""Generic ASE / MLIP Evaluator plugin strictly scoped to total energy per atom (energy_per_atom_eV)."""
 from __future__ import annotations
 
 import os
@@ -41,7 +41,10 @@ def _build_ase_calculator(backend: str):
 
 
 class ASEMlipEvaluator(BaseHTSEvaluator):
-    """Runs real ASE/MLIP structural relaxation (Tier-1) and reports energy/atom, strain, and bond safety."""
+    """Runs real ASE/MLIP structural relaxation; strictly declares SUPPORTED_METRICS = {'energy_per_atom_eV'}."""
+
+    EVALUATOR_VERSION = "2.1.0"
+    SUPPORTED_METRICS = frozenset({"energy_per_atom_eV"})
 
     def __init__(self, recipe: dict[str, Any], backend: str | None = None):
         super().__init__(recipe)
@@ -89,10 +92,11 @@ class ASEMlipEvaluator(BaseHTSEvaluator):
         tier1_result: dict[str, Any],
         scratch_dir: Path,
     ) -> dict[str, Any]:
+        self.validate_metric_contract()
         target_key = self.recipe["funnel"]["target_metric"]
         mode = self.recipe["funnel"]["classification_mode"]
         thr = float(self.recipe["funnel"].get("positive_threshold", 0.0))
-        val = float(tier1_result["tier1_score"])
+        val = float(tier1_result["energy_per_atom_eV"])
         label = ("positive" if val < thr else "negative") if mode == "threshold_lt" else ("positive" if val > thr else "negative")
         return {
             "status": "OK",
@@ -100,6 +104,6 @@ class ASEMlipEvaluator(BaseHTSEvaluator):
             "target_value": val,
             target_key: val,
             "label": label,
-            "min_dmin_ratio": float(tier1_result.get("min_dmin_ratio", 1.0)),
-            "max_strain_pct": float(tier1_result.get("max_strain_pct", 0.0)),
+            "min_dmin_ratio": float(tier1_result["min_dmin_ratio"]),
+            "max_strain_pct": float(tier1_result["max_strain_pct"]),
         }

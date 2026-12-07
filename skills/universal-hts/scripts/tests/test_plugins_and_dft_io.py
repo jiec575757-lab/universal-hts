@@ -23,7 +23,9 @@ from lib.slurm_ops import make_clean_subenv, render_slurm_array_script, summariz
 def test_ase_mlip_plugin_runs_real_emt_relaxation(tmp_path, monkeypatch):
     monkeypatch.setenv("UHTS_MLIP_BACKEND", "emt")
     monkeypatch.setenv("UHTS_RELAX_STEPS", "10")
-    recipe = load_recipe(RECIPES_DIR / "catalysis_adsorption.yaml")
+    recipe = load_recipe(RECIPES_DIR / "_template.yaml")
+    recipe["funnel"]["target_metric"] = "energy_per_atom_eV"
+    recipe["funnel"]["target_unit"] = "eV/atom"
     ev = load_evaluator("ase_mlip", recipe)
 
     # Slightly strained fcc Cu -> real BFGS relaxation under EMT
@@ -35,7 +37,7 @@ def test_ase_mlip_plugin_runs_real_emt_relaxation(tmp_path, monkeypatch):
 
     t2 = ev.tier2_evaluate(cu, {"material_id": "cu-1", "formula": "Cu"}, t1, tmp_path / "t2")
     assert t2["status"] == "OK"
-    assert recipe["funnel"]["target_metric"] in t2
+    assert "energy_per_atom_eV" in t2
 
 
 def test_vasp_and_qe_io_writers_and_convergence_parsers(tmp_path):
@@ -114,6 +116,9 @@ def test_slurm_script_generation_pmi_strip_and_checkpoint_resume(tmp_path):
     scratch_seen: list[Path] = []
 
     class CountingEval(BaseHTSEvaluator):
+        EVALUATOR_VERSION = "1.0.0"
+        SUPPORTED_METRICS = frozenset({"dEg_100_500_meV"})
+
         def tier1_evaluate(self, atoms, meta, scratch_dir):
             calls["count"] += 1
             scratch_dir.mkdir(parents=True, exist_ok=True)

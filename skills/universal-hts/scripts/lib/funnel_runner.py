@@ -1,7 +1,8 @@
-"""Stage 2: Universal sharded, resumable multi-tier HTS funnel runner with /tmp scratch isolation."""
+"""Stage 2: Universal sharded, fingerprint-validated, atomic-checkpoint multi-tier HTS funnel runner."""
 from __future__ import annotations
 
 import csv
+import hashlib
 import json
 import os
 import shutil
@@ -24,6 +25,38 @@ def make_clean_subenv(threads: int = 1) -> dict[str, str]:
     return env
 
 
+def _atomic_write_text(path: Path, text: str) -> None:
+    """Write text to a sibling temporary file and atomically rename via os.replace()."""
+    path.parent.mkdir(parents=True, exist_ok=True)
+    tmp = path.parent / f".{path.name}.{os.getpid()}.tmp"
+    tmp.write_text(text, encoding="utf-8")
+    os.replace(tmp, path)
+
+
+def compute_run_fingerprint(
+    recipe: dict[str, Any],
+    evaluator: BaseHTSEvaluator,
+    cif_path: Path,
+    force_tier2: bool,
+) -> str:
+    """Bind checkpoints to recipe funnel/QA config + evaluator source/version + structure bytes + mode."""
+    recipe_blob = json.dumps(
+        {"funnel": recipe.get("funnel"), "qa_gates": recipe.get("qa_gates")},
+        sort_keys=True,
+        separators=(",", ":"),
+    )
+    struct_bytes = cif_path.read_bytes() if cif_path.is_file() else b""
+    h = hashlib.sha256()
+    h.update(recipe_blob.encode("utf-8"))
+    h.update(b"|")
+    h.update(evaluator.get_source_fingerprint().encode("utf-8"))
+    h.update(b"|")
+    h.update(struct_bytes)
+    h.update(b"|")
+    h.update(b"force_t2=1" if force_tier2 else b"force_t2=0")
+    return h.hexdigest()[:24]
+
+
 def run_sharded_funnel(
     rows: list[dict[str, str]],
     evaluator: BaseHTSEvaluator,
@@ -33,8 +66,11 @@ def run_sharded_funnel(
     num_shards: int = 1,
     force_tier2: bool = False,
     scratch_root: Path | None = None,
+    allow_demo: bool = False,
 ) -> list[dict[str, Any]]:
-    """Run Tier-1 -> Tier-2 funnel over assigned shard with JSON checkpointing and /tmp cleanup."""
+    """Run Tier-1 -> Tier-2 funnel over assigned shard with fingerprint-validated atomic checkpoints."""
+    evaluator.validate_metric_contract(allow_demo=allow_demo)
+
     per_mat_dir = out_dir / "per_material"
     per_mat_dir.mkdir(parents=True, exist_ok=True)
     s_root = scratch_root or Path(os.environ.get("UHTS_SCRATCH_DIR", "/tmp"))
@@ -46,19 +82,25 @@ def run_sharded_funnel(
     for row in assigned:
         mid = row["material_id"]
         formula = row.get("formula") or mid
+        cif_p = Path(row["cif_path"])
+        fp_hash = compute_run_fingerprint(recipe, evaluator, cif_p, force_tier2=force_tier2)
         ckpt = per_mat_dir / f"{mid}_{formula}.json"
+
         if ckpt.is_file():
-            cached = json.loads(ckpt.read_text(encoding="utf-8"))
-            if cached.get("status") != "ERROR":
-                results.append(cached)
-                continue
+            try:
+                cached = json.loads(ckpt.read_text(encoding="utf-8"))
+                if cached.get("status") != "ERROR" and cached.get("run_fingerprint") == fp_hash:
+                    results.append(cached)
+                    continue
+            except Exception:
+                pass  # Corrupted checkpoint -> recompute cleanly
 
         t0 = time.time()
         tmp_dir = s_root / f"uhts_s{shard_id:02d}_{os.getpid()}_{mid}"
         shutil.rmtree(tmp_dir, ignore_errors=True)
         tmp_dir.mkdir(parents=True, exist_ok=True)
         try:
-            atoms = read(str(row["cif_path"]))
+            atoms = read(str(cif_p))
             t1 = evaluator.tier1_evaluate(atoms, row, tmp_dir / "tier1")
             promoted = bool(force_tier2 or t1.get("pass_tier1", False))
 
@@ -67,6 +109,8 @@ def run_sharded_funnel(
                 "formula": formula,
                 "chemsys": row.get("chemsys", ""),
                 "sg_symbol": row.get("sg_symbol", ""),
+                "run_fingerprint": fp_hash,
+                "evaluator": evaluator.get_source_fingerprint(),
                 "status": t1.get("status", "OK"),
                 "tier1_converged": bool(t1.get("converged", False)),
                 "tier1_score": t1.get("tier1_score"),
@@ -98,37 +142,52 @@ def run_sharded_funnel(
                 "formula": formula,
                 "chemsys": row.get("chemsys", ""),
                 "sg_symbol": row.get("sg_symbol", ""),
+                "run_fingerprint": fp_hash,
+                "evaluator": evaluator.get_source_fingerprint(),
                 "status": "ERROR",
+                "tier1_converged": False,
+                "tier2_ran": False,
                 "all_converged": False,
                 "error": f"{type(exc).__name__}: {exc}",
                 "elapsed_s": round(time.time() - t0, 3),
             }
         finally:
-            # Strict disk hygiene: always wipe node-local scratch immediately
             shutil.rmtree(tmp_dir, ignore_errors=True)
 
-        ckpt.write_text(json.dumps(rec, indent=2) + "\n", encoding="utf-8")
+        _atomic_write_text(ckpt, json.dumps(rec, indent=2) + "\n")
         results.append(rec)
 
+    # Record per-shard manifest atomically (zero contention across parallel Slurm shards)
+    shard_dir = out_dir / "shards"
+    shard_manifest = {
+        "shard_id": shard_id,
+        "num_shards": num_shards,
+        "n_assigned": len(assigned),
+        "n_ok": sum(1 for r in results if r.get("status") == "OK"),
+        "n_error": sum(1 for r in results if r.get("status") == "ERROR"),
+    }
+    _atomic_write_text(shard_dir / f"shard_{shard_id:04d}.json", json.dumps(shard_manifest, indent=2) + "\n")
     return results
 
 
 def aggregate_funnel_master(out_dir: Path, master_csv: Path) -> int:
-    """Aggregate all per_material/*.json checkpoints into a unified master CSV."""
+    """Atomically aggregate all per_material/*.json checkpoints into a unified master CSV."""
     per_mat_dir = out_dir / "per_material"
     files = sorted(per_mat_dir.glob("*.json"))
     rows = [json.loads(p.read_text(encoding="utf-8")) for p in files]
     if not rows:
         return 0
-    # Stable union of keys
     fieldnames: list[str] = []
     for r in rows:
         for k in r.keys():
             if k not in fieldnames:
                 fieldnames.append(k)
+
     master_csv.parent.mkdir(parents=True, exist_ok=True)
-    with master_csv.open("w", newline="", encoding="utf-8") as f:
+    tmp_csv = master_csv.parent / f".{master_csv.name}.{os.getpid()}.tmp"
+    with tmp_csv.open("w", newline="", encoding="utf-8") as f:
         w = csv.DictWriter(f, fieldnames=fieldnames)
         w.writeheader()
         w.writerows(rows)
+    os.replace(tmp_csv, master_csv)
     return len(rows)

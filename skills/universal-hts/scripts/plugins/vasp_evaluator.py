@@ -1,4 +1,4 @@
-"""Production VASP HPC Evaluator plugin with automatic ALGO=All retry and heavy-file cleanup."""
+"""Production VASP HPC Evaluator strictly scoped to static band_gap_eV and total_energy_eV."""
 from __future__ import annotations
 
 import os
@@ -10,18 +10,21 @@ from typing import Any
 from ase import Atoms
 
 from lib.dft_io import parse_vasp_output, write_vasp_inputs
-from lib.evaluator_base import BaseHTSEvaluator
+from lib.evaluator_base import BaseHTSEvaluator, MetricContractError
 
 HEAVY_VASP_FILES = ("WAVECAR", "CHGCAR", "CHG", "AECCAR0", "AECCAR1", "AECCAR2", "ELFCAR")
 
 
 class VASPHPCEvaluator(BaseHTSEvaluator):
-    """Generic VASP 6.x Tier-2 evaluator with POTCAR assembly, convergence retry, and disk hygiene.
+    """Generic VASP 6.x static SCF evaluator strictly supporting {'band_gap_eV', 'total_energy_eV'}.
 
-    Environment variables:
-      - VASP_CMD: e.g. 'mpirun -np 36 vasp_std'
-      - VASP_POTCAR_ROOT: directory containing <Element>/POTCAR folders
+    Refuses to run on recipes requesting domain-specific derived quantities (such as spontaneous
+    polarization, lattice thermal conductivity, or finite-T dEg) so physical observables can NEVER
+    be silently mislabeled.
     """
+
+    EVALUATOR_VERSION = "2.1.0"
+    SUPPORTED_METRICS = frozenset({"band_gap_eV", "total_energy_eV"})
 
     def __init__(self, recipe: dict[str, Any]):
         super().__init__(recipe)
@@ -48,11 +51,11 @@ class VASPHPCEvaluator(BaseHTSEvaluator):
                 fp.unlink()
 
     def tier1_evaluate(self, atoms: Atoms, meta: dict[str, Any], scratch_dir: Path) -> dict[str, Any]:
-        # Pass-through Tier-1 when running direct VASP; override or chain with MLIP for large pools
+        self.validate_metric_contract()
         return {
             "status": "OK",
             "converged": True,
-            "tier1_score": 0.0,
+            "tier1_score": None,
             "pass_tier1": True,
             "min_dmin_ratio": 1.0,
             "max_strain_pct": 0.0,
@@ -65,6 +68,8 @@ class VASPHPCEvaluator(BaseHTSEvaluator):
         tier1_result: dict[str, Any],
         scratch_dir: Path,
     ) -> dict[str, Any]:
+        self.validate_metric_contract()
+        target_key = self.recipe["funnel"]["target_metric"]
         run_dir = scratch_dir / "vasp_run"
         write_vasp_inputs(atoms, run_dir, algo="Normal")
         self._assemble_potcar(atoms, run_dir)
@@ -74,19 +79,24 @@ class VASPHPCEvaluator(BaseHTSEvaluator):
             subprocess.run(cmd, cwd=run_dir, check=False, capture_output=True, text=True)
             parsed = parse_vasp_output(run_dir)
             if not parsed["converged"]:
-                # Automatic convergence rescue with ALGO=All and ISYM=-1
                 write_vasp_inputs(atoms, run_dir, algo="All", extra_incar={"ISYM": -1})
                 subprocess.run(cmd, cwd=run_dir, check=False, capture_output=True, text=True)
                 parsed = parse_vasp_output(run_dir)
         finally:
             self._cleanup_heavy(run_dir)
 
-        target_key = self.recipe["funnel"]["target_metric"]
-        val = parsed.get("band_gap_eV") if parsed.get("band_gap_eV") is not None else parsed.get("total_energy_eV")
+        # Strictly extract ONLY the exact physical quantity declared in recipe['funnel']['target_metric']
+        if target_key == "band_gap_eV":
+            val = parsed.get("band_gap_eV")
+        elif target_key == "total_energy_eV":
+            val = parsed.get("total_energy_eV")
+        else:
+            raise MetricContractError(f"Unsupported metric '{target_key}' for VASPHPCEvaluator")
+
         mode = self.recipe["funnel"]["classification_mode"]
         thr = float(self.recipe["funnel"].get("positive_threshold", 0.0))
         label = "unknown"
-        if val is not None:
+        if parsed["converged"] and val is not None:
             label = ("positive" if val < thr else "negative") if mode == "threshold_lt" else ("positive" if val > thr else "negative")
 
         return {
@@ -96,6 +106,7 @@ class VASPHPCEvaluator(BaseHTSEvaluator):
             "target_value": val,
             target_key: val,
             "band_gap_eV": parsed.get("band_gap_eV"),
+            "total_energy_eV": parsed.get("total_energy_eV"),
             "core_deepest_mean_eV": parsed.get("core_deepest_mean_eV"),
             "label": label,
             "min_dmin_ratio": float(tier1_result.get("min_dmin_ratio", 1.0)),
