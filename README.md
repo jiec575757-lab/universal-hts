@@ -80,9 +80,20 @@ Stage 6  Audit & Delivery ───── Approximation sensitivity (ISPIN/SOC/v
 
 ---
 
+## Engineering Highlights (`v2.0.0`)
+
+- **4 Built-In Evaluator Plugins**: `builtin_demo` (zero-dependency dry run), `ase_mlip` (EMT / LJ / MatterSim / MACE real relaxation), `vasp_hpc` (`ICORELEVEL=1`, `LORBIT=11`, auto `ALGO=All` retry & `WAVECAR`/`CHGCAR` hygiene), `qe_hpc` (`pw.x` `disk_io='none'` & `tmp_out` cleanup) — or drop in any custom `BaseHTSEvaluator` Python file.
+- **Zero-Dependency Live Web & Offline HTML Dashboard**: Run `run_hts.py dashboard --project <slug>` for a live browser dashboard (7-stage progress strip, funnel attrition bars, sentinel calibration KPIs, hard QA traffic lights, discovered polymorph switches, searchable material table), or `--export-html qa/dashboard.html` on headless HPC clusters.
+- **Production Slurm Array Generator**: `run_hts.py submit` emits ready-to-submit `.slurm` array scripts with node-local `/tmp` scratch isolation, `trap` cleanup, PMI/MPI env stripping, and per-material JSON checkpoint resumption.
+- **Automated Scientific Audit**: `run_hts.py report` automatically discovers same-composition polymorph switches, gray-zone counts, and writes a reviewer-grade `qa/audit_log.md`.
+- **Pinned Release `.zip`**: Every Git tag automatically validates, tests, and publishes a clean `universal-hts-<version>.zip` to GitHub Releases.
+
+---
+
 ## Self-Check & Tests
 
 ```bash
 python3 scripts/validate_repo.py
 sh skills/universal-hts/scripts/setup.sh
+python3 scripts/package_release.py
 ```

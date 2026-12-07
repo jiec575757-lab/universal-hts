@@ -113,11 +113,24 @@ python3 <skill>/scripts/run_hts.py qa \
 ```
 **Must exit `0`**. Any failure writes exact offending IDs into `qa/universal_qa_report.json` and exits `1`.
 
-### Step 6: Stages 4–6 (Mechanism, Descriptors & PRL Publication)
-Hand off curated outputs directly to the specialist companion skills in `matphys-skills`:
-- **Stage 4 (Mechanism)**: `tb-mechanism-decomp` (or domain-specific decomposition declared in `recipe.yaml`).
-- **Stage 5 (Descriptors)**: `phys-descriptor-audit` (strict ground-state features + Nested `chemsys` Group-CV).
-- **Stage 6 (Figures & Source Data)**: `prl-figure-studio` (unified 600 dpi PNG + PDF/SVG + `inspect_figures.py`).
+### Step 6: Stages 4–6 (Scientific Audit, Dashboard & Delivery)
+Generate the automated polymorph switch report, reviewer checklist (`qa/audit_log.md`), and interactive HTML dashboard:
+```bash
+python3 <skill>/scripts/run_hts.py report --project <project_slug> --export-dashboard
+python3 <skill>/scripts/run_hts.py dashboard --project <project_slug> --port 8765
+```
+For Slurm HPC execution, generate a production array script with node-local `/tmp` isolation and resumable checkpointing:
+```bash
+python3 <skill>/scripts/run_hts.py submit --project <project_slug> --evaluator ase_mlip --num-shards 16
+```
+Built-in evaluator plugins selectable via `--evaluator`:
+- `builtin_demo`: zero-dependency structural dry-run & CI plugin
+- `ase_mlip`: generic ASE/MLIP relaxation (`UHTS_MLIP_BACKEND=emt|lj|mattersim|mace`)
+- `vasp_hpc`: VASP 6.x (`ICORELEVEL=1, LORBIT=11`, auto `ALGO=All` retry, heavy-file cleanup)
+- `qe_hpc`: Quantum ESPRESSO `pw.x` (`disk_io='none'`, auto `tmp_out` cleanup)
+- Or any custom `<project_slug>/evaluator.py` subclassing `BaseHTSEvaluator`.
+
+Hand off deep mechanism / descriptor / publication plotting to specialist companion skills (`tb-mechanism-decomp`, `phys-descriptor-audit`, `prl-figure-studio`) as needed.
 
 ---
 
@@ -129,9 +142,12 @@ Hand off curated outputs directly to the specialist companion skills in `matphys
 | List & validate built-in recipes | `python3 $S/list_recipes.py` |
 | Scaffold project from recipe | `python3 $S/ingest_recipe.py --recipe <yaml> --out-dir <slug>` |
 | Stage 0: Clean & deduplicate CIF pool | `python3 $S/run_hts.py pool --recipe <yaml> --input-dir <dir> --out <csv>` |
-| Stage 1: Sentinel benchmark & cost | `python3 $S/run_hts.py sentinel --recipe <yaml> --sentinel-csv <csv> --evaluator <py> --out-dir <dir>` |
-| Stage 2: Sharded multi-tier funnel | `python3 $S/run_hts.py funnel --recipe <yaml> --pool <csv> --evaluator <py> --out-dir <dir>` |
+| Stage 1: Sentinel benchmark & cost | `python3 $S/run_hts.py sentinel --recipe <yaml> --sentinel-csv <csv> --evaluator <plugin\|py> --out-dir <dir>` |
+| Stage 2: Sharded multi-tier funnel | `python3 $S/run_hts.py funnel --recipe <yaml> --pool <csv> --evaluator <plugin\|py> --out-dir <dir>` |
+| Stage 2 (HPC): Generate Slurm array | `python3 $S/run_hts.py submit --project <slug> --evaluator <plugin\|py> --num-shards 16` |
 | Stage 3: Universal hard QA gate | `python3 $S/run_hts.py qa --recipe <yaml> --results-csv <csv> --out-dir <dir>` |
+| Stage 4–6: Polymorph & audit report | `python3 $S/run_hts.py report --project <slug> --export-dashboard` |
+| Live Web / Offline HTML dashboard | `python3 $S/run_hts.py dashboard --project <slug> [--port 8765 \| --export-html <file>]` |
 
 ## Reference Manuals (Read On Demand)
 
@@ -141,3 +157,4 @@ Hand off curated outputs directly to the specialist companion skills in `matphys
 | [references/universal-paradigm.md](./references/universal-paradigm.md) | Step 1 & 6: Detailed 7-stage methodology and cross-domain reviewer defense checklist |
 | [references/ingest-paper-to-recipe.md](./references/ingest-paper-to-recipe.md) | Mode B: Standard SOP to convert any published HTS paper or existing script directory into a reusable recipe |
 | [references/hpc-engine-contract.md](./references/hpc-engine-contract.md) | Step 2 & 4: `BaseHTSEvaluator` contract, Slurm sharding, PMI stripping, and scratch isolation |
+| [references/dashboard-and-audit.md](./references/dashboard-and-audit.md) | Step 6: Live local Web dashboard, offline HPC HTML export, and automated scientific audit |

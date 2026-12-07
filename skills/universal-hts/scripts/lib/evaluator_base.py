@@ -97,9 +97,19 @@ class BuiltInStructureEvaluator(BaseHTSEvaluator):
 
 
 def load_evaluator(spec: str | Path, recipe: dict[str, Any]) -> BaseHTSEvaluator:
-    """Load an evaluator plugin by name ('builtin_demo') or from a Python file path."""
-    if str(spec) == "builtin_demo":
+    """Load an evaluator plugin by short name ('builtin_demo', 'ase_mlip', 'vasp_hpc', 'qe_hpc') or Python file path."""
+    name = str(spec).strip()
+    if name == "builtin_demo":
         return BuiltInStructureEvaluator(recipe)
+    if name == "ase_mlip":
+        from plugins.ase_mlip_evaluator import ASEMlipEvaluator
+        return ASEMlipEvaluator(recipe)
+    if name == "vasp_hpc":
+        from plugins.vasp_evaluator import VASPHPCEvaluator
+        return VASPHPCEvaluator(recipe)
+    if name == "qe_hpc":
+        from plugins.qe_evaluator import QEHPCEvaluator
+        return QEHPCEvaluator(recipe)
 
     p = Path(spec).resolve()
     if not p.is_file():

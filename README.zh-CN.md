@@ -59,9 +59,20 @@ cp -r /path/to/universal-hts/skills/universal-hts .agents/skills/
 
 ---
 
+## 工程级核心亮点（`v2.0.0`）
+
+- **内置 4 大开箱即用计算插件**：`builtin_demo`（零依赖干跑）、`ase_mlip`（支持 EMT / LJ / MatterSim / MACE 真实结构弛豫）、`vasp_hpc`（自动写 `ICORELEVEL=1 / LORBIT=11`、`ALGO=All` 失败重试、算完即删 `WAVECAR/CHGCAR`）、`qe_hpc`（`pw.x` `disk_io='none'` + `tmp_out` 清理），亦支持任意自定义 `BaseHTSEvaluator` 插件。
+- **零依赖实时 Web 看板 + 离线单文件 HTML 报告**：执行 `run_hts.py dashboard --project <slug>` 在本地浏览器实时查看 7 阶段进度、漏斗转化率、哨兵计分板、硬验收红绿灯、多晶型对照表和可搜索结果表；在无浏览器的超算上用 `--export-html qa/dashboard.html` 一键导出离线交互报告。
+- **生产级 Slurm 阵列脚本生成与断点续算**：`run_hts.py submit` 一键生成带节点本地 `/tmp` 隔离、`trap` 清理、PMI/MPI 剥离和每材料 JSON 断点续算的 `.slurm` 脚本。
+- **自动化科研审计报告**：`run_hts.py report` 自动挖掘同组分多晶型正反开关、统计小响应灰区，并生成审稿防御清单 `qa/audit_log.md`。
+- **GitHub Releases 自动打 `.zip` 包**：每次推送 `v*` 版本标签自动全量验收并发布干净的 `universal-hts-<version>.zip`。
+
+---
+
 ## 自检与测试
 
 ```bash
 python3 scripts/validate_repo.py
 sh skills/universal-hts/scripts/setup.sh
+python3 scripts/package_release.py
 ```

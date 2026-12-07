@@ -1,0 +1,311 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1" />
+<title>Universal HTS — Campaign Progress &amp; QA Dashboard</title>
+<style>
+  :root {
+    --bg: #f6f7f9;
+    --card: #ffffff;
+    --ink: #111827;
+    --muted: #6b7280;
+    --border: #e5e7eb;
+    --navy: #1b4f72;
+    --crimson: #b83a2d;
+    --teal: #2a9d8f;
+    --ochre: #d99b26;
+    --pass-bg: #ecfdf5;
+    --pass-fg: #065f46;
+    --fail-bg: #fef2f2;
+    --fail-fg: #991b1b;
+    --wait-bg: #f3f4f6;
+    --wait-fg: #4b5563;
+  }
+  * { box-sizing: border-box; }
+  body {
+    margin: 0;
+    font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
+    background: var(--bg);
+    color: var(--ink);
+    line-height: 1.5;
+  }
+  header {
+    background: var(--navy);
+    color: #fff;
+    padding: 18px 28px;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    flex-wrap: wrap;
+    gap: 12px;
+  }
+  header h1 { margin: 0; font-size: 1.25rem; font-weight: 700; letter-spacing: 0.01em; }
+  header .sub { font-size: 0.85rem; opacity: 0.85; margin-top: 2px; }
+  .btn {
+    background: rgba(255,255,255,0.16);
+    color: #fff;
+    border: 1px solid rgba(255,255,255,0.3);
+    padding: 6px 14px;
+    border-radius: 6px;
+    cursor: pointer;
+    font-size: 0.85rem;
+  }
+  .btn:hover { background: rgba(255,255,255,0.28); }
+  main { max-width: 1280px; margin: 22px auto; padding: 0 20px 48px; }
+  .stages {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(150px, 1fr));
+    gap: 10px;
+    margin-bottom: 20px;
+  }
+  .stage-pill {
+    background: var(--card);
+    border: 1px solid var(--border);
+    border-radius: 8px;
+    padding: 10px 12px;
+    border-top: 4px solid var(--border);
+  }
+  .stage-pill.done { border-top-color: var(--teal); }
+  .stage-pill.fail { border-top-color: var(--crimson); }
+  .stage-pill.active { border-top-color: var(--ochre); }
+  .stage-pill .k { font-size: 0.72rem; color: var(--muted); text-transform: uppercase; font-weight: 600; }
+  .stage-pill .v { font-size: 0.92rem; font-weight: 700; margin-top: 2px; }
+  .grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(360px, 1fr)); gap: 18px; margin-bottom: 20px; }
+  .card {
+    background: var(--card);
+    border: 1px solid var(--border);
+    border-radius: 10px;
+    padding: 18px 20px;
+    box-shadow: 0 1px 2px rgba(0,0,0,0.03);
+  }
+  .card h2 { margin: 0 0 12px; font-size: 1rem; color: var(--navy); display: flex; justify-content: space-between; align-items: center; }
+  .badge {
+    display: inline-block; padding: 2px 9px; border-radius: 999px;
+    font-size: 0.74rem; font-weight: 700; text-transform: uppercase;
+  }
+  .badge.pass { background: var(--pass-bg); color: var(--pass-fg); }
+  .badge.fail { background: var(--fail-bg); color: var(--fail-fg); }
+  .badge.wait { background: var(--wait-bg); color: var(--wait-fg); }
+  .funnel-row { margin: 9px 0; }
+  .funnel-row .lbl { display: flex; justify-content: space-between; font-size: 0.84rem; margin-bottom: 3px; }
+  .bar-bg { background: #eef2f6; height: 12px; border-radius: 6px; overflow: hidden; }
+  .bar-fill { height: 100%; background: var(--navy); border-radius: 6px; transition: width 0.3s; }
+  .bar-fill.teal { background: var(--teal); }
+  .bar-fill.crimson { background: var(--crimson); }
+  .kpi-grid { display: grid; grid-template-columns: repeat(2, 1fr); gap: 10px; }
+  .kpi { background: var(--bg); padding: 10px 12px; border-radius: 8px; }
+  .kpi .k { font-size: 0.76rem; color: var(--muted); }
+  .kpi .v { font-size: 1.15rem; font-weight: 700; margin-top: 2px; }
+  table { width: 100%; border-collapse: collapse; font-size: 0.84rem; }
+  th, td { text-align: left; padding: 8px 10px; border-bottom: 1px solid var(--border); }
+  th { color: var(--muted); font-weight: 600; background: #fafbfc; position: sticky; top: 0; }
+  .table-wrap { max-height: 420px; overflow: auto; border: 1px solid var(--border); border-radius: 8px; }
+  .controls { display: flex; gap: 10px; margin-bottom: 12px; flex-wrap: wrap; }
+  input[type="search"], select {
+    padding: 6px 10px; border: 1px solid var(--border); border-radius: 6px; font-size: 0.85rem;
+  }
+  .mono { font-family: ui-monospace, SFMono-Regular, Menlo, monospace; font-size: 0.8rem; }
+  .muted { color: var(--muted); font-size: 0.84rem; }
+</style>
+</head>
+<body>
+<header>
+  <div>
+    <h1 id="title">Universal HTS Dashboard</h1>
+    <div class="sub" id="subtitle">Loading campaign telemetry...</div>
+  </div>
+  <div>
+    <button class="btn" id="refreshBtn" onclick="loadState()">Refresh</button>
+  </div>
+</header>
+
+<main>
+  <section class="stages" id="stageBar"></section>
+
+  <section class="grid">
+    <div class="card">
+      <h2>Screening Funnel Attrition <span class="badge wait" id="progressBadge">0%</span></h2>
+      <div id="funnelBars"></div>
+    </div>
+    <div class="card">
+      <h2>Stage 1 — Sentinel Calibration <span class="badge wait" id="sentBadge">PENDING</span></h2>
+      <div class="kpi-grid" id="sentKpis"></div>
+    </div>
+    <div class="card">
+      <h2>Stage 3 — Hard Technical QA Gates <span class="badge wait" id="qaBadge">NOT RUN</span></h2>
+      <div id="qaList"></div>
+    </div>
+  </section>
+
+  <section class="card" style="margin-bottom: 20px;">
+    <h2>Stage 4 — Same-Composition Polymorph Switches <span class="badge wait" id="polyBadge">0</span></h2>
+    <div id="polyWrap" class="muted">Run <code>run_hts.py report</code> to discover polymorph switches.</div>
+  </section>
+
+  <section class="card">
+    <h2>Stage 2 — Material Results Explorer <span class="muted" id="rowCount"></span></h2>
+    <div class="controls">
+      <input id="searchBox" type="search" placeholder="Filter formula / material_id / chemsys..." oninput="renderTable()" />
+      <select id="labelFilter" onchange="renderTable()">
+        <option value="all">All Labels</option>
+        <option value="positive">Positive</option>
+        <option value="negative">Negative</option>
+        <option value="filtered_tier1">Filtered Tier-1</option>
+        <option value="error">Error</option>
+      </select>
+    </div>
+    <div class="table-wrap">
+      <table>
+        <thead>
+          <tr>
+            <th>Material ID</th>
+            <th>Formula</th>
+            <th>Chemsys</th>
+            <th>SG</th>
+            <th>Status</th>
+            <th>Converged</th>
+            <th>Label</th>
+            <th>Tier-1</th>
+            <th>Target Value</th>
+          </tr>
+        </thead>
+        <tbody id="tableBody"></tbody>
+      </table>
+    </div>
+  </section>
+</main>
+
+<script>
+window.__UHTS_EMBEDDED_STATE__ = __EMBEDDED_STATE_JSON__;
+let STATE = null;
+
+function esc(s) {
+  return String(s ?? "").replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+}
+
+function setBadge(el, text, cls) {
+  el.textContent = text;
+  el.className = "badge " + cls;
+}
+
+function renderAll(data) {
+  STATE = data;
+  const meta = (data.recipe && data.recipe.metadata) || {};
+  const funnelCfg = (data.recipe && data.recipe.funnel) || {};
+  document.getElementById("title").textContent = `Universal HTS — ${data.project_name || meta.name || "Campaign"}`;
+  document.getElementById("subtitle").textContent =
+    `Recipe: ${meta.name || "N/A"} | Target: ${funnelCfg.target_metric || "target_value"} (${funnelCfg.target_unit || ""}) | Updated: ${data.generated_at || ""}`;
+
+  // Stages strip
+  const stages = [
+    ["Stage 0", "Pool Hygiene", data.pool_counts.kept > 0 ? "done" : "wait", `${data.pool_counts.kept} clean`],
+    ["Stage 1", "Sentinel", data.sentinel ? (data.sentinel.calibration_passed ? "done" : "fail") : "wait", data.sentinel ? `Rec ${data.sentinel.recall}` : "Pending"],
+    ["Stage 2", "Multi-Tier Funnel", data.progress.completed > 0 ? (data.progress.pct_complete >= 100 ? "done" : "active") : "wait", `${data.progress.completed}/${data.progress.pool_size || data.progress.completed}`],
+    ["Stage 3", "Hard QA Gate", data.qa ? (data.qa.overall === "PASS" ? "done" : "fail") : "wait", data.qa ? data.qa.overall : "Pending"],
+    ["Stage 4-6", "Audit & Report", data.audit ? "done" : "wait", data.audit ? `${(data.audit.polymorph_switches || []).length} switches` : "Pending"],
+  ];
+  document.getElementById("stageBar").innerHTML = stages.map(([k, name, cls, detail]) =>
+    `<div class="stage-pill ${cls}"><div class="k">${k} · ${esc(name)}</div><div class="v">${esc(detail)}</div></div>`
+  ).join("");
+
+  // Funnel bars
+  const p = data.progress;
+  const baseN = Math.max(data.pool_counts.scanned || data.pool_counts.kept || p.completed || 1, 1);
+  setBadge(document.getElementById("progressBadge"), `${p.pct_complete || 0}%`, p.pct_complete >= 100 ? "pass" : "wait");
+  const rows = [
+    ["Clean Pool (Stage 0)", data.pool_counts.kept, ""],
+    ["Funnel Completed (Stage 2)", p.completed, ""],
+    ["Tier-2 Confirmed (OK)", p.ok, "teal"],
+    ["Positive Hits", p.positive, "crimson"],
+  ];
+  document.getElementById("funnelBars").innerHTML = rows.map(([lbl, val, cls]) => {
+    const pct = Math.min(100, Math.round((val / baseN) * 100));
+    return `<div class="funnel-row"><div class="lbl"><span>${lbl}</span><strong>${val}</strong></div><div class="bar-bg"><div class="bar-fill ${cls}" style="width:${pct}%"></div></div></div>`;
+  }).join("");
+
+  // Sentinel KPIs
+  const sb = data.sentinel;
+  if (sb) {
+    setBadge(document.getElementById("sentBadge"), sb.calibration_passed ? "PASS" : "FAIL", sb.calibration_passed ? "pass" : "fail");
+    document.getElementById("sentKpis").innerHTML = [
+      ["Recall", sb.recall],
+      ["Specificity", sb.specificity],
+      ["Proxy MAE", sb.proxy_vs_dft_mae ?? "N/A"],
+      ["Est. Walltime", `${sb.projected_walltime_hours} h`],
+    ].map(([k, v]) => `<div class="kpi"><div class="k">${k}</div><div class="v">${esc(v)}</div></div>`).join("");
+  } else {
+    document.getElementById("sentKpis").innerHTML = `<div class="muted" style="grid-column:span 2;">No sentinel_scoreboard.json found yet.</div>`;
+  }
+
+  // Hard QA Gates
+  const qa = data.qa;
+  if (qa) {
+    setBadge(document.getElementById("qaBadge"), qa.overall, qa.overall === "PASS" ? "pass" : "fail");
+    document.getElementById("qaList").innerHTML = Object.entries(qa.gates || {}).map(([g, info]) => {
+      const cls = info.status === "PASS" ? "pass" : "fail";
+      return `<div style="display:flex;justify-content:space-between;align-items:center;padding:5px 0;border-bottom:1px solid #f0f0f0;">
+        <span class="mono">${esc(g)}</span>
+        <span><span class="badge ${cls}">${esc(info.status)}</span> <span class="muted">(${info.n_failed} fail)</span></span>
+      </div>`;
+    }).join("");
+  } else {
+    document.getElementById("qaList").innerHTML = `<div class="muted">Run <code>run_hts.py qa</code> to execute hard technical gates.</div>`;
+  }
+
+  // Polymorph switches
+  const switches = (data.audit && data.audit.polymorph_switches) || [];
+  setBadge(document.getElementById("polyBadge"), `${switches.length} pairs`, switches.length > 0 ? "pass" : "wait");
+  if (switches.length > 0) {
+    document.getElementById("polyWrap").innerHTML = `<table><thead><tr><th>Formula</th><th>Positive Phases</th><th>Negative Phases</th></tr></thead><tbody>` +
+      switches.map(sw => `<tr><td><strong>${esc(sw.formula)}</strong></td><td>${sw.positive_phases.map(x => `${esc(x.sg || x.material_id)} (${x.value})`).join(", ")}</td><td>${sw.negative_phases.map(x => `${esc(x.sg || x.material_id)} (${x.value})`).join(", ")}</td></tr>`).join("") +
+      `</tbody></table>`;
+  }
+
+  renderTable();
+}
+
+function renderTable() {
+  if (!STATE) return;
+  const q = (document.getElementById("searchBox").value || "").toLowerCase();
+  const lf = document.getElementById("labelFilter").value;
+  const tKey = (STATE.recipe && STATE.recipe.funnel && STATE.recipe.funnel.target_metric) || "target_value";
+  const all = STATE.rows || [];
+  const filtered = all.filter(r => {
+    const lbl = String(r.label || (r.status === "ERROR" ? "error" : "")).toLowerCase();
+    if (lf !== "all" && lbl !== lf) return false;
+    if (!q) return true;
+    return [r.material_id, r.formula, r.chemsys, r.sg_symbol].some(v => String(v || "").toLowerCase().includes(q));
+  });
+  document.getElementById("rowCount").textContent = `Showing ${filtered.length} / ${all.length}`;
+  document.getElementById("tableBody").innerHTML = filtered.slice(0, 500).map(r => {
+    const val = r[tKey] !== undefined && r[tKey] !== "" ? r[tKey] : r.target_value;
+    const convCls = String(r.all_converged).toLowerCase() === "true" ? "pass" : "fail";
+    return `<tr>
+      <td class="mono">${esc(r.material_id)}</td>
+      <td><strong>${esc(r.formula)}</strong></td>
+      <td class="mono">${esc(r.chemsys)}</td>
+      <td>${esc(r.sg_symbol)}</td>
+      <td>${esc(r.status)}</td>
+      <td><span class="badge ${convCls}">${esc(r.all_converged)}</span></td>
+      <td>${esc(r.label)}</td>
+      <td class="mono">${esc(r.tier1_score)}</td>
+      <td class="mono">${esc(val)}</td>
+    </tr>`;
+  }).join("");
+}
+
+async function loadState() {
+  if (window.__UHTS_EMBEDDED_STATE__) {
+    document.getElementById("refreshBtn").style.display = "none";
+    renderAll(window.__UHTS_EMBEDDED_STATE__);
+    return;
+  }
+  const resp = await fetch("/api/state");
+  renderAll(await resp.json());
+}
+
+loadState();
+</script>
+</body>
+</html>
