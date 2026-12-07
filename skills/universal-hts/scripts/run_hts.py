@@ -226,8 +226,17 @@ def cmd_dashboard(args: argparse.Namespace) -> int:
 
 
 def main() -> int:
-    parser = argparse.ArgumentParser(description="Universal 7-Stage High-Throughput Screening CLI (v2.1).")
+    from fetch_structures import add_fetch_arguments, run_fetch_from_args
+
+    parser = argparse.ArgumentParser(description="Universal 7-Stage High-Throughput Screening CLI (v2.4).")
     sub = parser.add_subparsers(dest="command", required=True)
+
+    p_fetch = sub.add_parser(
+        "fetch",
+        help="Stage -1: Fetch crystal CIFs from public databases (OPTIMADE / Materials Project / JARVIS).",
+    )
+    add_fetch_arguments(p_fetch)
+    p_fetch.set_defaults(func=run_fetch_from_args)
 
     p_pool = sub.add_parser("pool", help="Stage 0: Clean, standardize, and stoichiometry+geometry deduplicate CIF pool.")
     p_pool.add_argument("--recipe", type=Path, required=True)

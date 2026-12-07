@@ -117,28 +117,58 @@ def main() -> int:
     if args.force or not test_dst.exists():
         test_dst.write_text(TEST_TEMPLATE, encoding="utf-8")
 
-    # Pre-populate sentinel/sentinel_pool.csv template directly from recipe benchmarks
+    # Auto-populate sentinel/sentinel_pool.csv from built-in offline golden sentinels when available;
+    # otherwise generate a structured benchmark template from recipe['sentinels']['benchmarks'].
     sent_csv = out / "sentinel" / "sentinel_pool.csv"
+    golden_root = Path(__file__).resolve().parent.parent / "references" / "golden_sentinels"
+    golden_suite_csv = golden_root / f"{meta['name']}.csv"
+    used_golden_sentinels = False
+
     if args.force or not sent_csv.exists():
-        benches = recipe["sentinels"]["benchmarks"]
-        with sent_csv.open("w", newline="", encoding="utf-8") as f:
-            w = csv.DictWriter(
-                f,
-                fieldnames=["material_id", "formula", "spacegroup", "expected_label", "cif_path", "notes"],
-            )
-            w.writeheader()
-            for idx, b in enumerate(benches, start=1):
-                w.writerow({
-                    "material_id": f"sentinel_{idx:02d}",
-                    "formula": b.get("formula", ""),
-                    "spacegroup": b.get("spacegroup", ""),
-                    "expected_label": b.get("expected_label", ""),
-                    "cif_path": f"REPLACE_WITH_PATH_TO_{b.get('formula', 'STRUCT')}.cif",
-                    "notes": b.get("notes", ""),
-                })
+        if golden_suite_csv.is_file():
+            golden_rows = list(csv.DictReader(golden_suite_csv.open(encoding="utf-8")))
+            dst_cifs = out / "sentinel" / "cifs"
+            dst_cifs.mkdir(parents=True, exist_ok=True)
+            copied_rows: list[dict[str, str]] = []
+            for gr in golden_rows:
+                src_cif = (golden_root / gr["cif_path"]).resolve()
+                if src_cif.is_file():
+                    shutil.copy2(src_cif, dst_cifs / src_cif.name)
+                    gr = dict(gr)
+                    gr["cif_path"] = f"cifs/{src_cif.name}"
+                copied_rows.append(gr)
+            if copied_rows:
+                with sent_csv.open("w", newline="", encoding="utf-8") as f:
+                    w = csv.DictWriter(f, fieldnames=list(copied_rows[0].keys()))
+                    w.writeheader()
+                    w.writerows(copied_rows)
+                used_golden_sentinels = True
+
+        if not used_golden_sentinels:
+            benches = recipe["sentinels"]["benchmarks"]
+            with sent_csv.open("w", newline="", encoding="utf-8") as f:
+                w = csv.DictWriter(
+                    f,
+                    fieldnames=["material_id", "formula", "spacegroup", "expected_label", "cif_path", "notes"],
+                )
+                w.writeheader()
+                for idx, b in enumerate(benches, start=1):
+                    w.writerow({
+                        "material_id": f"sentinel_{idx:02d}",
+                        "formula": b.get("formula", ""),
+                        "spacegroup": b.get("spacegroup", ""),
+                        "expected_label": b.get("expected_label", ""),
+                        "cif_path": f"REPLACE_WITH_PATH_TO_{b.get('formula', 'STRUCT')}.cif",
+                        "notes": b.get("notes", ""),
+                    })
 
     brief_dst = out / "study_brief.md"
     if args.force or not brief_dst.exists():
+        sent_note = (
+            "Golden sentinel CIFs and reference values were auto-populated into `sentinel/cifs/` and `sentinel/sentinel_pool.csv` — ready for offline Stage 1 calibration."
+            if used_golden_sentinels
+            else "Populate real CIF paths in `sentinel/sentinel_pool.csv` (or fetch via `run_hts.py fetch`) before running Stage 1 sentinel calibration."
+        )
         brief = f"""# Universal HTS Study Brief — {out.name}
 
 - **Date**: {date.today().isoformat()}
@@ -152,10 +182,11 @@ def main() -> int:
 ## Before Running Production
 1. Probe & bootstrap dependencies for this recipe: `python3 <skill>/scripts/check_env.py --recipe recipe.yaml` (Tier-1 auto-installable via `--install-python --venv .venv`; Tier-2 MLIPs require explicit `--confirm-heavy`; Tier-3 VASP/QE via `--write-env-template hpc_env.sh`).
 2. Implement real `{funnel['target_metric']}` physics in `evaluator.py` (skeleton raises `NotImplementedError` by design).
-3. Populate real CIF paths in `sentinel/sentinel_pool.csv` and pass Stage 1 sentinel calibration (`run_hts.py sentinel`).
+3. {sent_note}
 
 ## Checkpoints
 - [ ] Step 0: Recipe dependencies probed & Tier-1/2/3 resolved (`check_env.py --recipe recipe.yaml`)
+- [ ] Stage -1 (optional): Public crystal pool fetched (`run_hts.py fetch --source optimade|mp|jarvis`)
 - [ ] Stage 0: Pool cleaned (`pool/clean_pool.csv`)
 - [ ] Stage 1: Sentinel calibration passed (`sentinel/sentinel_scoreboard.json`)
 - [ ] Stage 2: Multi-tier funnel complete & merged (`funnel/funnel_master.csv`)
@@ -166,7 +197,10 @@ def main() -> int:
 
     print(f"[ingest_recipe] Scaffolded '{meta['name']}' campaign at: {out}")
     print(f"  - Implement real physics in {eval_dst} (skeleton safely raises NotImplementedError)")
-    print(f"  - Fill CIF paths in {sent_csv} before running Stage 1 sentinel calibration")
+    if used_golden_sentinels:
+        print(f"  - Auto-populated offline golden sentinel CIFs & ground-truth values -> {sent_csv}")
+    else:
+        print(f"  - Fill CIF paths in {sent_csv} before running Stage 1 sentinel calibration")
     return 0
 
 

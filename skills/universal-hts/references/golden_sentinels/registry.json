@@ -1,0 +1,317 @@
+{
+  "schema_version": "1.0",
+  "source": "Materials Project",
+  "crystals": {
+    "CuCl": {
+      "material_id": "mp-22914",
+      "formula": "CuCl",
+      "spacegroup": "F-43m",
+      "nsites": 2,
+      "energy_above_hull_eV": 0.00235,
+      "mp_band_gap_eV": 0.5646,
+      "cif_rel": "cifs/mp-22914_CuCl.cif"
+    },
+    "PbS": {
+      "material_id": "mp-21276",
+      "formula": "PbS",
+      "spacegroup": "Fm-3m",
+      "nsites": 8,
+      "energy_above_hull_eV": 0.00266,
+      "mp_band_gap_eV": 0.4671,
+      "cif_rel": "cifs/mp-21276_PbS.cif"
+    },
+    "PbSe": {
+      "material_id": "mp-2201",
+      "formula": "PbSe",
+      "spacegroup": "Fm-3m",
+      "nsites": 2,
+      "energy_above_hull_eV": 0.0,
+      "mp_band_gap_eV": 0.4266,
+      "cif_rel": "cifs/mp-2201_PbSe.cif"
+    },
+    "CsPbBr3": {
+      "material_id": "mp-600089",
+      "formula": "CsPbBr3",
+      "spacegroup": "Pm-3m",
+      "nsites": 5,
+      "energy_above_hull_eV": 0.02507,
+      "mp_band_gap_eV": 1.7819,
+      "cif_rel": "cifs/mp-600089_CsPbBr3.cif"
+    },
+    "BaO": {
+      "material_id": "mp-1342",
+      "formula": "BaO",
+      "spacegroup": "Fm-3m",
+      "nsites": 2,
+      "energy_above_hull_eV": 0.0,
+      "mp_band_gap_eV": 2.0906,
+      "cif_rel": "cifs/mp-1342_BaO.cif"
+    },
+    "Si": {
+      "material_id": "mp-149",
+      "formula": "Si",
+      "spacegroup": "Fd-3m",
+      "nsites": 2,
+      "energy_above_hull_eV": 0.0,
+      "mp_band_gap_eV": 0.6103,
+      "cif_rel": "cifs/mp-149_Si.cif"
+    },
+    "GaP": {
+      "material_id": "mp-2490",
+      "formula": "GaP",
+      "spacegroup": "F-43m",
+      "nsites": 2,
+      "energy_above_hull_eV": 0.0,
+      "mp_band_gap_eV": 1.5917,
+      "cif_rel": "cifs/mp-2490_GaP.cif"
+    },
+    "CdTe": {
+      "material_id": "mp-406",
+      "formula": "CdTe",
+      "spacegroup": "F-43m",
+      "nsites": 2,
+      "energy_above_hull_eV": 0.0,
+      "mp_band_gap_eV": 0.5867,
+      "cif_rel": "cifs/mp-406_CdTe.cif"
+    },
+    "SnSe": {
+      "material_id": "mp-1179336",
+      "formula": "SnSe",
+      "spacegroup": "Pnma",
+      "nsites": 8,
+      "energy_above_hull_eV": 0.01167,
+      "mp_band_gap_eV": 0.2391,
+      "cif_rel": "cifs/mp-1179336_SnSe.cif"
+    },
+    "PbTe": {
+      "material_id": "mp-19717",
+      "formula": "PbTe",
+      "spacegroup": "Fm-3m",
+      "nsites": 2,
+      "energy_above_hull_eV": 0.0,
+      "mp_band_gap_eV": 0.8063,
+      "cif_rel": "cifs/mp-19717_PbTe.cif"
+    },
+    "Bi2Te3": {
+      "material_id": "mp-34202",
+      "formula": "Bi2Te3",
+      "spacegroup": "R-3m",
+      "nsites": 5,
+      "energy_above_hull_eV": 0.0,
+      "mp_band_gap_eV": 0.3388,
+      "cif_rel": "cifs/mp-34202_Bi2Te3.cif"
+    },
+    "MgO": {
+      "material_id": "mp-1265",
+      "formula": "MgO",
+      "spacegroup": "Fm-3m",
+      "nsites": 2,
+      "energy_above_hull_eV": 0.0,
+      "mp_band_gap_eV": 4.4292,
+      "cif_rel": "cifs/mp-1265_MgO.cif"
+    },
+    "AgCl": {
+      "material_id": "mp-22922",
+      "formula": "AgCl",
+      "spacegroup": "Fm-3m",
+      "nsites": 2,
+      "energy_above_hull_eV": 0.0,
+      "mp_band_gap_eV": 0.9522,
+      "cif_rel": "cifs/mp-22922_AgCl.cif"
+    },
+    "Li3PS4": {
+      "material_id": "mp-985583",
+      "formula": "Li3PS4",
+      "spacegroup": "Pnma",
+      "nsites": 32,
+      "energy_above_hull_eV": 0.0,
+      "mp_band_gap_eV": 2.8095,
+      "cif_rel": "cifs/mp-985583_Li3PS4.cif"
+    },
+    "Li3InCl6": {
+      "material_id": "mp-1111288",
+      "formula": "Li3InCl6",
+      "spacegroup": "Fm-3m",
+      "nsites": 10,
+      "energy_above_hull_eV": 0.2319,
+      "mp_band_gap_eV": 3.1326,
+      "cif_rel": "cifs/mp-1111288_Li3InCl6.cif"
+    },
+    "LiF": {
+      "material_id": "mp-1138",
+      "formula": "LiF",
+      "spacegroup": "Fm-3m",
+      "nsites": 2,
+      "energy_above_hull_eV": 0.0,
+      "mp_band_gap_eV": 8.7161,
+      "cif_rel": "cifs/mp-1138_LiF.cif"
+    },
+    "Li2O": {
+      "material_id": "mp-1960",
+      "formula": "Li2O",
+      "spacegroup": "Fm-3m",
+      "nsites": 3,
+      "energy_above_hull_eV": 0.0,
+      "mp_band_gap_eV": 4.8986,
+      "cif_rel": "cifs/mp-1960_Li2O.cif"
+    },
+    "BaTiO3": {
+      "material_id": "mp-5986",
+      "formula": "BaTiO3",
+      "spacegroup": "P4mm",
+      "nsites": 5,
+      "energy_above_hull_eV": 0.00196,
+      "mp_band_gap_eV": 1.7237,
+      "cif_rel": "cifs/mp-5986_BaTiO3.cif"
+    },
+    "PbTiO3": {
+      "material_id": "mp-20459",
+      "formula": "PbTiO3",
+      "spacegroup": "P4mm",
+      "nsites": 5,
+      "energy_above_hull_eV": 0.0,
+      "mp_band_gap_eV": 1.8242,
+      "cif_rel": "cifs/mp-20459_PbTiO3.cif"
+    },
+    "KNbO3": {
+      "material_id": "mp-5246",
+      "formula": "KNbO3",
+      "spacegroup": "Amm2",
+      "nsites": 5,
+      "energy_above_hull_eV": 0.00035,
+      "mp_band_gap_eV": 2.0587,
+      "cif_rel": "cifs/mp-5246_KNbO3.cif"
+    },
+    "SrTiO3": {
+      "material_id": "mp-5229",
+      "formula": "SrTiO3",
+      "spacegroup": "Pm-3m",
+      "nsites": 5,
+      "energy_above_hull_eV": 0.00047,
+      "mp_band_gap_eV": 1.7659,
+      "cif_rel": "cifs/mp-5229_SrTiO3.cif"
+    },
+    "CrI3": {
+      "material_id": "mp-1213805",
+      "formula": "CrI3",
+      "spacegroup": "P3_112",
+      "nsites": 24,
+      "energy_above_hull_eV": 0.0,
+      "mp_band_gap_eV": 1.3467,
+      "cif_rel": "cifs/mp-1213805_CrI3.cif"
+    },
+    "CrGeTe3": {
+      "material_id": "mp-541449",
+      "formula": "CrGeTe3",
+      "spacegroup": "R-3",
+      "nsites": 10,
+      "energy_above_hull_eV": 0.0,
+      "mp_band_gap_eV": 0.0,
+      "cif_rel": "cifs/mp-541449_CrGeTe3.cif"
+    },
+    "MoS2": {
+      "material_id": "mp-2815",
+      "formula": "MoS2",
+      "spacegroup": "P6_3/mmc",
+      "nsites": 6,
+      "energy_above_hull_eV": 0.00169,
+      "mp_band_gap_eV": 1.4649,
+      "cif_rel": "cifs/mp-2815_MoS2.cif"
+    },
+    "Pt": {
+      "material_id": "mp-126",
+      "formula": "Pt",
+      "spacegroup": "Fm-3m",
+      "nsites": 1,
+      "energy_above_hull_eV": 0.0,
+      "mp_band_gap_eV": 0.0,
+      "cif_rel": "cifs/mp-126_Pt.cif"
+    },
+    "Pd": {
+      "material_id": "mp-2",
+      "formula": "Pd",
+      "spacegroup": "Fm-3m",
+      "nsites": 1,
+      "energy_above_hull_eV": 0.0,
+      "mp_band_gap_eV": 0.0,
+      "cif_rel": "cifs/mp-2_Pd.cif"
+    },
+    "Cu": {
+      "material_id": "mp-30",
+      "formula": "Cu",
+      "spacegroup": "Fm-3m",
+      "nsites": 1,
+      "energy_above_hull_eV": 0.0,
+      "mp_band_gap_eV": 0.0,
+      "cif_rel": "cifs/mp-30_Cu.cif"
+    },
+    "Au": {
+      "material_id": "mp-81",
+      "formula": "Au",
+      "spacegroup": "Fm-3m",
+      "nsites": 1,
+      "energy_above_hull_eV": 0.0,
+      "mp_band_gap_eV": 0.0,
+      "cif_rel": "cifs/mp-81_Au.cif"
+    },
+    "CrBr3": {
+      "material_id": "mp-27734",
+      "formula": "CrBr3",
+      "spacegroup": "R-3",
+      "nsites": 24,
+      "energy_above_hull_eV": 0.0,
+      "mp_band_gap_eV": 1.33,
+      "cif_rel": "cifs/mp-27734_CrBr3.cif"
+    }
+  },
+  "suites": {
+    "finite_temp_bandgap": {
+      "csv": "finite_temp_bandgap.csv",
+      "metric": "dEg_100_500_meV",
+      "unit": "meV",
+      "n_sentinels": 8,
+      "n_positive": 5,
+      "n_negative": 3
+    },
+    "thermoelectric_zt": {
+      "csv": "thermoelectric_zt.csv",
+      "metric": "kappa_L_300K_WmK",
+      "unit": "W/(m*K)",
+      "n_sentinels": 7,
+      "n_positive": 5,
+      "n_negative": 2
+    },
+    "solid_electrolyte": {
+      "csv": "solid_electrolyte.csv",
+      "metric": "migration_barrier_eV",
+      "unit": "eV",
+      "n_sentinels": 4,
+      "n_positive": 2,
+      "n_negative": 2
+    },
+    "ferroelectric_polar": {
+      "csv": "ferroelectric_polar.csv",
+      "metric": "spontaneous_polarization_uC_cm2",
+      "unit": "uC/cm^2",
+      "n_sentinels": 5,
+      "n_positive": 3,
+      "n_negative": 2
+    },
+    "2d_magnetism": {
+      "csv": "2d_magnetism.csv",
+      "metric": "curie_temp_K",
+      "unit": "K",
+      "n_sentinels": 4,
+      "n_positive": 3,
+      "n_negative": 1
+    },
+    "catalysis_adsorption": {
+      "csv": "catalysis_adsorption.csv",
+      "metric": "abs_delta_G_opt_eV",
+      "unit": "eV",
+      "n_sentinels": 4,
+      "n_positive": 2,
+      "n_negative": 2
+    }
+  }
+}

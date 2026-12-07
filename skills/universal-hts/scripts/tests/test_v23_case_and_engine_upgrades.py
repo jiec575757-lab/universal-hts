@@ -169,7 +169,18 @@ def test_qa_gray_zone_around_nonzero_threshold_and_g6_dynamic_stability():
 
 def test_fetch_structures_fails_safely_when_api_key_env_missing(tmp_path):
     proc = subprocess.run(
-        [sys.executable, str(FETCH_SCRIPT), "--out-dir", str(tmp_path / "mp"), "--ids", "mp-149", "--api-key-env", "UNSET_UHTS_KEY_XYZ"],
+        [
+            sys.executable,
+            str(FETCH_SCRIPT),
+            "--source",
+            "mp",
+            "--out-dir",
+            str(tmp_path / "mp"),
+            "--ids",
+            "mp-149",
+            "--api-key-env",
+            "UNSET_UHTS_KEY_XYZ",
+        ],
         capture_output=True,
         text=True,
         check=False,

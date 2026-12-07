@@ -1,0 +1,5 @@
+material_id,formula,spacegroup,expected_label,reference_value,ref_unit,cif_path,notes
+mp-1213805,CrI3,P3_112,positive,45.0,K,cifs/mp-1213805_CrI3.cif,"Layered 2D Ising ferromagnet (Huang Nature 2017, Tc ~45 K)"
+mp-27734,CrBr3,R-3,positive,34.0,K,cifs/mp-27734_CrBr3.cif,Layered 2D ferromagnet (Tc ~34 K)
+mp-541449,CrGeTe3,R-3,positive,61.0,K,cifs/mp-541449_CrGeTe3.cif,"Layered 2D ferromagnetic semiconductor (Gong Nature 2017, Tc ~61 K)"
+mp-2815,MoS2,P6_3/mmc,negative,0.0,K,cifs/mp-2815_MoS2.cif,Non-magnetic 2D TMDC semiconductor control

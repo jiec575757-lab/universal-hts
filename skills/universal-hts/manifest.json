@@ -1,8 +1,8 @@
 {
   "name": "universal-hts",
-  "version": "2.3.0",
+  "version": "2.4.0",
   "category": "Computational Materials Physics / Universal High-Throughput Meta-Engine",
-  "description": "Hardened universal high-throughput materials screening framework with Stage -1 Materials Project CIF fetching, recipe-driven 3-tier dependency probing & safe isolated bootstrapping, verified distilled literature cases with golden sentinel CIFs, multi-order log10/Spearman sentinel calibration, strict physical-metric contracts, stoichiometry+geometry pool deduplication, fingerprint-validated atomic checkpoints, G0-G6 hard QA gates (including dynamic phonon stability), and a zero-dependency dashboard.",
+  "description": "Hardened universal high-throughput materials screening framework with Stage -1 unified public structure fetchers (OPTIMADE zero-key, Materials Project, JARVIS-DFT), offline 6-domain golden sentinel CIFs & ground-truth registry (~40 KB), recipe-driven 3-tier dependency probing & safe isolated bootstrapping, verified distilled literature cases, multi-order log10/Spearman sentinel calibration, strict physical-metric contracts, stoichiometry+geometry pool deduplication, fingerprint-validated atomic checkpoints, G0-G6 hard QA gates, and a zero-dependency dashboard.",
   "homepage": "https://github.com/jiec575757-lab/universal-hts",
   "compat": [
     "antigravity",

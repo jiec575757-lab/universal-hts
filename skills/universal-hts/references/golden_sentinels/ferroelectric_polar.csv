@@ -1,0 +1,6 @@
+material_id,formula,spacegroup,expected_label,reference_value,ref_unit,cif_path,notes
+mp-5986,BaTiO3,P4mm,positive,26.0,uC/cm^2,cifs/mp-5986_BaTiO3.cif,Tetragonal P4mm ferroelectric perovskite (exp Ps ~26 uC/cm^2)
+mp-20459,PbTiO3,P4mm,positive,75.0,uC/cm^2,cifs/mp-20459_PbTiO3.cif,Large-Ps tetragonal ferroelectric (exp/DFT Ps ~75-85 uC/cm^2)
+mp-5246,KNbO3,Amm2,positive,37.0,uC/cm^2,cifs/mp-5246_KNbO3.cif,Orthorhombic Amm2 ferroelectric (exp Ps ~37 uC/cm^2)
+mp-5229,SrTiO3,Pm-3m,negative,0.0,uC/cm^2,cifs/mp-5229_SrTiO3.cif,Centrosymmetric Pm-3m paraelectric control (Ps = 0)
+mp-1265,MgO,Fm-3m,negative,0.0,uC/cm^2,cifs/mp-1265_MgO.cif,Centrosymmetric Fm-3m non-polar control (Ps = 0)

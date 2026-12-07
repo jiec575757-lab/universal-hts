@@ -1,0 +1,8 @@
+material_id,formula,spacegroup,expected_label,reference_value,ref_unit,cif_path,notes
+mp-1179336,SnSe,Pnma,positive,0.6,W/(m*K),cifs/mp-1179336_SnSe.cif,Ultralow kappa_L layered chalcogenide (Zhao Nature 2014)
+mp-22922,AgCl,Fm-3m,positive,1.1,W/(m*K),cifs/mp-22922_AgCl.cif,Ultralow kappa_L silver halide (Slack 1973 / Togo PRB 2015)
+mp-34202,Bi2Te3,R-3m,positive,1.5,W/(m*K),cifs/mp-34202_Bi2Te3.cif,Classic room-T thermoelectric benchmark
+mp-19717,PbTe,Fm-3m,positive,2.2,W/(m*K),cifs/mp-19717_PbTe.cif,Rocksalt IV-VI thermoelectric (Seko PRL 2015)
+mp-2201,PbSe,Fm-3m,positive,2.0,W/(m*K),cifs/mp-2201_PbSe.cif,Rocksalt IV-VI thermoelectric (Seko PRL 2015)
+mp-1265,MgO,Fm-3m,negative,53.0,W/(m*K),cifs/mp-1265_MgO.cif,High-kappa stiff ionic oxide control
+mp-149,Si,Fd-3m,negative,148.0,W/(m*K),cifs/mp-149_Si.cif,High-kappa covalent semiconductor control

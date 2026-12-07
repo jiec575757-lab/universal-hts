@@ -1,0 +1,9 @@
+material_id,formula,spacegroup,expected_label,reference_value,ref_unit,cif_path,notes
+mp-22914,CuCl,F-43m,positive,120.0,meV,cifs/mp-22914_CuCl.cif,d-p anti-Varshni benchmark (Cardona / Gobel PRB 1998)
+mp-21276,PbS,Fm-3m,positive,160.0,meV,cifs/mp-21276_PbS.cif,Rocksalt lone-pair anti-Varshni (dEg/dT ~ +0.4-0.5 meV/K)
+mp-2201,PbSe,Fm-3m,positive,170.0,meV,cifs/mp-2201_PbSe.cif,Rocksalt lone-pair anti-Varshni (dEg/dT ~ +0.4-0.5 meV/K)
+mp-600089,CsPbBr3,Pm-3m,positive,110.0,meV,cifs/mp-600089_CsPbBr3.cif,Anharmonic halide perovskite anti-Varshni
+mp-1342,BaO,Fm-3m,positive,85.0,meV,cifs/mp-1342_BaO.cif,Rocksalt CBM-5d anti-Varshni control
+mp-149,Si,Fd-3m,negative,-115.0,meV,cifs/mp-149_Si.cif,Covalent normal Varshni control (Varshni 1967)
+mp-2490,GaP,F-43m,negative,-145.0,meV,cifs/mp-2490_GaP.cif,III-V normal Varshni control
+mp-406,CdTe,F-43m,negative,-130.0,meV,cifs/mp-406_CdTe.cif,II-VI normal Varshni control

@@ -1,0 +1,5 @@
+material_id,formula,spacegroup,expected_label,reference_value,ref_unit,cif_path,notes
+mp-985583,Li3PS4,Pnma,positive,0.28,eV,cifs/mp-985583_Li3PS4.cif,"Fast Li-ion thiophosphate conductor (beta-Li3PS4, Ea ~0.25-0.35 eV)"
+mp-1111288,Li3InCl6,Fm-3m,positive,0.33,eV,cifs/mp-1111288_Li3InCl6.cif,"Halide superionic Li conductor (Li et al. EES 2019, Ea ~0.33 eV)"
+mp-1960,Li2O,Fm-3m,negative,0.72,eV,cifs/mp-1960_Li2O.cif,Conventional oxide control (Ea > 0.6 eV)
+mp-1138,LiF,Fm-3m,negative,0.85,eV,cifs/mp-1138_LiF.cif,Wide-gap rock-salt insulator control (Ea > 0.7 eV)
