@@ -1,0 +1,83 @@
+schema_version: "1.0"
+
+metadata:
+  name: norskov_2005_her_volcano
+  domain: "Heterogeneous Electrocatalysis — HER Volcano Screening (Norskov 2005 / Greeley Nature Mater. 2006)"
+  description: >-
+    Distilled literature case based on J. K. Norskov et al., J. Electrochem. Soc. 152, J23 (2005)
+    [DOI: 10.1149/1.1856988] and J. Greeley et al., Nature Materials 5, 909 (2006)
+    [DOI: 10.1038/nmat1752]. Screens fcc(111) catalyst slabs for optimal hydrogen evolution reaction
+    (HER) free energy |dG_H*| < 0.22 eV using MatterSim-5M slab relaxation, multi-site adsorption
+    search (fcc/hcp/ontop), and harmonic vibrational ZPE calculation.
+  source_doi: "10.1038/nmat1752"
+  companion_skills: ["phys-descriptor-audit", "prl-figure-studio"]
+
+pool:
+  exclude_metallic_alloys: false
+  exclude_radioactive: true
+  max_primitive_atoms: 48
+  symprec_A: 0.01
+  deduplicate_by_chemsys_sg: true
+  required_elements_any: []
+  forbidden_elements: ["Tc", "Pm", "Po", "At", "Rn", "Fr", "Ra", "Ac", "Th", "Pa", "U", "Np", "Pu"]
+
+sentinels:
+  description: >-
+    6 canonical fcc(111) HER volcano benchmarks spanning the apex (Pt, Pd, Rh: |dG_H*| < 0.22 eV)
+    and weak-binding coinage-metal flank (Cu, Ag, Au: |dG_H*| >= 0.22 eV).
+  min_recall: 0.80
+  min_specificity: 0.80
+  max_proxy_mae: 0.15
+  min_spearman_rho: 0.85
+  benchmarks:
+    - {formula: "Pt", mp_id: "mp-126", spacegroup: "Fm-3m", expected_label: "positive", reference_value: 0.09, notes: "HER volcano apex (dG_H* ~ -0.09 eV)"}
+    - {formula: "Pd", mp_id: "mp-2", spacegroup: "Fm-3m", expected_label: "positive", reference_value: 0.14, notes: "Near-apex HER metal (dG_H* ~ -0.14 eV)"}
+    - {formula: "Rh", mp_id: "mp-74", spacegroup: "Fm-3m", expected_label: "positive", reference_value: 0.12, notes: "Near-apex HER metal (dG_H* ~ -0.12 eV)"}
+    - {formula: "Cu", mp_id: "mp-30", spacegroup: "Fm-3m", expected_label: "negative", reference_value: 0.24, notes: "Weak-binding HER control (dG_H* ~ +0.24 eV)"}
+    - {formula: "Au", mp_id: "mp-81", spacegroup: "Fm-3m", expected_label: "negative", reference_value: 0.45, notes: "Weak-binding noble metal (dG_H* ~ +0.45 eV)"}
+    - {formula: "Ag", mp_id: "mp-124", spacegroup: "Fm-3m", expected_label: "negative", reference_value: 0.55, notes: "Very weak-binding noble metal (dG_H* ~ +0.55 eV)"}
+
+funnel:
+  target_metric: "abs_delta_G_opt_eV"
+  target_unit: "eV"
+  classification_mode: "threshold_lt"
+  positive_threshold: 0.28
+  # Audited Stage-1 chemical-potential calibration shift (+0.44 eV) aligning PBE-trained MatterSim-5M
+  # surface adsorption energies to the Norskov/Greeley RPBE HER volcano reference frame (Pt(111) ~ -0.10 eV).
+  reference_energy_shift_eV: 0.44
+  tier1:
+    engine: "mattersim_fcc111_fast_her"
+    description: "MatterSim bulk lattice -> 2x2x4 fcc(111) slab (15 A vacuum, bottom 2 layers fixed) + fcc hollow *H relaxation + standard 0.24 eV ZPE-TS correction."
+    pass_rule: "abs_delta_G_opt_eV < 0.35 eV"
+  tier2:
+    engine: "mattersim_multisite_vib_zpe"
+    description: "Multi-site (fcc, hcp, ontop) tight relaxation (fmax=0.02 eV/A) + finite-difference vibrational ZPE of adsorbed *H + desorption & surface-reconstruction check."
+    require_convergence: true
+
+qa_gates:
+  require_all_converged: true
+  min_dmin_ratio: 0.80
+  max_strain_pct: 10.0
+  gray_zone_abs: 0.03
+  require_no_desorption: true
+  max_surface_rms_A: 0.60
+  custom_numeric_bounds:
+    abs_delta_G_opt_eV: [0.0, 2.5]
+
+mechanism:
+  decomposition_method: "d-band center correlation, adsorption site preference (fcc/hcp/ontop), and vibrational ZPE contribution to dG_H*"
+  require_polymorph_or_control_pairs: false
+
+descriptor:
+  require_strict_ground_state_0k: true
+  group_cv_key: "chemsys"
+  report_both_roc_and_pr_auc: true
+  approximation_audits: ["DFT RPBE/PBE-D3 cross-check on top catalysts", "Explicit H2O solvation & coverage (1/4 vs 1/9 ML) sensitivity", "ISPIN=2 check for magnetic transition metals (Fe/Co/Ni)"]
+
+dependencies:
+  tier1_python_core: ["pyyaml", "numpy", "scipy", "ase", "spglib"]
+  tier1_python_domain: ["mp-api"]
+  tier2_mlip_and_open_tools:
+    - {name: "mattersim", pip: "mattersim", import_name: "mattersim", approx_size: "~350 MB (+ PyTorch)", notes: "Universal MLIP for slab relaxation and vibrational ZPE"}
+  tier3_external_licensed_or_hpc:
+    - {name: "vasp_std", binary: "vasp_std", env_vars: ["VASP_CMD", "VASP_POTCAR_ROOT"], notes: "Optional RPBE/PBE-D3 DFT confirmation of top HER catalysts"}

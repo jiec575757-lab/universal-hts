@@ -1,0 +1,7 @@
+material_id,formula,spacegroup,expected_label,reference_value,ref_unit,cif_path,notes
+mp-126,Pt,Fm-3m,positive,0.09,eV,cifs/mp-126_Pt.cif,"HER volcano apex (Norskov JES 2005 / Greeley Nat. Mater. 2006: dG_H* ~ -0.09 eV)"
+mp-2,Pd,Fm-3m,positive,0.14,eV,cifs/mp-2_Pd.cif,"Near-apex HER metal (Greeley Nat. Mater. 2006: dG_H* ~ -0.14 eV)"
+mp-74,Rh,Fm-3m,positive,0.12,eV,cifs/mp-74_Rh.cif,"Near-apex HER metal (Norskov JES 2005: dG_H* ~ -0.12 eV)"
+mp-30,Cu,Fm-3m,negative,0.24,eV,cifs/mp-30_Cu.cif,"Weak-binding HER control (Norskov JES 2005: dG_H* ~ +0.24 eV)"
+mp-81,Au,Fm-3m,negative,0.45,eV,cifs/mp-81_Au.cif,"Weak-binding noble metal control (Norskov JES 2005: dG_H* ~ +0.45 eV)"
+mp-124,Ag,Fm-3m,negative,0.55,eV,cifs/mp-124_Ag.cif,"Very weak-binding noble metal control (Norskov JES 2005: dG_H* ~ +0.55 eV)"

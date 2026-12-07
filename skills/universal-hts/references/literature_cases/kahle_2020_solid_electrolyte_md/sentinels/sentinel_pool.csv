@@ -1,0 +1,6 @@
+material_id,formula,spacegroup,expected_label,reference_value,ref_unit,cif_path,notes
+mp-2341,Li3N,P6_3/mmc,positive,0.25,eV,cifs/mp-2341_Li3N.cif,"Layered superionic Li conductor (exp Ea ~0.25 eV; Kahle EES 2020)"
+mp-985583,Li3PS4,Pnma,positive,0.30,eV,cifs/mp-985583_Li3PS4.cif,"Thiophosphate superionic conductor (beta-Li3PS4, Ea ~0.28-0.35 eV; Sendek EES 2017)"
+mp-1111288,Li3InCl6,Fm-3m,positive,0.33,eV,cifs/mp-1111288_Li3InCl6.cif,"Halide Li superionic conductor (Ea ~0.33 eV; Li et al. EES 2019)"
+mp-1960,Li2O,Fm-3m,negative,0.72,eV,cifs/mp-1960_Li2O.cif,"Conventional oxide Li insulator control (Ea > 0.65 eV)"
+mp-1138,LiF,Fm-3m,negative,0.85,eV,cifs/mp-1138_LiF.cif,"Wide-gap rock-salt Li insulator control (Ea > 0.75 eV)"

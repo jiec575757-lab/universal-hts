@@ -53,20 +53,65 @@ def standardize_primitive(atoms: Atoms, symprec: float = 1e-2) -> tuple[Atoms, i
         sg_sym = str(ds.international) if hasattr(ds, "international") else str(ds["international"])
     else:
         sg_num, sg_sym = 1, "P1"
+    # Preserve 2D/slab supercells with an explicit vacuum gap instead of 3D primitive reduction
+    if detect_vacuum_axis(atoms) is not None:
+        return atoms.copy(), sg_num, sg_sym, sg_to_crystal_system(sg_num)
     std = spglib.standardize_cell(cell, to_primitive=True, no_idealize=False, symprec=symprec)
     prim = Atoms(numbers=std[2], cell=std[0], scaled_positions=std[1], pbc=True) if std is not None else atoms.copy()
     return prim, sg_num, sg_sym, sg_to_crystal_system(sg_num)
 
 
+def detect_vacuum_axis(atoms: Atoms, min_gap_A: float = 6.0) -> int | None:
+    """Detect if a periodic cell contains a vacuum slab (>= min_gap_A) along one lattice axis (0, 1, or 2)."""
+    if len(atoms) == 0:
+        return None
+    cell = atoms.get_cell().array
+    vol = abs(float(np.linalg.det(cell)))
+    if vol < 1e-6:
+        return None
+    scaled = atoms.get_scaled_positions() % 1.0
+    vacuum_axes: list[tuple[float, int]] = []
+    for axis in range(3):
+        j, k = (axis + 1) % 3, (axis + 2) % 3
+        area = float(np.linalg.norm(np.cross(cell[j], cell[k])))
+        height = vol / max(area, 1e-8)
+        if height < min_gap_A:
+            continue
+        coords = np.sort(scaled[:, axis])
+        if len(coords) == 1:
+            max_frac_gap = 1.0
+        else:
+            diffs = np.diff(coords)
+            wrap = (1.0 - coords[-1]) + coords[0]
+            max_frac_gap = float(max(np.max(diffs), wrap))
+        gap_A = max_frac_gap * height
+        if gap_A >= min_gap_A:
+            vacuum_axes.append((gap_A, axis))
+    if len(vacuum_axes) == 1:
+        return vacuum_axes[0][1]
+    return None
+
+
 def compute_structure_geometry_signature(prim: Atoms, cutoff: float = 5.5) -> dict[str, Any]:
     """Compute a rotation/translation/origin-invariant geometry signature for duplicate structure matching.
 
-    Combines sorted primitive lattice parameters, volume per atom, and sorted per-species pair distances.
+    Automatically detects 2D/Slab structures with a vacuum axis (>= 6 A) so two identical slabs differing
+    only in vacuum thickness (e.g. 15 A vs 22 A) match on their in-plane lattice & pair distances.
     """
     cellpar = prim.cell.cellpar()
-    lengths_sorted = np.sort(cellpar[:3])
-    angles_sorted = np.sort(cellpar[3:])
-    vol_pa = float(prim.get_volume() / max(len(prim), 1))
+    vac_axis = detect_vacuum_axis(prim)
+    if vac_axis is not None:
+        inplane_idx = [i for i in range(3) if i != vac_axis]
+        lengths_sorted = np.sort(np.array([cellpar[i] for i in inplane_idx], dtype=float))
+        # Angle between the two in-plane vectors is cellpar[3 + vac_axis]
+        angles_sorted = np.array([cellpar[3 + vac_axis]], dtype=float)
+        cell = prim.get_cell().array
+        area = float(np.linalg.norm(np.cross(cell[inplane_idx[0]], cell[inplane_idx[1]])))
+        measure_pa = area / max(len(prim), 1)
+    else:
+        lengths_sorted = np.sort(cellpar[:3])
+        angles_sorted = np.sort(cellpar[3:])
+        measure_pa = float(prim.get_volume() / max(len(prim), 1))
 
     syms = prim.get_chemical_symbols()
     ii, jj, dd = neighbor_list("ijd", prim, cutoff=cutoff)
@@ -83,9 +128,10 @@ def compute_structure_geometry_signature(prim: Atoms, cutoff: float = 5.5) -> di
         for pair, vals in sorted(pair_dists.items())
     }
     return {
+        "is_slab_2d": vac_axis is not None,
         "lengths": lengths_sorted,
         "angles": angles_sorted,
-        "vol_pa": vol_pa,
+        "vol_pa": measure_pa,
         "pair_dists": dist_sig,
     }
 
@@ -97,7 +143,9 @@ def are_structures_duplicate(
     atol_deg: float = 2.0,
     dtol_A: float = 0.08,
 ) -> bool:
-    """Return True iff two same-stoichiometry, same-spacegroup primitives match geometrically within tolerances."""
+    """Return True iff two same-stoichiometry, same-spacegroup structures match geometrically within tolerances."""
+    if bool(sig_a.get("is_slab_2d", False)) != bool(sig_b.get("is_slab_2d", False)):
+        return False
     if abs(sig_a["vol_pa"] - sig_b["vol_pa"]) / max(sig_a["vol_pa"], 1e-6) > (ltol * 3.0):
         return False
     rel_l = np.max(np.abs(sig_a["lengths"] - sig_b["lengths"]) / np.maximum(sig_a["lengths"], 1e-6))

@@ -1,0 +1,80 @@
+schema_version: "1.0"
+
+metadata:
+  name: kahle_2020_solid_electrolyte_md
+  domain: "Solid-State Li-Ion Electrolytes — Multi-T NVT-MD Diffusion Screening (Kahle EES 2020 / Sendek EES 2017)"
+  description: >-
+    Distilled literature case based on L. Kahle, A. Marcolongo, & N. Marzari,
+    Energy & Environmental Science 13, 928 (2020) [DOI: 10.1039/C9EE02457C] and
+    A. D. Sendek et al., Energy & Environmental Science 10, 306 (2017)
+    [DOI: 10.1039/C6EE02697D]. Screens Li-containing crystals for fast Li-ion conduction
+    (migration_barrier_eV < 0.50 eV) using MatterSim-5M vacancy-assisted multi-temperature
+    NVT-MD, sliding-window MSD diffusivity extraction, Arrhenius fitting, and host-framework
+    melting guards (QA Gate G8).
+  source_doi: "10.1039/C9EE02457C"
+  companion_skills: ["phys-descriptor-audit", "prl-figure-studio"]
+
+pool:
+  exclude_metallic_alloys: true
+  exclude_radioactive: true
+  max_primitive_atoms: 48
+  symprec_A: 0.01
+  deduplicate_by_chemsys_sg: true
+  required_elements_any: ["Li"]
+  forbidden_elements: ["Tc", "Pm", "Po", "At", "Rn", "Fr", "Ra", "Ac", "Th", "Pa", "U", "Np", "Pu"]
+
+sentinels:
+  description: >-
+    5 canonical Li-containing benchmarks: 3 superionic/fast conductors (Li3N, Li3PS4, Li3InCl6:
+    Ea < 0.50 eV) vs 2 slow-diffusion insulating controls (Li2O, LiF: Ea >= 0.50 eV).
+  min_recall: 0.80
+  min_specificity: 0.80
+  max_proxy_mae: 0.25
+  min_spearman_rho: 0.80
+  benchmarks:
+    - {formula: "Li3N", mp_id: "mp-2341", spacegroup: "P6_3/mmc", expected_label: "positive", reference_value: 0.25, notes: "Layered superionic conductor (exp Ea ~0.25 eV)"}
+    - {formula: "Li3PS4", mp_id: "mp-985583", spacegroup: "Pnma", expected_label: "positive", reference_value: 0.30, notes: "Thiophosphate Li conductor (beta-Li3PS4, Ea ~0.28-0.35 eV)"}
+    - {formula: "Li3InCl6", mp_id: "mp-1111288", spacegroup: "Fm-3m", expected_label: "positive", reference_value: 0.33, notes: "Halide Li superionic conductor (Ea ~0.33 eV)"}
+    - {formula: "Li2O", mp_id: "mp-1960", spacegroup: "Fm-3m", expected_label: "negative", reference_value: 0.72, notes: "Conventional oxide insulator control (Ea > 0.65 eV)"}
+    - {formula: "LiF", mp_id: "mp-1138", spacegroup: "Fm-3m", expected_label: "negative", reference_value: 0.85, notes: "Wide-gap halide insulator control (Ea > 0.75 eV)"}
+
+funnel:
+  target_metric: "migration_barrier_eV"
+  target_unit: "eV"
+  classification_mode: "threshold_lt"
+  positive_threshold: 0.50
+  tier1:
+    engine: "mattersim_1000k_nvt_md_proxy"
+    description: "MatterSim-5M relaxation + vacancy-seeded supercell 1000 K NVT-MD effective activation barrier estimate + host RMSD check."
+    pass_rule: "Ea_eff_1000K < 0.65 eV AND host_max_rmsd_A < 1.5 A"
+  tier2:
+    engine: "mattersim_multi_temp_arrhenius_md"
+    description: "MatterSim-5M multi-temperature (700/900/1100 K) Langevin NVT-MD + sliding-window MSD diffusivity + Arrhenius Ea fit + Nernst-Einstein sigma_300K + host melting guard."
+    require_convergence: true
+
+qa_gates:
+  require_all_converged: true
+  min_dmin_ratio: 0.72
+  max_strain_pct: 12.0
+  gray_zone_abs: 0.05
+  max_host_rmsd_A: 1.50
+  custom_numeric_bounds:
+    migration_barrier_eV: [0.05, 2.0]
+
+mechanism:
+  decomposition_method: "Arrhenius activation barrier Ea, attempt prefactor D0, Nernst-Einstein room-T conductivity, and Li vs host-sublattice MSD ratio"
+  require_polymorph_or_control_pairs: false
+
+descriptor:
+  require_strict_ground_state_0k: true
+  group_cv_key: "chemsys"
+  report_both_roc_and_pr_auc: true
+  approximation_audits: ["DFT AIMD / CI-NEB cross-check on top conductors", "Electrochemical stability window vs Li/Li+ (0-4.3 V)", "Longer 50-100 ps convergence check at lower T (500-600 K)"]
+
+dependencies:
+  tier1_python_core: ["pyyaml", "numpy", "scipy", "ase", "spglib"]
+  tier1_python_domain: ["mp-api"]
+  tier2_mlip_and_open_tools:
+    - {name: "mattersim", pip: "mattersim", import_name: "mattersim", approx_size: "~350 MB (+ PyTorch)", notes: "Universal MLIP for multi-temperature NVT-MD ion diffusion"}
+  tier3_external_licensed_or_hpc:
+    - {name: "vasp_std", binary: "vasp_std", env_vars: ["VASP_CMD", "VASP_POTCAR_ROOT"], notes: "Optional VASP AIMD / CI-NEB confirmation of top solid electrolytes"}

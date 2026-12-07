@@ -59,14 +59,16 @@ cp -r /path/to/universal-hts/skills/universal-hts .agents/skills/
 
 ---
 
-## 工程级安全与核心特性（`v2.4.0` — 统一公开数据库拉取器 + 全 6 领域离线黄金哨兵库）
+## 工程级安全与核心特性（`v2.5.0` — 4 大物理形态全打通 + `G0–G8` 全景硬 QA 门）
 
-- **Stage -1 统一公开晶体数据库拉取器（`run_hts.py fetch`）**：一键对接三大公开材料库——**OPTIMADE**（**零 API Key、零额外依赖**，内置 `mp` / `oqmd` / `cod` / `aflow` / `mcloud` / `jarvis` 预设）、**Materials Project**（严格从环境变量 `MP_API_KEY` 读取，绝不硬编码）与 **JARVIS-DFT**（支持 `jarvis-tools`，未安装时自动无缝回退 JARVIS OPTIMADE v1）。
-- **全 6 大领域离线黄金哨兵微库（[`references/golden_sentinels/`](./skills/universal-hts/references/golden_sentinels/INDEX.md)）**：内置 29 个经典 Materials Project 晶体 CIF + 文献参考真值表（总体积仅 ~40 KB）。用 `ingest_recipe.py` 建项目时自动拷入 `sentinel/cifs/` 与 `sentinel_pool.csv`，彻底告别占位符，离线开箱即跑 Stage 1 标定。
-- **首个真机实测通过的顶刊蒸馏案例（[`seko_2015_prl_kappa_l`](./skills/universal-hts/references/literature_cases/seko_2015_prl_kappa_l/README.md)）**：完整蒸馏 Seko *et al.* (*PRL* **115**, 205901, 2015) / Togo *et al.* (*PRB* **91**, 094306, 2015)，内置 10 个便携黄金哨兵与真实 `MatterSim + Phonopy Slack + Phono3py 3 声子 BTE` 计算插件（实测 **Recall 1.00、Specificity 1.00**，代理 vs BTE `log10MAE = 0.29`、$\rho = 0.88$，`G0–G6` QA 全绿）。
-- **按配方三层依赖探测与安全自动引导（`check_env.py --recipe`）**：第 1 层轻量 Python 包支持 `--install-python --venv <slug>/.venv` 隔离装齐；第 2 层重型 MLIP/权重须显式 `--confirm-heavy`；第 3 层受版权/集群限制 DFT 软件提供 `--write-env-template` 与 Slurm 作业模式切换。
-- **跨数量级哨兵标定、防错标契约与 `G0–G6` 硬 QA 门**：同时支持线性 MAE、跨数量级 `log10_mae` + Spearman $\rho$ + 外部真值对照；强制 `SUPPORTED_METRICS` 契约防错标；按非零分类阈值居中的灰区检测 + 可选 `G6_DYNAMIC_STABILITY` 声子虚频拦截门。
-- **精确化学计量+几何去重、原子检查点与零依赖看板**：Stage 0 不误删 `Si2O3`/`Si3O2`；Stage 2 SHA-256 指纹原子检查点 + 无锁 `run_hts.py merge`；附带实时 Web / 离线 HTML 看板与 GitHub Releases 自动打 `.zip`。*(深度 Wannier 分解、Nested `chemsys` Group-CV 与 PRL 矢量制图由 [`matphys-skills`](https://github.com/jiec575757-lab/matphys-skills) 承担。)*
+- **3 篇跨维度/跨物理形态真机实测通过的顶刊案例（[`references/literature_cases/`](./skills/universal-hts/references/literature_cases/INDEX.md)）**：
+  1. **3D 非谐声子热输运**（[`seko_2015_prl_kappa_l`](./skills/universal-hts/references/literature_cases/seko_2015_prl_kappa_l/README.md)，*PRL* 2015）：10 个 MP 哨兵（`0.8–285 W/mK`），`MatterSim + Phonopy Slack + Phono3py BTE`（**Recall 1.00、Spec 1.00**，`log10MAE = 0.29`，`G0–G6` 全绿）。
+  2. **多相催化表面 Slab**（[`norskov_2005_her_volcano`](./skills/universal-hts/references/literature_cases/norskov_2005_her_volcano/README.md)，*JES* 2005 / *Nature Mater.* 2006）：6 个 MP 金属，`MatterSim fcc(111) + 多位点搜索 + 谐振声子 ZPE`（**Recall 1.00、Spec 1.00**，`MAE = 0.042 eV`、$\rho = 1.00$，`G0–G5, G7` 全绿）。
+  3. **高温固态电解质 MD**（[`kahle_2020_solid_electrolyte_md`](./skills/universal-hts/references/literature_cases/kahle_2020_solid_electrolyte_md/README.md)，*EES* 2020 / 2017）：5 个 MP 锂化合物，`MatterSim 多温 NVT-MD + 滑窗 MSD Arrhenius`（**Recall 1.00、Spec 1.00**，`MAE = 0.122 eV`、$\rho = 0.92$，`G0–G5, G8` 全绿）。
+- **Stage -1 统一公开晶体数据库拉取器（`run_hts.py fetch`）**：一键对接 **OPTIMADE**（零 API Key、零额外依赖，内置 `mp/oqmd/cod/aflow/mcloud/jarvis` 预设）、**Materials Project**（环境变量 `MP_API_KEY`）与 **JARVIS-DFT**（支持自动回退 OPTIMADE）。
+- **全 6 大领域离线黄金哨兵微库（[`references/golden_sentinels/`](./skills/universal-hts/references/golden_sentinels/INDEX.md)）**：内置 29 个经典 MP 晶体 CIF + 文献参考真值表（仅 ~40 KB），`ingest_recipe.py` 自动拷入，离线开箱即跑 Stage 1 标定。
+- **按配方三层安全依赖探测（`check_env.py --recipe`）**：第 1 层轻量包 `--install-python --venv` 隔离装齐；第 2 层重型 MLIP 须 `--confirm-heavy`；第 3 层 VASP/POTCAR/QE 输出环境模板或切 HPC 模式。
+- **真空层感知 2D/Slab 去重、偏差审计哨兵与 `G0–G8` 全景硬 QA 门**：自动识别真空轴（不同真空层厚度的相同 Slab 准确去重）；哨兵新增带符号 `mean_bias`（当场捕获催化 PBE/RPBE 参考态偏移）与跨数量级 `log10_mae` / Spearman $\rho$；Stage 3 硬 QA 覆盖 `G6` 声子虚频、`G7` 吸附脱附与表面重构、`G8` 高温 MD 骨架防融化守卫。*(深度 Wannier 分解、Nested `chemsys` Group-CV 与 PRL 矢量制图由 [`matphys-skills`](https://github.com/jiec575757-lab/matphys-skills) 承担。)*
 
 ---
 

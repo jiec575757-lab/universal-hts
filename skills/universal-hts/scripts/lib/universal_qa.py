@@ -46,6 +46,9 @@ def evaluate_universal_qa(rows: list[dict[str, Any]], recipe: dict[str, Any]) ->
     max_strain = float(qa_cfg.get("max_strain_pct", 15.0))
     gray_abs = float(qa_cfg.get("gray_zone_abs", 0.0))
     min_phonon_freq = qa_cfg.get("min_phonon_freq_THz")
+    req_no_desorb = bool(qa_cfg.get("require_no_desorption", False))
+    max_surf_rms = qa_cfg.get("max_surface_rms_A")
+    max_host_rmsd = qa_cfg.get("max_host_rmsd_A")
     custom_bounds = qa_cfg.get("custom_numeric_bounds") or {}
 
     failures: dict[str, list[str]] = {
@@ -58,6 +61,10 @@ def evaluate_universal_qa(rows: list[dict[str, Any]], recipe: dict[str, Any]) ->
     }
     if min_phonon_freq is not None:
         failures["G6_DYNAMIC_STABILITY"] = []
+    if req_no_desorb or max_surf_rms is not None:
+        failures["G7_ADSORBATE_INTEGRITY"] = []
+    if max_host_rmsd is not None:
+        failures["G8_HOST_FRAMEWORK_STABILITY"] = []
     gray_zone: list[str] = []
     n_tier1_filtered = 0
     n_tier2_evaluated = 0
@@ -86,6 +93,31 @@ def evaluate_universal_qa(rows: list[dict[str, Any]], recipe: dict[str, Any]) ->
             elif fmin < float(min_phonon_freq):
                 failures["G6_DYNAMIC_STABILITY"].append(
                     f"{key} (min_phonon_freq={fmin:.3f} THz < {float(min_phonon_freq)} THz)"
+                )
+
+        if req_no_desorb or max_surf_rms is not None:
+            if req_no_desorb:
+                raw_des = r.get("adsorbate_desorbed")
+                if raw_des is None or str(raw_des).strip() == "":
+                    failures["G7_ADSORBATE_INTEGRITY"].append(f"{key} (MISSING_ADSORBATE_DESORBED)")
+                elif _to_bool(raw_des):
+                    failures["G7_ADSORBATE_INTEGRITY"].append(f"{key} (ADSORBATE_DESORBED)")
+            if max_surf_rms is not None:
+                srms = _to_float(r.get("surface_reconstruction_rms_A"))
+                if not math.isfinite(srms):
+                    failures["G7_ADSORBATE_INTEGRITY"].append(f"{key} (MISSING_SURFACE_RMS)")
+                elif srms > float(max_surf_rms):
+                    failures["G7_ADSORBATE_INTEGRITY"].append(
+                        f"{key} (surface_rms={srms:.3f} A > {float(max_surf_rms)} A)"
+                    )
+
+        if max_host_rmsd is not None:
+            hrmsd = _to_float(r.get("host_max_rmsd_A"))
+            if not math.isfinite(hrmsd):
+                failures["G8_HOST_FRAMEWORK_STABILITY"].append(f"{key} (MISSING_HOST_RMSD)")
+            elif hrmsd > float(max_host_rmsd):
+                failures["G8_HOST_FRAMEWORK_STABILITY"].append(
+                    f"{key} (host_rmsd={hrmsd:.3f} A > {float(max_host_rmsd)} A — framework melted/collapsed)"
                 )
 
         if _is_tier1_cleanly_filtered(r):

@@ -53,6 +53,7 @@ def _pair_metrics(xs: list[float], ys: list[float]) -> dict[str, float | int | N
         return {
             "n_pairs": 0,
             "mae": None,
+            "mean_bias": None,
             "rmse": None,
             "max_err": None,
             "log10_mae": None,
@@ -60,8 +61,10 @@ def _pair_metrics(xs: list[float], ys: list[float]) -> dict[str, float | int | N
             "spearman_rho": None,
         }
     abs_errs = [abs(a - b) for a, b in zip(xs, ys)]
+    signed_errs = [a - b for a, b in zip(xs, ys)]
     sq_errs = [(a - b) ** 2 for a, b in zip(xs, ys)]
     mae = sum(abs_errs) / len(abs_errs)
+    mean_bias = sum(signed_errs) / len(signed_errs)
     rmse = math.sqrt(sum(sq_errs) / len(sq_errs))
     max_err = max(abs_errs)
 
@@ -72,6 +75,7 @@ def _pair_metrics(xs: list[float], ys: list[float]) -> dict[str, float | int | N
     return {
         "n_pairs": len(xs),
         "mae": round(mae, 4),
+        "mean_bias": round(mean_bias, 4),
         "rmse": round(rmse, 4),
         "max_err": round(max_err, 4),
         "log10_mae": round(log10_mae, 4) if log10_mae is not None else None,
@@ -214,6 +218,7 @@ def compute_sentinel_scoreboard(
         "precision": round(precision, 4),
         "f1": round(f1, 4),
         "proxy_vs_dft_mae": proxy_stats["mae"],
+        "proxy_vs_dft_bias": proxy_stats["mean_bias"],
         "proxy_vs_dft_rmse": proxy_stats["rmse"],
         "proxy_vs_dft_max_err": proxy_stats["max_err"],
         "proxy_vs_dft_log10_mae": proxy_stats["log10_mae"],
@@ -221,6 +226,7 @@ def compute_sentinel_scoreboard(
         "proxy_vs_dft_spearman_rho": proxy_stats["spearman_rho"],
         "tier2_vs_ref_n_pairs": ref_stats["n_pairs"],
         "tier2_vs_ref_mae": ref_stats["mae"],
+        "tier2_vs_ref_bias": ref_stats["mean_bias"],
         "tier2_vs_ref_log10_mae": ref_stats["log10_mae"],
         "tier2_vs_ref_factor_err": ref_stats["factor_err"],
         "tier2_vs_ref_spearman_rho": ref_stats["spearman_rho"],
