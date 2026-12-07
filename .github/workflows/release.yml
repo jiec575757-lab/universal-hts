@@ -19,7 +19,7 @@ jobs:
       - name: Install test dependencies
         run: |
           python -m pip install --upgrade pip
-          pip install pytest pyyaml numpy scipy ase spglib
+          pip install pytest pyyaml numpy scipy ase spglib scikit-learn matplotlib
       - name: Validate & test before packaging
         run: |
           python3 scripts/validate_repo.py
