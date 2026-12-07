@@ -10,13 +10,13 @@ description: >-
   rendering are delegated to external specialist skills (e.g., matphys-skills).
 ---
 
-# `universal-hts` — Universal High-Throughput Materials Screening Framework (`v2.2.0`)
+# `universal-hts` — Universal High-Throughput Materials Screening Framework (`v2.3.0`)
 
-A hardened, domain-agnostic high-throughput screening (HTS) framework that enforces **recipe-driven 3-tier safe dependency bootstrapping**, **physical-metric integrity**, **non-vacuous sentinel & QA gates**, **exact stoichiometry + geometry deduplication**, and **fingerprint-validated atomic checkpoints**.
+A hardened, domain-agnostic high-throughput screening (HTS) framework that enforces **recipe-driven 3-tier safe dependency bootstrapping**, **physical-metric integrity**, **multi-order non-vacuous sentinel & `G0–G6` QA gates**, **exact stoichiometry + geometry deduplication**, and **fingerprint-validated atomic checkpoints**.
 
 > **Honest Scope Boundary**:
-> - **Delivered standalone by this repository**: Step 0 recipe-driven 3-tier dependency probe & safe isolated venv bootstrap (`check_env.py`), Stage 0 crystal pool cleaning & stoichiometry+geometry deduplication, Stage 1 mandatory sentinel calibration, Stage 2 sharded resumable funnel + atomic `merge`, Stage 3 hard QA gatekeeper (`G0–G5`), built-in static evaluators (`ase_mlip` for `energy_per_atom_eV`, `vasp_hpc`/`qe_hpc` for `band_gap_eV`/`total_energy_eV`, `builtin_demo` gated by `--allow-demo`), Slurm script generation, Stage 4–6 polymorph-switch/audit summary (`qa/audit_log.md`), and live/offline HTML dashboard.
-> - **Domain physics & external companion skills**: The 6 built-in domain recipes (`finite_temp_bandgap`, `thermoelectric_zt`, `solid_electrolyte`, `ferroelectric_polar`, `2d_magnetism`, `catalysis_adsorption`) define validated scientific contracts, 3-tier tool dependencies, and benchmark templates; running production calculations for domain-specific observables (e.g., spontaneous polarization, lattice $\kappa_L$, migration barrier) requires wiring the corresponding domain calculator inside `evaluator.py` (the scaffolded skeleton safely raises `NotImplementedError` rather than fabricating fake scores). Deep Wannier decomposition, nested `chemsys` Group-CV modeling, and PRL vector plotting are delegated to companion skills in [`matphys-skills`](https://github.com/jiec575757-lab/matphys-skills).
+> - **Delivered standalone by this repository**: Step 0 recipe-driven 3-tier dependency probe & safe isolated venv bootstrap (`check_env.py`), Stage -1 Materials Project CIF fetcher (`fetch_structures.py`, env-var API key only), Stage 0 crystal pool cleaning & stoichiometry+geometry deduplication, Stage 1 mandatory sentinel calibration (linear MAE + multi-order `log10_mae` / Spearman $\rho$ + optional experimental `reference_value` check), Stage 2 sharded resumable funnel + relative CIF resolution + scalar diagnostics flattening + atomic `merge`, Stage 3 hard QA gatekeeper (`G0–G6`, including threshold-centered gray zone & optional `min_phonon_freq_THz` dynamic stability), built-in static evaluators (`ase_mlip`, `vasp_hpc`, `qe_hpc`, `builtin_demo`), a **verified end-to-end distilled literature case** (`references/literature_cases/seko_2015_prl_kappa_l/` with 10 real MP golden sentinel CIFs + real `MatterSim + Phonopy Slack + Phono3py BTE` evaluator), Slurm script generation, Stage 4–6 audit summary (`qa/audit_log.md`), and live/offline HTML dashboard.
+> - **Domain physics & external companion skills**: The 6 built-in domain recipes (`finite_temp_bandgap`, `thermoelectric_zt`, `solid_electrolyte`, `ferroelectric_polar`, `2d_magnetism`, `catalysis_adsorption`) define validated scientific contracts, 3-tier tool dependencies, and benchmark templates; except where a verified literature case evaluator is provided (e.g., `seko_2015_prl_kappa_l/evaluator.py`), new campaigns wire domain physics inside `evaluator.py` (the scaffolded skeleton safely raises `NotImplementedError`). Deep Wannier decomposition, nested `chemsys` Group-CV modeling, and PRL vector plotting are delegated to companion skills in [`matphys-skills`](https://github.com/jiec575757-lab/matphys-skills).
 
 ---
 
@@ -24,22 +24,22 @@ A hardened, domain-agnostic high-throughput screening (HTS) framework that enfor
 
 | Mode | When to Use | What the Agent Does |
 | :--- | :--- | :--- |
-| **Mode A: Run a Domain Recipe** | User specifies a target material property & crystal pool | Pick/adapt a recipe from `references/recipes/INDEX.md`, run Step 0 3-tier dependency probe & safe bootstrap, scaffold with `ingest_recipe.py` (generates `evaluator.py` skeleton + `sentinel/sentinel_pool.csv`), wire real domain calculator, run Stages 0–6 |
-| **Mode B: Ingest Paper / Project → Recipe** | User drops an HTS paper or existing lab codebase | Read [references/ingest-paper-to-recipe.md](./references/ingest-paper-to-recipe.md), extract the 7-stage contract + `dependencies` block into `recipe.yaml` + `BaseHTSEvaluator` declaring `SUPPORTED_METRICS` + `pytest` tests |
+| **Mode A: Run a Domain Recipe** | User specifies a target material property & crystal pool | Pick/adapt a recipe from `references/recipes/INDEX.md` or a verified case from `references/literature_cases/INDEX.md`, run Step 0 3-tier dependency probe & safe bootstrap, optionally fetch MP structures via `fetch_structures.py`, scaffold with `ingest_recipe.py`, wire domain calculator, run Stages 0–6 |
+| **Mode B: Ingest Paper / Project → Recipe** | User drops an HTS paper or existing lab codebase | Read [references/ingest-paper-to-recipe.md](./references/ingest-paper-to-recipe.md), extract the 7-stage contract + `dependencies` block into `recipe.yaml` + `BaseHTSEvaluator` declaring `SUPPORTED_METRICS` + golden sentinel CIFs + `pytest` tests |
 
 ---
 
-## Mandatory Engineering Safety Contracts (`v2.2.0`)
+## Mandatory Engineering Safety Contracts (`v2.3.0`)
 
 1. **Recipe-Driven 3-Tier Safe Dependency Bootstrap (Never Break the User's Machine)**: Every recipe declares `dependencies` across 3 safety tiers. Before Stage 0, ALWAYS run `check_env.py --recipe <yaml>`:
    - **Tier 1 (Lightweight Open-Source Python)**: Auto-installable into an isolated `<project_slug>/.venv` via `--install-python --venv <project_slug>/.venv` (never pollute global Python silently).
    - **Tier 2 (Heavy MLIPs / Multi-Hundred-MB Weights, e.g., `mattersim`, `mace-torch`, `uni-hamgnn`)**: List commands & download sizes first; **NEVER download silently** (`--install-tier2` aborts unless `--confirm-heavy` is explicitly passed after user approval).
    - **Tier 3 (Licensed / HPC Binaries, e.g., `vasp_std`, `POTCAR`, `pw.x`)**: NEVER attempt to download; probe `PATH`/env vars, generate an env config template via `--write-env-template <slug>/hpc_env.sh`, or switch to HPC Slurm script mode (`run_hts.py submit`).
 2. **Strict Physical-Metric Contract (`MetricContractError`)**: Every evaluator MUST declare `SUPPORTED_METRICS` (exact observable names it physically computes). Passing a static `vasp_hpc` (`band_gap_eV`/`total_energy_eV`) plugin to a ferroelectric (`spontaneous_polarization_uC_cm2`) recipe **immediately aborts** rather than mislabeling a band gap as polarization. Demo stubs (`IS_DEMO_ONLY=True`) are blocked unless `--allow-demo` is explicitly passed.
-3. **Non-Vacuous Sentinel Gate**: `sentinel_bench.py` requires $\ge 1$ labeled positive AND $\ge 1$ labeled negative benchmark (plus valid proxy–DFT pairs when `max_proxy_mae` is set). `run_hts.py funnel` checks `sentinel/sentinel_scoreboard.json` before starting unless `--skip-sentinel-gate` is explicitly passed.
+3. **Non-Vacuous & Multi-Order Sentinel Gate**: `sentinel_bench.py` requires $\ge 1$ labeled positive AND $\ge 1$ labeled negative benchmark. Supports both linear `max_proxy_mae` (for bounded signed observables like $\Delta E_g$) and multi-order `max_proxy_log10_mae` / `min_spearman_rho` (for spanning observables like $\kappa_L$ or $\sigma$), plus optional external `reference_value` validation. `run_hts.py funnel` checks `sentinel/sentinel_scoreboard.json` before starting unless `--skip-sentinel-gate` is explicitly passed.
 4. **Stoichiometry + Geometry Deduplication**: Stage 0 deduplicates on `(exact_stoichiometry, spacegroup, nprim)` **plus** rotation/translation-invariant lattice & periodic pair-distance signatures — distinct stoichiometries (`Si2O3` vs `Si3O2`) and distinct polymorphs with the same space group are never merged.
-5. **Fingerprint-Validated Atomic Checkpoints & Lock-Free Sharding**: Every `per_material/*.json` binds a SHA-256 `run_fingerprint` of `(recipe funnel/QA, evaluator class/version/source, CIF bytes, force_tier2)` and writes via `os.replace()`. Changing thresholds or code automatically invalidates stale caches. Multi-shard (`--num-shards > 1`) runs never concurrently overwrite `funnel_master.csv`; run `run_hts.py merge` once all shards complete.
-6. **Missing-Field-Strict & Tier-Aware QA (`G0–G5`)**: Missing/NaN `min_dmin_ratio` or `max_strain_pct` ALWAYS fails `G3/G4`. Legitimately Tier-1 filtered rows (`tier2_ran=False, status='OK', label='filtered_tier1'`) are audited for Tier-1 safety and NOT falsely failed for lacking Tier-2 values; an empty Tier-2 cohort fails `G0_NONEMPTY_TIER2`.
+5. **Fingerprint-Validated Atomic Checkpoints & Lock-Free Sharding**: Every `per_material/*.json` binds a SHA-256 `run_fingerprint` of `(recipe funnel/QA, evaluator class/version/source, CIF bytes, force_tier2)` and writes via `os.replace()`. Relative `cif_path` entries resolve cleanly against the CSV's directory. Multi-shard (`--num-shards > 1`) runs never concurrently overwrite `funnel_master.csv`; run `run_hts.py merge` once all shards complete.
+6. **Missing-Field-Strict, Threshold-Aware & Dynamic-Stability QA (`G0–G6`)**: Missing/NaN `min_dmin_ratio` or `max_strain_pct` ALWAYS fails `G3/G4`. Optional `min_phonon_freq_THz` activates `G6_DYNAMIC_STABILITY`. Gray-zone warnings measure distance to `funnel.positive_threshold` (`|val - threshold| <= gray_zone_abs`). Legitimately Tier-1 filtered rows are audited for Tier-1 safety and NOT falsely failed for lacking Tier-2 values; an empty Tier-2 cohort fails `G0_NONEMPTY_TIER2`.
 
 ---
 
@@ -147,6 +147,7 @@ Then delegate deep microscopic decomposition, nested `chemsys` Group-CV descript
 | :--- | :--- |
 | Setup & self-tests | `sh $S/setup.sh` · `python3 $S/check_env.py` · `pytest $S/tests -v` |
 | Step 0: Recipe 3-tier env probe | `python3 $S/check_env.py --recipe <yaml> [--json \| --install-python --venv <dir> \| --write-env-template <sh>]` |
+| Stage -1: Fetch MP CIFs | `MP_API_KEY=... python3 $S/fetch_structures.py --ids mp-149,mp-19717 --out-dir <dir>` |
 | List & validate recipes | `python3 $S/list_recipes.py` |
 | Scaffold campaign + sentinel CSV | `python3 $S/ingest_recipe.py --recipe <yaml> --out-dir <slug>` |
 | Stage 0: Clean & dedup CIF pool | `python3 $S/run_hts.py pool --recipe <yaml> --input-dir <dir> --out <csv>` |
@@ -163,6 +164,7 @@ Then delegate deep microscopic decomposition, nested `chemsys` Group-CV descript
 | Reference File | When to Read |
 | :--- | :--- |
 | [references/recipes/INDEX.md](./references/recipes/INDEX.md) | Step 1: Browse all 6 built-in domain recipes + `_template.yaml` |
+| [references/literature_cases/INDEX.md](./references/literature_cases/INDEX.md) | Step 1 / Benchmarking: Verified end-to-end distilled literature cases with golden MP sentinel CIFs |
 | [references/universal-paradigm.md](./references/universal-paradigm.md) | Step 1 & 5: 7-stage methodology and cross-domain reviewer defense checklist |
 | [references/ingest-paper-to-recipe.md](./references/ingest-paper-to-recipe.md) | Mode B: Convert any published HTS paper or codebase into a reusable recipe + plugin |
 | [references/hpc-engine-contract.md](./references/hpc-engine-contract.md) | Step 1–3: `BaseHTSEvaluator` contract, `SUPPORTED_METRICS`, Slurm sharding, and scratch hygiene |

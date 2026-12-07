@@ -68,6 +68,28 @@ class BaseHTSEvaluator(ABC):
                     f"Refusing to mislabel a different physical observable as '{target_metric}'."
                 )
 
+    def classify(self, value: float) -> str:
+        """Classify a finite target observable according to recipe['funnel']['classification_mode']."""
+        import math
+
+        if value is None or not math.isfinite(float(value)):
+            return "error"
+        val = float(value)
+        funnel = self.recipe.get("funnel") or {}
+        mode = str(funnel.get("classification_mode", "threshold_gt")).strip()
+        if mode == "threshold_lt":
+            thr = float(funnel.get("positive_threshold", 0.0))
+            return "positive" if val < thr else "negative"
+        if mode == "range":
+            bounds = funnel.get("positive_range")
+            if isinstance(bounds, (list, tuple)) and len(bounds) == 2:
+                return "positive" if float(bounds[0]) <= val <= float(bounds[1]) else "negative"
+            thr = float(funnel.get("positive_threshold", 0.0))
+            return "positive" if abs(val) <= thr else "negative"
+        # threshold_gt or monotonic_inc
+        thr = float(funnel.get("positive_threshold", 0.0))
+        return "positive" if val > thr else "negative"
+
     @abstractmethod
     def tier1_evaluate(self, atoms: Atoms, meta: dict[str, Any], scratch_dir: Path) -> dict[str, Any]:
         """Fast surrogate / MLIP / symmetry evaluation."""

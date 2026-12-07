@@ -59,13 +59,13 @@ cp -r /path/to/universal-hts/skills/universal-hts .agents/skills/
 
 ---
 
-## 工程级安全与核心特性（`v2.2.0` — 审计加固 + 按配方三层依赖探测）
+## 工程级安全与核心特性（`v2.3.0` — 顶刊实测反哺升级 + 黄金哨兵案例）
 
-- **按配方三层依赖探测与安全自动引导（`check_env.py --recipe`）**：每份配方显式声明三层工具依赖——第 1 层轻量开源 Python 科学包（支持 `--install-python --venv <slug>/.venv` 在隔离虚拟环境中一键补齐，不污染全局环境）、第 2 层重型 MLIP/大模型权重（`mattersim`/`mace-torch`/`uni-hamgnn` 等，绝不静默下载，须用户确认体积并显式传 `--confirm-heavy`）、第 3 层受版权/集群限制 DFT 软件（`VASP`/`POTCAR`/`QE`，仅探测路径与环境变量，支持 `--write-env-template` 生成配置模板或自动切换 HPC Slurm 作业模式）。
-- **严格物理量契约防错标（`MetricContractError`）**：每个计算插件必须声明 `SUPPORTED_METRICS`（`ase_mlip`: `energy_per_atom_eV`；`vasp_hpc`/`qe_hpc`: `band_gap_eV`, `total_energy_eV`；`builtin_demo`: 仅限 `--allow-demo` 干跑）。静态 DFT 插件绝不会把带隙错标为铁电极化或热导率；脚手架生成的 `evaluator.py` 默认抛出 `NotImplementedError`，杜绝假分数写入结果表。
-- **精确化学计量 + 结构几何指纹去重**：Stage 0 按 `(精确化学计量, 空间群, 原胞原子数)` + 旋转/平移不变的晶格与周期近邻距离指纹去重，绝不误删 `Si2O3` vs `Si3O2` 或同空间群不同晶构。
-- **非空哨兵强门控 & 缺失必拒 QA 门**：空哨兵或无标签哨兵强制不通过；`run_hts.py funnel` 默认检验 Stage 1 哨兵通过才放行；Stage 3 QA（`G0–G5`）对缺失碰撞/应变指标强制判 `FAIL`，同时正确区分正常被 Tier-1 淘汰的记录与 Tier-2 失败。
-- **内容指纹校验的原子检查点 & 多分片延迟归并**：每条检查点绑定 `(配方, 插件版本/源码, CIF 字节, 模式)` 的 SHA-256 指纹并采用 `os.replace()` 原子写；改阈值或代码自动失效重算；多 Slurm 分片无锁并发，统一由 `run_hts.py merge` 原子归并。
+- **首个真机实测通过的顶刊蒸馏案例（[`seko_2015_prl_kappa_l`](./skills/universal-hts/references/literature_cases/seko_2015_prl_kappa_l/README.md)）**：完整蒸馏 Seko *et al.* (*PRL* **115**, 205901, 2015) / Togo *et al.* (*PRB* **91**, 094306, 2015)，内置 10 个便携 Materials Project 黄金哨兵 CIF（覆盖 `0.8–285 W/mK` 三个数量级）与真实可运行的 `MatterSim + Phonopy Slack + Phono3py 3 声子 BTE` 计算插件（实测 **Recall 1.00、Specificity 1.00**，代理 vs BTE `log10MAE = 0.29`、$\rho = 0.88$，`G0–G6` QA 全绿通过）。
+- **Stage -1 Materials Project 结构拉取器（`fetch_structures.py`）**：仅通过环境变量 `MP_API_KEY` 读取密钥（绝不硬编码进仓库），支持按 `mp-id`、化学式、带隙、hull 能量一键下载结构池与相对路径清单。
+- **按配方三层依赖探测与安全自动引导（`check_env.py --recipe`）**：第 1 层轻量 Python 包支持 `--install-python --venv <slug>/.venv` 隔离一键装齐；第 2 层重型 MLIP/权重须显式 `--confirm-heavy`；第 3 层受版权/集群限制 DFT 软件提供 `--write-env-template` 与 Slurm 作业模式切换。
+- **跨数量级哨兵标定 & `G0–G6` 硬 QA 门**：哨兵标定同时支持线性 MAE、跨数量级 `log10_mae` + Spearman $\rho$ 及外部文献真值 `reference_value` 对照；Stage 3 QA 新增按非零分类阈值居中的灰区检查、诊断标量透传与可选 `G6_DYNAMIC_STABILITY` 声子虚频硬拦截门。
+- **严格物理量契约防错标（`MetricContractError`）与原子检查点**：每个插件必须声明 `SUPPORTED_METRICS`，脚手架默认抛 `NotImplementedError` 杜绝假分数；Stage 0 精确化学计量 + 几何指纹去重；Stage 2 SHA-256 指纹原子检查点 + 相对路径 CIF 便携解析 + `run_hts.py merge` 无锁归并。
 - **零依赖看板、审计报告与自动 Release 打包**：实时 Web / 离线 HTML 看板、同组分多晶型开关自动发现（`qa/audit_log.md`）与 GitHub Releases 自动打 `.zip`。*(深度 Wannier 分解、Nested `chemsys` Group-CV 与 PRL 矢量制图由伴生仓库 [`matphys-skills`](https://github.com/jiec575757-lab/matphys-skills) 承担。)*
 
 ---
@@ -75,6 +75,6 @@ cp -r /path/to/universal-hts/skills/universal-hts .agents/skills/
 ```bash
 python3 scripts/validate_repo.py
 sh skills/universal-hts/scripts/setup.sh
-python3 skills/universal-hts/scripts/check_env.py --recipe skills/universal-hts/references/recipes/thermoelectric_zt.yaml
+python3 skills/universal-hts/scripts/check_env.py --recipe skills/universal-hts/references/literature_cases/seko_2015_prl_kappa_l/recipe.yaml
 python3 scripts/package_release.py
 ```

@@ -80,13 +80,14 @@ Stage 6  Audit & Delivery ───── Approximation sensitivity (ISPIN/SOC/v
 
 ---
 
-## Engineering Highlights (`v2.2.0` — Audit-Hardened & Recipe-Driven Bootstrap)
+## Engineering Highlights (`v2.3.0` — Case-Driven Hardening & Golden Benchmarks)
 
+- **Verified Distilled Literature Case #1 ([`seko_2015_prl_kappa_l`](./skills/universal-hts/references/literature_cases/seko_2015_prl_kappa_l/README.md))**: Full Mode-B distillation of Seko *et al.* (*PRL* **115**, 205901, 2015) / Togo *et al.* (*PRB* **91**, 094306, 2015) with 10 portable Materials Project golden sentinel CIFs (`0.8–285 W/mK`) and a real `MatterSim + Phonopy Slack + Phono3py 3-phonon BTE` evaluator (**Recall 1.00, Specificity 1.00**, Proxy-vs-BTE `log10_mae = 0.29`, $\rho = 0.88$, `G0–G6` QA **PASS**).
+- **Stage -1 Materials Project Fetcher (`fetch_structures.py`)**: Pull CIF pools or sentinel sets cleanly by `mp-id`, formula, band gap, or hull energy using `MP_API_KEY` from environment variables only (never hardcoded).
 - **Recipe-Driven 3-Tier Dependency Probe & Safe Bootstrap (`check_env.py --recipe`)**: Every recipe declares its exact dependencies across 3 safety tiers — Tier 1 lightweight Python packages (auto-installable into isolated `<slug>/.venv` via `--install-python --venv`), Tier 2 heavy MLIP/model weights (never downloaded silently; requires explicit `--confirm-heavy`), and Tier 3 licensed DFT/HPC binaries (`VASP`/`POTCAR`/`QE`; probed via `PATH`/env vars with `--write-env-template` and Slurm HPC script handoff).
+- **Multi-Order Sentinel Calibration & `G0–G6` Hard QA Gates**: Supports both linear MAE and multi-order `log10_mae` + Spearman $\rho$ (plus external `reference_value` checks), threshold-centered gray-zone detection (`|val - threshold| <= gray_zone_abs`), scalar diagnostics flattening, and optional `G6_DYNAMIC_STABILITY` (`min_phonon_freq_THz`).
 - **Strict Physical-Metric Contracts (`MetricContractError`)**: Every evaluator explicitly declares `SUPPORTED_METRICS` (`ase_mlip`: `energy_per_atom_eV`; `vasp_hpc`/`qe_hpc`: `band_gap_eV`, `total_energy_eV`; `builtin_demo`: `--allow-demo` dry-run only). Static DFT plugins can NEVER mislabel a band gap as polarization or thermal conductivity, and scaffolded `evaluator.py` skeletons raise `NotImplementedError` until real domain physics is wired.
-- **Stoichiometry + Geometry Pool Deduplication**: Stage 0 deduplicates on `(exact_stoichiometry, spacegroup, nprim)` plus rotation/translation-invariant lattice & periodic pair-distance signatures — preserving distinct stoichiometries (e.g., `Si2O3` vs `Si3O2`) and same-spacegroup polymorphs.
-- **Non-Vacuous Sentinel & Missing-Field-Strict QA Gates**: Empty/unlabeled sentinel sets fail calibration; `run_hts.py funnel` checks the Stage 1 sentinel gate before launching; Stage 3 QA (`G0–G5`) fails on missing `min_dmin_ratio` or `max_strain_pct` while properly distinguishing cleanly Tier-1-filtered rows from Tier-2 failures.
-- **Fingerprint-Validated Atomic Checkpoints & Deferred Multi-Shard Merge**: Checkpoints bind SHA-256 hashes of `(recipe, evaluator version/source, CIF bytes, mode)` via atomic `os.replace()`. Multi-shard Slurm runs write lock-free per-material files merged atomically by `run_hts.py merge`.
+- **Stoichiometry + Geometry Pool Deduplication & Fingerprint-Validated Atomic Checkpoints**: Stage 0 preserves distinct stoichiometries (`Si2O3` vs `Si3O2`) and same-spacegroup polymorphs; Stage 2 binds SHA-256 fingerprints with relative CIF path resolution, atomic `os.replace()`, and lock-free deferred `run_hts.py merge`.
 - **Zero-Dependency Dashboard, Audit Report & Pinned Release `.zip`**: Interactive live Web / offline HTML dashboard, automatic polymorph switch discovery (`qa/audit_log.md`), and automated GitHub Releases packaging. *(Deep Wannier decomposition, nested `chemsys` Group-CV modeling, and PRL vector figures are delegated to companion skills in [`matphys-skills`](https://github.com/jiec575757-lab/matphys-skills).)*
 
 ---
@@ -96,6 +97,6 @@ Stage 6  Audit & Delivery ───── Approximation sensitivity (ISPIN/SOC/v
 ```bash
 python3 scripts/validate_repo.py
 sh skills/universal-hts/scripts/setup.sh
-python3 skills/universal-hts/scripts/check_env.py --recipe skills/universal-hts/references/recipes/thermoelectric_zt.yaml
+python3 skills/universal-hts/scripts/check_env.py --recipe skills/universal-hts/references/literature_cases/seko_2015_prl_kappa_l/recipe.yaml
 python3 scripts/package_release.py
 ```

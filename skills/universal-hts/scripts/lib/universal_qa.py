@@ -38,11 +38,14 @@ def evaluate_universal_qa(rows: list[dict[str, Any]], recipe: dict[str, Any]) ->
       - An empty Tier-2 cohort fails G0_NONEMPTY_TIER2 so vacuous tables cannot return PASS.
     """
     qa_cfg = recipe["qa_gates"]
-    target_key = recipe["funnel"]["target_metric"]
+    funnel_cfg = recipe["funnel"]
+    target_key = funnel_cfg["target_metric"]
+    pos_thr = float(funnel_cfg.get("positive_threshold", 0.0) or 0.0)
     req_conv = bool(qa_cfg.get("require_all_converged", True))
     min_dmin = float(qa_cfg.get("min_dmin_ratio", 0.75))
     max_strain = float(qa_cfg.get("max_strain_pct", 15.0))
     gray_abs = float(qa_cfg.get("gray_zone_abs", 0.0))
+    min_phonon_freq = qa_cfg.get("min_phonon_freq_THz")
     custom_bounds = qa_cfg.get("custom_numeric_bounds") or {}
 
     failures: dict[str, list[str]] = {
@@ -53,6 +56,8 @@ def evaluate_universal_qa(rows: list[dict[str, Any]], recipe: dict[str, Any]) ->
         "G4_SAME_PHASE": [],
         "G5_RECIPE_BOUNDS": [],
     }
+    if min_phonon_freq is not None:
+        failures["G6_DYNAMIC_STABILITY"] = []
     gray_zone: list[str] = []
     n_tier1_filtered = 0
     n_tier2_evaluated = 0
@@ -74,6 +79,15 @@ def evaluate_universal_qa(rows: list[dict[str, Any]], recipe: dict[str, Any]) ->
         elif strain > max_strain:
             failures["G4_SAME_PHASE"].append(f"{key} (strain={strain:.2f}% > {max_strain}%)")
 
+        if min_phonon_freq is not None:
+            fmin = _to_float(r.get("min_phonon_freq_THz"))
+            if not math.isfinite(fmin):
+                failures["G6_DYNAMIC_STABILITY"].append(f"{key} (MISSING_MIN_PHONON_FREQ)")
+            elif fmin < float(min_phonon_freq):
+                failures["G6_DYNAMIC_STABILITY"].append(
+                    f"{key} (min_phonon_freq={fmin:.3f} THz < {float(min_phonon_freq)} THz)"
+                )
+
         if _is_tier1_cleanly_filtered(r):
             n_tier1_filtered += 1
             if req_conv and not _to_bool(r.get("tier1_converged", r.get("all_converged", False))):
@@ -88,8 +102,8 @@ def evaluate_universal_qa(rows: list[dict[str, Any]], recipe: dict[str, Any]) ->
         val = _to_float(r.get(target_key, r.get("target_value")))
         if not math.isfinite(val):
             failures["G2_FINITE_TARGET"].append(f"{key} (missing/NaN {target_key})")
-        elif gray_abs > 0.0 and abs(val) <= gray_abs:
-            gray_zone.append(f"{key} ({val:+.4g})")
+        elif gray_abs > 0.0 and abs(val - pos_thr) <= gray_abs:
+            gray_zone.append(f"{key} ({val:+.4g}, thr={pos_thr:g})")
 
         for col, bounds in custom_bounds.items():
             if not isinstance(bounds, list) or len(bounds) != 2:

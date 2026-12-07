@@ -1,0 +1,91 @@
+schema_version: "1.0"
+
+metadata:
+  name: seko_2015_prl_kappa_l
+  domain: "High-Throughput Low Lattice Thermal Conductivity Screening (Seko et al., PRL 2015)"
+  description: >-
+    Distilled literature case based on Seko, Togo, Hayashi, Tsuda, Chaput, & Tanaka,
+    Phys. Rev. Lett. 115, 205901 (2015) [DOI: 10.1103/PhysRevLett.115.205901] and
+    Togo, Chaput, & Tanaka, Phys. Rev. B 91, 094306 (2015) [DOI: 10.1103/PhysRevB.91.094306].
+    Screens crystalline semiconductors/insulators for low room-temperature lattice thermal
+    conductivity kappa_L(300 K) < 5.0 W/(m*K) using a Tier-1 MatterSim+Phonopy Slack
+    Debye-Gruneisen proxy and Tier-2 MatterSim+Phono3py anharmonic 3-phonon BTE.
+  source_doi: "10.1103/PhysRevLett.115.205901"
+  companion_skills: ["phys-descriptor-audit", "prl-figure-studio"]
+
+pool:
+  exclude_metallic_alloys: true
+  exclude_radioactive: true
+  max_primitive_atoms: 20
+  symprec_A: 0.01
+  deduplicate_by_chemsys_sg: true
+  required_elements_any: []
+  forbidden_elements: ["Tc", "Pm", "Po", "At", "Rn", "Fr", "Ra", "Ac", "Th", "Pa", "U", "Np", "Pu"]
+
+sentinels:
+  description: >-
+    10 canonical Materials Project crystals spanning 3 orders of magnitude in experimental
+    300 K kappa_L (0.8 to 285 W/mK): 5 low-kappa positives (PbTe, PbSe, AgCl, CuCl, KBr)
+    and 5 high-kappa negative controls (Si, MgO, GaAs, ZnS, AlN).
+  min_recall: 0.80
+  min_specificity: 0.80
+  # Multi-order-of-magnitude observable (0.8 - 285 W/mK): log10 MAE & Spearman rank correlation
+  # are physically appropriate instead of linear MAE alone.
+  max_proxy_log10_mae: 0.45
+  min_spearman_rho: 0.85
+  max_ref_log10_mae: 0.45
+  # Non-NAC MLIP-BTE separates low-kappa (<5) vs high-kappa (>=5) with 100% accuracy;
+  # intra-cluster ordering among soft polar halides (KBr/AgCl/CuCl) requires DFT+NAC/4ph.
+  min_ref_spearman_rho: 0.75
+  benchmarks:
+    - {formula: "PbTe", mp_id: "mp-19717", spacegroup: "Fm-3m", expected_label: "positive", reference_value: 2.2, notes: "Rocksalt IV-VI lone-pair"}
+    - {formula: "PbSe", mp_id: "mp-2201", spacegroup: "Fm-3m", expected_label: "positive", reference_value: 2.0, notes: "Rocksalt IV-VI lone-pair"}
+    - {formula: "AgCl", mp_id: "mp-22922", spacegroup: "Fm-3m", expected_label: "positive", reference_value: 1.1, notes: "Rocksalt silver halide"}
+    - {formula: "CuCl", mp_id: "mp-22914", spacegroup: "F-43m", expected_label: "positive", reference_value: 0.8, notes: "Zincblende anharmonic halide"}
+    - {formula: "KBr", mp_id: "mp-23251", spacegroup: "Fm-3m", expected_label: "positive", reference_value: 3.4, notes: "Rocksalt alkali halide"}
+    - {formula: "Si", mp_id: "mp-149", spacegroup: "Fd-3m", expected_label: "negative", reference_value: 148.0, notes: "Diamond covalent control"}
+    - {formula: "MgO", mp_id: "mp-1265", spacegroup: "Fm-3m", expected_label: "negative", reference_value: 53.0, notes: "Rocksalt stiff oxide control"}
+    - {formula: "GaAs", mp_id: "mp-2534", spacegroup: "F-43m", expected_label: "negative", reference_value: 46.0, notes: "Zincblende III-V control"}
+    - {formula: "ZnS", mp_id: "mp-10695", spacegroup: "F-43m", expected_label: "negative", reference_value: 27.0, notes: "Zincblende II-VI control"}
+    - {formula: "AlN", mp_id: "mp-661", spacegroup: "P6_3mc", expected_label: "negative", reference_value: 285.0, notes: "Wurtzite ultrahigh-kappa control"}
+
+funnel:
+  target_metric: "kappa_L_300K_WmK"
+  target_unit: "W/(m*K)"
+  classification_mode: "threshold_lt"
+  positive_threshold: 5.0
+  tier1:
+    engine: "mattersim_phonopy_slack"
+    description: "MatterSim relaxation + Phonopy harmonic/quasi-harmonic (+/-1% volume) acoustic Debye temperature & mode Gruneisen Slack proxy."
+    pass_rule: "kappa_slack_300K_WmK < 15.0 AND min_phonon_freq_THz > -0.5"
+  tier2:
+    engine: "mattersim_phono3py_bte"
+    description: "MatterSim + Phono3py 2nd/3rd-order anharmonic force constants + 3-phonon RTA Boltzmann transport equation at 300 K."
+    require_convergence: true
+
+qa_gates:
+  require_all_converged: true
+  min_dmin_ratio: 0.80
+  max_strain_pct: 12.0
+  gray_zone_abs: 0.5
+  min_phonon_freq_THz: -0.5
+  custom_numeric_bounds:
+    kappa_L_300K_WmK: [0.05, 1000.0]
+
+mechanism:
+  decomposition_method: "Acoustic Debye temperature, anharmonic mode Gruneisen parameter, 3-phonon scattering phase space, and tensor anisotropy"
+  require_polymorph_or_control_pairs: true
+
+descriptor:
+  require_strict_ground_state_0k: true
+  group_cv_key: "chemsys"
+  report_both_roc_and_pr_auc: true
+  approximation_audits: ["DFT PBE/PBEsol force-constant cross-check on top hits", "NAC LO-TO splitting check on polar halides/oxides", "4-phonon renormalization check on ultralow-kappa soft modes"]
+
+dependencies:
+  tier1_python_core: ["pyyaml", "numpy", "scipy", "ase", "spglib"]
+  tier1_python_domain: ["phonopy", "phono3py", "mp-api"]
+  tier2_mlip_and_open_tools:
+    - {name: "mattersim", pip: "mattersim", import_name: "mattersim", approx_size: "~350 MB (+ PyTorch)", notes: "Pre-trained universal MLIP for relaxation, harmonic/QHA Slack, and anharmonic FC3"}
+  tier3_external_licensed_or_hpc:
+    - {name: "vasp_std", binary: "vasp_std", env_vars: ["VASP_CMD", "VASP_POTCAR_ROOT"], notes: "Optional DFT confirmation of top low-kappa candidates"}

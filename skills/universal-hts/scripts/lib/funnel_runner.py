@@ -57,6 +57,25 @@ def compute_run_fingerprint(
     return h.hexdigest()[:24]
 
 
+def _resolve_cif_path(raw_path: str, base_dir: Path | None) -> Path:
+    p = Path(raw_path)
+    if p.is_file() or p.is_absolute() or base_dir is None:
+        return p
+    cand = (base_dir / p).resolve()
+    return cand if cand.is_file() else p
+
+
+def _merge_scalar_diagnostics(rec: dict[str, Any], diag: Any) -> None:
+    """Flatten JSON-serializable scalar diagnostics from evaluator into checkpoint record."""
+    if not isinstance(diag, dict):
+        return
+    for k, v in diag.items():
+        if k in rec and rec[k] is not None:
+            continue
+        if isinstance(v, (int, float, str, bool)) or v is None:
+            rec[k] = v
+
+
 def run_sharded_funnel(
     rows: list[dict[str, str]],
     evaluator: BaseHTSEvaluator,
@@ -67,6 +86,7 @@ def run_sharded_funnel(
     force_tier2: bool = False,
     scratch_root: Path | None = None,
     allow_demo: bool = False,
+    base_dir: Path | None = None,
 ) -> list[dict[str, Any]]:
     """Run Tier-1 -> Tier-2 funnel over assigned shard with fingerprint-validated atomic checkpoints."""
     evaluator.validate_metric_contract(allow_demo=allow_demo)
@@ -82,7 +102,7 @@ def run_sharded_funnel(
     for row in assigned:
         mid = row["material_id"]
         formula = row.get("formula") or mid
-        cif_p = Path(row["cif_path"])
+        cif_p = _resolve_cif_path(row["cif_path"], base_dir)
         fp_hash = compute_run_fingerprint(recipe, evaluator, cif_p, force_tier2=force_tier2)
         ckpt = per_mat_dir / f"{mid}_{formula}.json"
 
@@ -108,7 +128,7 @@ def run_sharded_funnel(
                 "material_id": mid,
                 "formula": formula,
                 "chemsys": row.get("chemsys", ""),
-                "sg_symbol": row.get("sg_symbol", ""),
+                "sg_symbol": row.get("sg_symbol", row.get("spacegroup", "")),
                 "run_fingerprint": fp_hash,
                 "evaluator": evaluator.get_source_fingerprint(),
                 "status": t1.get("status", "OK"),
@@ -123,6 +143,7 @@ def run_sharded_funnel(
                 "min_dmin_ratio": t1.get("min_dmin_ratio"),
                 "max_strain_pct": t1.get("max_strain_pct"),
             }
+            _merge_scalar_diagnostics(rec, t1.get("diagnostics"))
 
             if promoted and t1.get("status") == "OK":
                 t2 = evaluator.tier2_evaluate(atoms, row, t1, tmp_dir / "tier2")
@@ -134,6 +155,7 @@ def run_sharded_funnel(
                 rec["label"] = t2.get("label", "neutral")
                 rec["min_dmin_ratio"] = t2.get("min_dmin_ratio", rec["min_dmin_ratio"])
                 rec["max_strain_pct"] = t2.get("max_strain_pct", rec["max_strain_pct"])
+                _merge_scalar_diagnostics(rec, t2.get("diagnostics"))
 
             rec["elapsed_s"] = round(time.time() - t0, 3)
         except Exception as exc:

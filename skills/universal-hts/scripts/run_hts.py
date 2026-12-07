@@ -40,10 +40,17 @@ def cmd_sentinel(args: argparse.Namespace) -> int:
         num_shards=1,
         force_tier2=True,
         allow_demo=args.allow_demo,
+        base_dir=args.sentinel_csv.resolve().parent,
     )
     exp_map = {r["material_id"]: r.get("expected_label", "") for r in rows}
+    ref_map = {r["material_id"]: r.get("reference_value", "") for r in rows}
     enriched = [
-        {**r, "expected_label": exp_map.get(r["material_id"], ""), "pred_label": r.get("label", "")}
+        {
+            **r,
+            "expected_label": exp_map.get(r["material_id"], ""),
+            "reference_value": ref_map.get(r["material_id"], ""),
+            "pred_label": r.get("label", ""),
+        }
         for r in run_res
     ]
     scoreboard = compute_sentinel_scoreboard(
@@ -59,7 +66,10 @@ def cmd_sentinel(args: argparse.Namespace) -> int:
     print(
         f"[run_hts:sentinel] passed={scoreboard['calibration_passed']} | "
         f"Recall={scoreboard['recall']} Spec={scoreboard['specificity']} "
-        f"MAE={scoreboard['proxy_vs_dft_mae']} | issues={scoreboard['issues']} -> {sb_path}"
+        f"MAE={scoreboard['proxy_vs_dft_mae']} log10MAE={scoreboard['proxy_vs_dft_log10_mae']} "
+        f"rho={scoreboard['proxy_vs_dft_spearman_rho']} | "
+        f"vsRef(log10MAE={scoreboard['tier2_vs_ref_log10_mae']}, rho={scoreboard['tier2_vs_ref_spearman_rho']}) | "
+        f"issues={scoreboard['issues']} -> {sb_path}"
     )
     return 0 if scoreboard["calibration_passed"] else 1
 
@@ -96,6 +106,7 @@ def cmd_funnel(args: argparse.Namespace) -> int:
         num_shards=args.num_shards,
         force_tier2=args.force_tier2,
         allow_demo=args.allow_demo,
+        base_dir=args.pool.resolve().parent,
     )
     ok_cnt = sum(1 for r in res if r.get("status") == "OK")
     if args.num_shards == 1:

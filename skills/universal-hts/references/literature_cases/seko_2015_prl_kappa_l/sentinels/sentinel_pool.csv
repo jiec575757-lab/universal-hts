@@ -1,0 +1,11 @@
+material_id,formula,spacegroup,expected_label,reference_value,ref_unit,cif_path,notes
+mp-19717,PbTe,Fm-3m,positive,2.2,W/(m*K),cifs/mp-19717_TePb.cif,"Rocksalt IV-VI lone-pair thermoelectric (exp 300K ~2.0-2.3 W/mK; Morelli & Slack 2006 / Seko PRL 2015)"
+mp-2201,PbSe,Fm-3m,positive,2.0,W/(m*K),cifs/mp-2201_PbSe.cif,"Rocksalt IV-VI lone-pair thermoelectric (exp 300K ~2.0-2.4 W/mK; Morelli & Slack 2006 / Seko PRL 2015)"
+mp-22922,AgCl,Fm-3m,positive,1.1,W/(m*K),cifs/mp-22922_AgCl.cif,"Rocksalt silver halide ultralow kappa_L (exp 300K ~1.05 W/mK; Slack 1973 / Togo PRB 2015)"
+mp-22914,CuCl,F-43m,positive,0.8,W/(m*K),cifs/mp-22914_CuCl.cif,"Zincblende strongly anharmonic halide (exp 300K ~0.8 W/mK; Slack 1973 / Togo PRB 2015)"
+mp-23251,KBr,Fm-3m,positive,3.4,W/(m*K),cifs/mp-23251_KBr.cif,"Rocksalt alkali halide low kappa_L (exp 300K ~3.4 W/mK; Slack 1973 / Seko PRL 2015)"
+mp-149,Si,Fd-3m,negative,148.0,W/(m*K),cifs/mp-149_Si.cif,"Diamond covalent semiconductor control (exp 300K ~148 W/mK; Togo PRB 2015)"
+mp-1265,MgO,Fm-3m,negative,53.0,W/(m*K),cifs/mp-1265_MgO.cif,"Rocksalt stiff ionic oxide control (exp 300K ~48-60 W/mK; Slack 1973 / Togo PRB 2015)"
+mp-2534,GaAs,F-43m,negative,46.0,W/(m*K),cifs/mp-2534_GaAs.cif,"Zincblende III-V semiconductor control (exp 300K ~45-54 W/mK; Togo PRB 2015)"
+mp-10695,ZnS,F-43m,negative,27.0,W/(m*K),cifs/mp-10695_ZnS.cif,"Zincblende II-VI semiconductor control (exp 300K ~27 W/mK; Togo PRB 2015)"
+mp-661,AlN,P6_3mc,negative,285.0,W/(m*K),cifs/mp-661_AlN.cif,"Wurtzite ultrahigh-kappa nitride control (exp 300K ~285 W/mK; Slack 1973 / Togo PRB 2015)"
