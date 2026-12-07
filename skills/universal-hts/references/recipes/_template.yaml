@@ -1,0 +1,56 @@
+# Universal HTS Recipe Template — Copy and fill for any new materials screening domain
+schema_version: "1.0"
+
+metadata:
+  name: custom_property_hts
+  domain: "Replace with materials domain (e.g., Superconductors, Photocatalysts)"
+  description: "One-line scientific goal of this high-throughput campaign."
+  companion_skills: ["phys-descriptor-audit", "prl-figure-studio"]
+
+pool:
+  exclude_metallic_alloys: false
+  exclude_radioactive: true
+  max_primitive_atoms: 32
+  symprec_A: 0.01
+  deduplicate_by_chemsys_sg: true
+  required_elements_any: []
+  forbidden_elements: ["Tc", "Pm", "Po", "At", "Rn", "Fr", "Ra", "Ac", "Th", "Pa", "U", "Np", "Pu"]
+
+sentinels:
+  description: "Experimentally known positive and negative benchmarks for Stage 1 calibration."
+  min_recall: 0.80
+  min_specificity: 0.90
+  max_proxy_mae: null
+  benchmarks:
+    - {formula: "Si", spacegroup: "Fd-3m", expected_label: "negative", notes: "Control benchmark"}
+
+funnel:
+  target_metric: "target_value"
+  target_unit: "arb. unit"
+  classification_mode: "threshold_gt"    # threshold_gt | threshold_lt | monotonic_inc | range
+  positive_threshold: 0.0
+  tier1:
+    engine: "custom_proxy"
+    description: "Fast surrogate / MLIP / symmetry filter."
+    pass_rule: "pass_tier1 == True"
+  tier2:
+    engine: "vasp_dft"
+    description: "High-fidelity first-principles confirmation."
+    require_convergence: true
+
+qa_gates:
+  require_all_converged: true
+  min_dmin_ratio: 0.75
+  max_strain_pct: 15.0
+  gray_zone_abs: 0.0
+  custom_numeric_bounds: {}              # e.g. {"target_value": [-1000.0, 1000.0]}
+
+mechanism:
+  decomposition_method: "Specify microscopic decomposition (e.g., COHP, Wannier90, phonon branch)"
+  require_polymorph_or_control_pairs: true
+
+descriptor:
+  require_strict_ground_state_0k: true
+  group_cv_key: "chemsys"
+  report_both_roc_and_pr_auc: true
+  approximation_audits: ["ISPIN=2", "SOC"]

@@ -1,0 +1,25 @@
+name: CI
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+
+jobs:
+  validate-and-test:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.11"
+      - name: Install lightweight test dependencies
+        run: |
+          python -m pip install --upgrade pip
+          pip install pytest pyyaml numpy scipy ase spglib
+      - name: Validate repository structure and skill contract
+        run: python3 scripts/validate_repo.py
+      - name: Validate all domain recipes
+        run: python3 skills/universal-hts/scripts/list_recipes.py
+      - name: Run universal-hts end-to-end regression suite
+        run: pytest skills/universal-hts/scripts/tests -v

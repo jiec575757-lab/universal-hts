@@ -1,0 +1,60 @@
+schema_version: "1.0"
+
+metadata:
+  name: ferroelectric_polar
+  domain: "Ferroelectric & Switchable Polar Insulators"
+  description: "Screen non-centrosymmetric polar insulators for switchable spontaneous polarization via polar point-group filtering, MLIP switching paths, and Berry-phase DFT."
+  companion_skills: ["phys-descriptor-audit", "prl-figure-studio"]
+
+pool:
+  exclude_metallic_alloys: true
+  exclude_radioactive: true
+  max_primitive_atoms: 32
+  symprec_A: 0.01
+  deduplicate_by_chemsys_sg: true
+  required_elements_any: []
+  forbidden_elements: ["Tc", "Pm", "Po", "At", "Rn", "Fr", "Ra", "Ac", "Th", "Pa", "U", "Np", "Pu"]
+
+sentinels:
+  description: "Classic ferroelectrics (BaTiO3, PbTiO3, LiNbO3) vs non-polar centrosymmetric controls (SrTiO3, BaO)."
+  min_recall: 0.85
+  min_specificity: 0.95
+  max_proxy_mae: 8.0
+  benchmarks:
+    - {formula: "BaTiO3", spacegroup: "P4mm", expected_label: "positive", notes: "Tetragonal ferroelectric"}
+    - {formula: "PbTiO3", spacegroup: "P4mm", expected_label: "positive", notes: "High-Ps ferroelectric"}
+    - {formula: "LiNbO3", spacegroup: "R3c", expected_label: "positive", notes: "Trigonal ferroelectric"}
+    - {formula: "SrTiO3", spacegroup: "Pm-3m", expected_label: "negative", notes: "Centrosymmetric paraelectric"}
+    - {formula: "BaO", spacegroup: "Fm-3m", expected_label: "negative", notes: "Centrosymmetric oxide control"}
+
+funnel:
+  target_metric: "spontaneous_polarization_uC_cm2"
+  target_unit: "uC/cm^2"
+  classification_mode: "threshold_gt"
+  positive_threshold: 5.0
+  tier1:
+    engine: "polar_symmetry_and_mlip_neb"
+    description: "Polar point-group screen (10 polar classes) + Born-charge estimate + MLIP double-well barrier."
+    pass_rule: "is_polar_pg == True AND mlip_barrier_meV_atom <= 250 AND Eg > 0.5 eV"
+  tier2:
+    engine: "vasp_berry_phase_neb"
+    description: "VASP modern theory of polarization (LCALCPOL) along adiabatic switching branch + CI-NEB barrier."
+    require_convergence: true
+
+qa_gates:
+  require_all_converged: true
+  min_dmin_ratio: 0.80
+  max_strain_pct: 12.0
+  gray_zone_abs: 1.0
+  custom_numeric_bounds:
+    spontaneous_polarization_uC_cm2: [0.0, 200.0]
+
+mechanism:
+  decomposition_method: "Polar soft-mode eigenvector decomposition + Born effective charge anomaly (d0 / lone-pair)"
+  require_polymorph_or_control_pairs: true
+
+descriptor:
+  require_strict_ground_state_0k: true
+  group_cv_key: "chemsys"
+  report_both_roc_and_pr_auc: true
+  approximation_audits: ["branch-quantum continuity check", "insulating gap along entire switching path"]

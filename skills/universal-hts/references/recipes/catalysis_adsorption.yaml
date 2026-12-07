@@ -1,0 +1,57 @@
+schema_version: "1.0"
+
+metadata:
+  name: catalysis_adsorption
+  domain: "Heterogeneous Electrocatalysis (HER / OER / CO2RR Active-Site Screening)"
+  description: "Screen catalyst surfaces and active sites for thermoneutral intermediate adsorption energies near the Sabatier volcano peak via MLIP slab relaxation + DFT confirmation."
+  companion_skills: ["phys-descriptor-audit", "prl-figure-studio"]
+
+pool:
+  exclude_metallic_alloys: false
+  exclude_radioactive: true
+  max_primitive_atoms: 32
+  symprec_A: 0.01
+  deduplicate_by_chemsys_sg: true
+  required_elements_any: []
+  forbidden_elements: ["Tc", "Pm", "Po", "At", "Rn", "Fr", "Ra", "Ac", "Th", "Pa", "U", "Np", "Pu"]
+
+sentinels:
+  description: "HER volcano benchmarks: near-optimal Pt(111) / MoS2-edge vs weak Au(111) and overbinding W(110)."
+  min_recall: 0.80
+  min_specificity: 0.85
+  max_proxy_mae: 0.15
+  benchmarks:
+    - {formula: "Pt", spacegroup: "Fm-3m", expected_label: "positive", notes: "HER volcano peak (|dG_H| ~0.09 eV)"}
+    - {formula: "Au", spacegroup: "Fm-3m", expected_label: "negative", notes: "Weak H binding control"}
+
+funnel:
+  target_metric: "abs_delta_G_opt_eV"
+  target_unit: "eV"
+  classification_mode: "threshold_lt"
+  positive_threshold: 0.15
+  tier1:
+    engine: "mlip_slab_adsorption"
+    description: "MLIP (e.g., OCP/EquiformerV2/MatterSim) surface slab & adsorbate relaxation across symmetry-inequivalent sites."
+    pass_rule: "abs_delta_G_mlip < 0.25 eV AND no_surface_reconstruction == True"
+  tier2:
+    engine: "vasp_slab_vdw_zpe"
+    description: "VASP slab DFT with dipole correction, vdW-D3, and vibrational ZPE + TS free-energy correction."
+    require_convergence: true
+
+qa_gates:
+  require_all_converged: true
+  min_dmin_ratio: 0.75
+  max_strain_pct: 10.0
+  gray_zone_abs: 0.03
+  custom_numeric_bounds:
+    abs_delta_G_opt_eV: [0.0, 5.0]
+
+mechanism:
+  decomposition_method: "d-band center / crystal orbital Hamilton population (-ICOHP) + scaling-relation breaking analysis"
+  require_polymorph_or_control_pairs: false
+
+descriptor:
+  require_strict_ground_state_0k: true
+  group_cv_key: "chemsys"
+  report_both_roc_and_pr_auc: true
+  approximation_audits: ["dipole correction & vacuum >= 15 A", "implicit solvation sensitivity", "surface Pourbaix stability"]

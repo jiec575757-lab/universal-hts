@@ -1,0 +1,59 @@
+schema_version: "1.0"
+
+metadata:
+  name: solid_electrolyte
+  domain: "Solid-State Battery Electrolytes (Fast Li/Na/Mg Ion Conductors)"
+  description: "Screen insulating Li/Na-containing crystals for low ionic migration barriers, wide electrochemical stability windows, and electronic insulation."
+  companion_skills: ["phys-descriptor-audit", "prl-figure-studio"]
+
+pool:
+  exclude_metallic_alloys: true
+  exclude_radioactive: true
+  max_primitive_atoms: 40
+  symprec_A: 0.01
+  deduplicate_by_chemsys_sg: true
+  required_elements_any: ["Li", "Na", "Mg"]
+  forbidden_elements: ["Tc", "Pm", "Po", "At", "Rn", "Fr", "Ra", "Ac", "Th", "Pa", "U", "Np", "Pu"]
+
+sentinels:
+  description: "Known superionic conductors (Li10GeP2S12, Li7La3Zr2O12, Li3InCl6) vs poor conductors (Li2O, LiF)."
+  min_recall: 0.80
+  min_specificity: 0.90
+  max_proxy_mae: 0.12
+  benchmarks:
+    - {formula: "Li3InCl6", spacegroup: "C2/m", expected_label: "positive", notes: "Halide superionic conductor"}
+    - {formula: "Li7P3S11", spacegroup: "P-1", expected_label: "positive", notes: "Sulfide superionic conductor"}
+    - {formula: "LiF", spacegroup: "Fm-3m", expected_label: "negative", notes: "High-barrier poor conductor control"}
+    - {formula: "Li2O", spacegroup: "Fm-3m", expected_label: "negative", notes: "High-barrier oxide control"}
+
+funnel:
+  target_metric: "migration_barrier_eV"
+  target_unit: "eV"
+  classification_mode: "threshold_lt"
+  positive_threshold: 0.35
+  tier1:
+    engine: "bvse_and_mlip_md"
+    description: "Bond-valence site energy (BVSE) percolation barrier + elevated-T MLIP NVT-MD Arrhenius diffusivity."
+    pass_rule: "bvse_barrier < 0.50 eV AND mlip_Ea < 0.45 eV AND Eg > 2.0 eV"
+  tier2:
+    engine: "vasp_aimd_cineb"
+    description: "VASP CI-NEB migration paths / AIMD Arrhenius fit + phase-diagram electrochemical stability window."
+    require_convergence: true
+
+qa_gates:
+  require_all_converged: true
+  min_dmin_ratio: 0.78
+  max_strain_pct: 12.0
+  gray_zone_abs: 0.05
+  custom_numeric_bounds:
+    migration_barrier_eV: [0.01, 5.0]
+
+mechanism:
+  decomposition_method: "Anion sublattice framework (bcc/hcp/fcc) + concerted multi-ion migration + bottleneck radius analysis"
+  require_polymorph_or_control_pairs: true
+
+descriptor:
+  require_strict_ground_state_0k: true
+  group_cv_key: "chemsys"
+  report_both_roc_and_pr_auc: true
+  approximation_audits: ["HSE06 band gap check", "finite-size supercell AIMD check", "non-Arrhenius error bar"]

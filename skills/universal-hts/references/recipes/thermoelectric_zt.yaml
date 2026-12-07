@@ -1,0 +1,60 @@
+schema_version: "1.0"
+
+metadata:
+  name: thermoelectric_zt
+  domain: "High-Performance Thermoelectric Materials (Ultralow Lattice Thermal Conductivity & High ZT)"
+  description: "Screen semiconductors for ultralow lattice thermal conductivity (kappa_L) and high power factor (PF) via MLIP anharmonicity + BTE DFT confirmation."
+  companion_skills: ["phys-descriptor-audit", "prl-figure-studio"]
+
+pool:
+  exclude_metallic_alloys: true
+  exclude_radioactive: true
+  max_primitive_atoms: 24
+  symprec_A: 0.01
+  deduplicate_by_chemsys_sg: true
+  required_elements_any: []
+  forbidden_elements: ["Tc", "Pm", "Po", "At", "Rn", "Fr", "Ra", "Ac", "Th", "Pa", "U", "Np", "Pu"]
+
+sentinels:
+  description: "Canonical ultralow-kappa thermoelectrics (SnSe, Bi2Te3, PbTe, Cu2Se) vs high-kappa controls (Si, GaN, MgO)."
+  min_recall: 0.80
+  min_specificity: 0.90
+  max_proxy_mae: 2.0
+  benchmarks:
+    - {formula: "SnSe", spacegroup: "Pnma", expected_label: "positive", notes: "Ultralow kappa_L ~0.5 W/mK"}
+    - {formula: "PbTe", spacegroup: "Fm-3m", expected_label: "positive", notes: "Classic rock-salt thermoelectric"}
+    - {formula: "Bi2Te3", spacegroup: "R-3m", expected_label: "positive", notes: "Room-T thermoelectric benchmark"}
+    - {formula: "Si", spacegroup: "Fd-3m", expected_label: "negative", notes: "High kappa_L ~140 W/mK control"}
+    - {formula: "MgO", spacegroup: "Fm-3m", expected_label: "negative", notes: "High kappa_L oxide control"}
+
+funnel:
+  target_metric: "kappa_L_300K_WmK"
+  target_unit: "W/(m*K)"
+  classification_mode: "threshold_lt"
+  positive_threshold: 2.0
+  tier1:
+    engine: "mlip_slack_gruneisen_proxy"
+    description: "MLIP harmonic Debye temperature, sound velocities, and mode Gruneisen parameter via Slack equation."
+    pass_rule: "kappa_slack < 3.0 W/mK AND band_gap_eV in [0.1, 2.0]"
+  tier2:
+    engine: "vasp_phono3py_shengbte"
+    description: "First-principles 2nd/3rd-order force constants + Boltzmann transport equation (kappa_L, Seebeck, PF)."
+    require_convergence: true
+
+qa_gates:
+  require_all_converged: true
+  min_dmin_ratio: 0.80
+  max_strain_pct: 10.0
+  gray_zone_abs: 0.2
+  custom_numeric_bounds:
+    kappa_L_300K_WmK: [0.05, 500.0]
+
+mechanism:
+  decomposition_method: "Acoustic-optical phonon scattering phase space + rattling mode / lone-pair anharmonicity + valley degeneracy"
+  require_polymorph_or_control_pairs: true
+
+descriptor:
+  require_strict_ground_state_0k: true
+  group_cv_key: "chemsys"
+  report_both_roc_and_pr_auc: true
+  approximation_audits: ["4-phonon scattering check", "SOC (Bi/Pb/Te)", "doping concentration convergence"]

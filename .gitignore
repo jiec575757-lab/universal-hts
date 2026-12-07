@@ -1,0 +1,43 @@
+# Python
+__pycache__/
+*.py[cod]
+*$py.class
+.pytest_cache/
+.coverage
+htmlcov/
+*.egg-info/
+dist/
+build/
+
+# Environments & Secrets
+.env
+.env.*
+*cluster.local.yaml
+*secrets*.yaml
+*.key
+*.pem
+
+# Scientific heavy outputs (never commit to skill repo)
+WAVECAR
+CHGCAR
+CHG
+PROCAR
+vasprun.xml
+OUTCAR
+*.wfc*
+*.chk
+*.amn
+*.mmn
+*.eig
+*.scfout
+*.npy
+*.npz
+*.pth
+*.pkl
+
+# Workspace temp / IDE
+.DS_Store
+.vscode/
+.idea/
+tmp/
+_scratch/

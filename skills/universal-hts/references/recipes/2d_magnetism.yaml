@@ -1,0 +1,59 @@
+schema_version: "1.0"
+
+metadata:
+  name: 2d_magnetism
+  domain: "2D Intrinsic Magnetic Monolayers & High-Tc Ferromagnets"
+  description: "Screen exfoliable 2D magnetic crystals for intrinsic long-range magnetic order, strong anisotropy (MAE), and high Curie/Neel temperature."
+  companion_skills: ["phys-descriptor-audit", "prl-figure-studio"]
+
+pool:
+  exclude_metallic_alloys: false
+  exclude_radioactive: true
+  max_primitive_atoms: 24
+  symprec_A: 0.01
+  deduplicate_by_chemsys_sg: true
+  required_elements_any: ["V", "Cr", "Mn", "Fe", "Co", "Ni", "Gd", "Eu"]
+  forbidden_elements: ["Tc", "Pm", "Po", "At", "Rn", "Fr", "Ra", "Ac", "Th", "Pa", "U", "Np", "Pu"]
+
+sentinels:
+  description: "Known 2D magnets (CrI3, CrGeTe3, Fe3GeTe2) vs non-magnetic 2D controls (MoS2, h-BN)."
+  min_recall: 0.80
+  min_specificity: 0.95
+  max_proxy_mae: 30.0
+  benchmarks:
+    - {formula: "CrI3", spacegroup: "P-31m", expected_label: "positive", notes: "Ising 2D ferromagnet (Tc ~45 K)"}
+    - {formula: "CrGeTe3", spacegroup: "R-3", expected_label: "positive", notes: "2D ferromagnetic semiconductor"}
+    - {formula: "MoS2", spacegroup: "P-6m2", expected_label: "negative", notes: "Non-magnetic 2D semiconductor control"}
+    - {formula: "BN", spacegroup: "P-6m2", expected_label: "negative", notes: "Non-magnetic 2D insulator control"}
+
+funnel:
+  target_metric: "curie_temp_K"
+  target_unit: "K"
+  classification_mode: "threshold_gt"
+  positive_threshold: 100.0
+  tier1:
+    engine: "exfoliation_and_spin_dft_proxy"
+    description: "2D exfoliation energy (< 130 meV/A^2) + collinear FM/AFM energy difference + local magnetic moment."
+    pass_rule: "E_exf < 130 AND |mag_moment| >= 0.5 uB"
+  tier2:
+    engine: "vasp_dftu_soc_mc"
+    description: "VASP+U with SOC for MAE and multi-configuration Heisenberg J1/J2/J3 extraction + Monte Carlo Tc."
+    require_convergence: true
+
+qa_gates:
+  require_all_converged: true
+  min_dmin_ratio: 0.80
+  max_strain_pct: 10.0
+  gray_zone_abs: 10.0
+  custom_numeric_bounds:
+    curie_temp_K: [0.0, 2000.0]
+
+mechanism:
+  decomposition_method: "Goodenough-Kanamori-Anderson superexchange vs direct exchange + SOC ligand-mediated MAE"
+  require_polymorph_or_control_pairs: true
+
+descriptor:
+  require_strict_ground_state_0k: true
+  group_cv_key: "chemsys"
+  report_both_roc_and_pr_auc: true
+  approximation_audits: ["Hubbard U sensitivity (U_eff +/- 1 eV)", "SOC non-collinear convergence", "vacuum thickness >= 15 A"]

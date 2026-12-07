@@ -1,0 +1,63 @@
+schema_version: "1.0"
+
+metadata:
+  name: finite_temp_bandgap
+  domain: "Finite-Temperature Semiconductor Band Gap Renormalization (Anti-Varshni / Varshni)"
+  description: "Discover monotonic anti-Varshni and zero-drift semiconductors via unified NPT-MLMD + TDEP + locked-basis A-SDM and VASP PAW deep-core alignment."
+  companion_skills: ["ftbg-hts", "tb-mechanism-decomp", "phys-descriptor-audit", "prl-figure-studio"]
+
+pool:
+  exclude_metallic_alloys: true
+  exclude_radioactive: true
+  max_primitive_atoms: 32
+  symprec_A: 0.01
+  deduplicate_by_chemsys_sg: false
+  required_elements_any: []
+  forbidden_elements: ["Tc", "Pm", "Po", "At", "Rn", "Fr", "Ra", "Ac", "Th", "Pa", "U", "Np", "Pu"]
+
+sentinels:
+  description: "Canonical anti-Varshni (PbS, PbSe, CuCl, CsPbBr3, BaO) vs normal Varshni (Si, GaP, CdTe, GaN) benchmarks."
+  min_recall: 0.75
+  min_specificity: 0.95
+  max_proxy_mae: 80.0
+  benchmarks:
+    - {formula: "CuCl", spacegroup: "F-43m", expected_label: "positive", notes: "d-p anti-Varshni"}
+    - {formula: "PbS", spacegroup: "Fm-3m", expected_label: "positive", notes: "Rocksalt lone-pair anti-Varshni"}
+    - {formula: "PbSe", spacegroup: "Fm-3m", expected_label: "positive", notes: "Rocksalt lone-pair anti-Varshni"}
+    - {formula: "CsPbBr3", spacegroup: "Pm-3m", expected_label: "positive", notes: "Anharmonic soft-mode perovskite"}
+    - {formula: "BaO", spacegroup: "Fm-3m", expected_label: "positive", notes: "Rocksalt CBM-5d anti-Varshni"}
+    - {formula: "Si", spacegroup: "Fd-3m", expected_label: "negative", notes: "Covalent normal Varshni control"}
+    - {formula: "GaP", spacegroup: "F-43m", expected_label: "negative", notes: "III-V normal Varshni control"}
+    - {formula: "CdTe", spacegroup: "F-43m", expected_label: "negative", notes: "II-VI normal Varshni control"}
+
+funnel:
+  target_metric: "dEg_100_500_meV"
+  target_unit: "meV"
+  classification_mode: "threshold_gt"
+  positive_threshold: 0.0
+  tier1:
+    engine: "mattersim_npt_tdep_asdm + uni_hamgnn"
+    description: "Unified full-cell NPT-MLMD + mass-weighted symmetry TDEP + locked-basis A-SDM + Uni-HamGNN v2.1 proxy."
+    pass_rule: "dEg_asdm > 12 meV OR dEg_te > 25 meV OR dEg_epc > 40 meV"
+  tier2:
+    engine: "vasp_paw_corelevel"
+    description: "VASP 6.x PAW (ICORELEVEL=1, LORBIT=11) at 100/300/500 K ASDM+/- configurations."
+    require_convergence: true
+
+qa_gates:
+  require_all_converged: true
+  min_dmin_ratio: 0.75
+  max_strain_pct: 15.0
+  gray_zone_abs: 20.0
+  custom_numeric_bounds:
+    dEg_100_500_meV: [-2000.0, 2000.0]
+
+mechanism:
+  decomposition_method: "QE + Wannier90 4-term exact closure (Onsite + Local + Hopping + EdgeMig) + LOBSTER -pCOHP"
+  require_polymorph_or_control_pairs: true
+
+descriptor:
+  require_strict_ground_state_0k: true
+  group_cv_key: "chemsys"
+  report_both_roc_and_pr_auc: true
+  approximation_audits: ["ISPIN=2 (magnetic ions)", "SOC (Pb/Bi/Tl/I/Te)", "multi-seed A-SDM sampling"]

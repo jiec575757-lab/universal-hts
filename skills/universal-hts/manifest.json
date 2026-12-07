@@ -1,0 +1,15 @@
+{
+  "name": "universal-hts",
+  "version": "1.0.0",
+  "category": "Computational Materials Physics / Universal High-Throughput Meta-Engine",
+  "description": "Universal 7-stage high-throughput materials screening meta-engine with pluggable domain recipes and evaluators. Reuse one fixed, battle-tested HTS paradigm (pool hygiene, sentinel calibration, sharded multi-tier funnel, hard QA gates, mechanism dissection, leak-free Group-CV descriptors, and PRL publishing) across finite-T band gaps, thermoelectrics, solid electrolytes, ferroelectrics, 2D magnets, catalysis, or ingest any new HTS paper/project directly into a reusable recipe.",
+  "homepage": "https://github.com/jiec575757-lab/universal-hts",
+  "compat": [
+    "antigravity",
+    "claude-code",
+    "cursor",
+    "codex-cli",
+    "gemini-cli",
+    "opencode"
+  ]
+}
