@@ -89,7 +89,7 @@ cp -r /path/to/universal-hts/skills/universal-hts .agents/skills/
 
 ## 工程级安全与核心特性（`v2.7.0` — 800 篇文献知识库 + 5 大形态真机实测）
 
-- **800 篇高通量文献数据库 & 交互式思维导图（[`knowledge_base/`](./knowledge_base/README.md)）**：完整收录 2010–2025 顶刊结构化 SQLite 目录（`HTS_literature_800.sqlite`，覆盖 12 领域 × 107 方向 × 36 精读工作流 × 62 哨兵）与浏览器双击即开的交互式思维导图（`HTS_literature_mindmap.html`），并蒸馏出仅 51 KB 的轻量 Agent 知识索引（[`literature_knowledge_index.yaml`](./skills/universal-hts/references/literature_knowledge_index.yaml)），通过 `run_hts.py knowledge --domain D07` 1 秒检索顶刊范式与工具链。
+- **800 篇高通量文献数据库 & 在线交互式思维导图（[🌐 在线访问](https://jiec575757-lab.github.io/hts-literature-atlas/) · [`hts-literature-atlas`](https://github.com/jiec575757-lab/hts-literature-atlas) · [`knowledge_base/`](./knowledge_base/README.md)）**：完整收录 2010–2025 顶刊结构化 SQLite 目录（`HTS_literature_800.sqlite`，覆盖 12 领域 × 107 方向 × 36 精读工作流 × 62 哨兵）与在线交互式思维导图、62 黄金哨兵对照库，并蒸馏出仅 51 KB 的轻量 Agent 知识索引（[`literature_knowledge_index.yaml`](./skills/universal-hts/references/literature_knowledge_index.yaml)），通过 `run_hts.py knowledge --domain D07` 1 秒检索顶刊范式与工具链。
 - **5 篇跨物理形态真机实测通过的顶刊案例（[`references/literature_cases/`](./skills/universal-hts/references/literature_cases/INDEX.md)）**：
   1. **3D 非谐声子热输运**（[`seko_2015_prl_kappa_l`](./skills/universal-hts/references/literature_cases/seko_2015_prl_kappa_l/README.md)，*PRL* 2015）：10 个 MP 哨兵，`MatterSim + Phonopy Slack + Phono3py BTE`（**Recall 1.00、Spec 1.00**，`log10MAE = 0.29`，`G0–G6` 全绿）。
   2. **多相催化表面 Slab**（[`norskov_2005_her_volcano`](./skills/universal-hts/references/literature_cases/norskov_2005_her_volcano/README.md)，*JES* 2005 / *Nature Mater.* 2006）：6 个 MP 金属，`MatterSim fcc(111) + 多位点搜索 + 谐振 ZPE`（**Recall 1.00、Spec 1.00**，`MAE = 0.042 eV`、$\rho = 1.00$，`G0–G5, G7` 全绿）。

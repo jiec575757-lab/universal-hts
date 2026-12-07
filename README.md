@@ -8,7 +8,7 @@
 [![Spec: SKILL.md](https://img.shields.io/badge/spec-SKILL.md-black?style=flat-square)](https://agentskills.io)
 [![Recipes: 10](https://img.shields.io/badge/domain%20recipes-10-orange.svg?style=flat-square)](#built-in-domain-recipes-10-domains--800-paper-knowledge-base)
 [![Verified Cases: 5](https://img.shields.io/badge/verified%20cases-5-teal.svg?style=flat-square)](#engineering-highlights-v270--800-paper-knowledge-base--5-cross-morphology-benchmarks)
-[![Literature KB: 800 Papers](https://img.shields.io/badge/literature%20KB-800%20papers-purple.svg?style=flat-square)](./knowledge_base/README.md)
+[![Literature Atlas: Live](https://img.shields.io/badge/Literature%20Atlas-Online%20800%20Papers-235b4b?style=flat-square)](https://jiec575757-lab.github.io/hts-literature-atlas/)
 
 [English](./README.md) · [简体中文](./README.zh-CN.md)
 
