@@ -80,8 +80,9 @@ Stage 6  Audit & Delivery ───── Approximation sensitivity (ISPIN/SOC/v
 
 ---
 
-## Engineering Highlights (`v2.1.0` — Audit-Hardened)
+## Engineering Highlights (`v2.2.0` — Audit-Hardened & Recipe-Driven Bootstrap)
 
+- **Recipe-Driven 3-Tier Dependency Probe & Safe Bootstrap (`check_env.py --recipe`)**: Every recipe declares its exact dependencies across 3 safety tiers — Tier 1 lightweight Python packages (auto-installable into isolated `<slug>/.venv` via `--install-python --venv`), Tier 2 heavy MLIP/model weights (never downloaded silently; requires explicit `--confirm-heavy`), and Tier 3 licensed DFT/HPC binaries (`VASP`/`POTCAR`/`QE`; probed via `PATH`/env vars with `--write-env-template` and Slurm HPC script handoff).
 - **Strict Physical-Metric Contracts (`MetricContractError`)**: Every evaluator explicitly declares `SUPPORTED_METRICS` (`ase_mlip`: `energy_per_atom_eV`; `vasp_hpc`/`qe_hpc`: `band_gap_eV`, `total_energy_eV`; `builtin_demo`: `--allow-demo` dry-run only). Static DFT plugins can NEVER mislabel a band gap as polarization or thermal conductivity, and scaffolded `evaluator.py` skeletons raise `NotImplementedError` until real domain physics is wired.
 - **Stoichiometry + Geometry Pool Deduplication**: Stage 0 deduplicates on `(exact_stoichiometry, spacegroup, nprim)` plus rotation/translation-invariant lattice & periodic pair-distance signatures — preserving distinct stoichiometries (e.g., `Si2O3` vs `Si3O2`) and same-spacegroup polymorphs.
 - **Non-Vacuous Sentinel & Missing-Field-Strict QA Gates**: Empty/unlabeled sentinel sets fail calibration; `run_hts.py funnel` checks the Stage 1 sentinel gate before launching; Stage 3 QA (`G0–G5`) fails on missing `min_dmin_ratio` or `max_strain_pct` while properly distinguishing cleanly Tier-1-filtered rows from Tier-2 failures.
@@ -95,5 +96,6 @@ Stage 6  Audit & Delivery ───── Approximation sensitivity (ISPIN/SOC/v
 ```bash
 python3 scripts/validate_repo.py
 sh skills/universal-hts/scripts/setup.sh
+python3 skills/universal-hts/scripts/check_env.py --recipe skills/universal-hts/references/recipes/thermoelectric_zt.yaml
 python3 scripts/package_release.py
 ```

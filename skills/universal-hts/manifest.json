@@ -1,8 +1,8 @@
 {
   "name": "universal-hts",
-  "version": "2.1.0",
+  "version": "2.2.0",
   "category": "Computational Materials Physics / Universal High-Throughput Meta-Engine",
-  "description": "Hardened universal high-throughput materials screening framework with strict physical-metric contracts (prevents mislabeling observables), stoichiometry+geometry pool deduplication, mandatory sentinel gates, fingerprint-validated atomic checkpoints with deferred multi-shard merge, missing-field-strict QA gates, automated polymorph/audit reporting, and a zero-dependency Web/offline-HTML dashboard.",
+  "description": "Hardened universal high-throughput materials screening framework with recipe-driven 3-tier dependency probing & safe isolated bootstrapping, strict physical-metric contracts (prevents mislabeling observables), stoichiometry+geometry pool deduplication, mandatory sentinel gates, fingerprint-validated atomic checkpoints with deferred multi-shard merge, missing-field-strict QA gates, automated polymorph/audit reporting, and a zero-dependency Web/offline-HTML dashboard.",
   "homepage": "https://github.com/jiec575757-lab/universal-hts",
   "compat": [
     "antigravity",

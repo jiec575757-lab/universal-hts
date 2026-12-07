@@ -61,3 +61,13 @@ descriptor:
   group_cv_key: "chemsys"
   report_both_roc_and_pr_auc: true
   approximation_audits: ["ISPIN=2 (magnetic ions)", "SOC (Pb/Bi/Tl/I/Te)", "multi-seed A-SDM sampling"]
+
+dependencies:
+  tier1_python_core: ["pyyaml", "numpy", "scipy", "ase", "spglib"]
+  tier1_python_domain: ["phonopy", "scikit-learn"]
+  tier2_mlip_and_open_tools:
+    - {name: "mattersim", pip: "mattersim", import_name: "mattersim", approx_size: "~350 MB (+ PyTorch)", notes: "MLIP for NPT-MLMD thermal expansion & TDEP"}
+    - {name: "uni-hamgnn", pip: "", import_name: "", approx_size: "~950 MB weights + OpenMX", notes: "Optional Hamiltonian FM proxy (install from QuantumLab-ZY/HamGNN)"}
+  tier3_external_licensed_or_hpc:
+    - {name: "vasp_std", binary: "vasp_std", env_vars: ["VASP_CMD", "VASP_POTCAR_ROOT"], notes: "VASP 6.x PAW for ICORELEVEL=1 deep-core confirmation"}
+    - {name: "pw.x", binary: "pw.x", env_vars: ["QE_PW_CMD", "QE_UPF_DIR"], notes: "Optional Quantum ESPRESSO + Wannier90 for Stage 4 mechanism"}

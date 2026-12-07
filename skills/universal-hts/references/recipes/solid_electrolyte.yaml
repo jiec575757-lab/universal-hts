@@ -57,3 +57,11 @@ descriptor:
   group_cv_key: "chemsys"
   report_both_roc_and_pr_auc: true
   approximation_audits: ["HSE06 band gap check", "finite-size supercell AIMD check", "non-Arrhenius error bar"]
+
+dependencies:
+  tier1_python_core: ["pyyaml", "numpy", "scipy", "ase", "spglib"]
+  tier1_python_domain: ["pymatgen"]
+  tier2_mlip_and_open_tools:
+    - {name: "mace-torch", pip: "mace-torch", import_name: "mace", approx_size: "~400 MB (+ PyTorch)", notes: "MLIP for elevated-T NVT-MD ionic diffusivity pre-screening"}
+  tier3_external_licensed_or_hpc:
+    - {name: "vasp_std", binary: "vasp_std", env_vars: ["VASP_CMD", "VASP_POTCAR_ROOT"], notes: "VASP AIMD / CI-NEB migration barrier confirmation"}

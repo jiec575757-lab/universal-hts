@@ -19,10 +19,17 @@ REQUIRED_TOP_SECTIONS = {
     "qa_gates",
     "mechanism",
     "descriptor",
+    "dependencies",
 }
 
 REQUIRED_META_KEYS = {"name", "domain", "description"}
 REQUIRED_FUNNEL_KEYS = {"target_metric", "target_unit", "classification_mode", "tier1", "tier2"}
+REQUIRED_DEP_KEYS = {
+    "tier1_python_core",
+    "tier1_python_domain",
+    "tier2_mlip_and_open_tools",
+    "tier3_external_licensed_or_hpc",
+}
 
 
 def _expand_env(obj: Any) -> Any:
@@ -67,6 +74,25 @@ def validate_recipe_dict(recipe: dict[str, Any], source: str = "<dict>") -> list
     for k in ("require_all_converged", "min_dmin_ratio", "max_strain_pct"):
         if k not in qa:
             errors.append(f"{source}: qa_gates missing '{k}'")
+
+    deps = recipe.get("dependencies")
+    if not isinstance(deps, dict):
+        errors.append(f"{source}: dependencies must be a mapping")
+    else:
+        missing_dep = REQUIRED_DEP_KEYS - set(deps.keys())
+        if missing_dep:
+            errors.append(f"{source}: dependencies missing keys {sorted(missing_dep)}")
+        for k in ("tier1_python_core", "tier1_python_domain"):
+            if k in deps and not isinstance(deps[k], list):
+                errors.append(f"{source}: dependencies.{k} must be a list of package names")
+        for k in ("tier2_mlip_and_open_tools", "tier3_external_licensed_or_hpc"):
+            if k in deps:
+                if not isinstance(deps[k], list):
+                    errors.append(f"{source}: dependencies.{k} must be a list of tool mappings")
+                else:
+                    for idx, item in enumerate(deps[k]):
+                        if not isinstance(item, dict) or not item.get("name"):
+                            errors.append(f"{source}: dependencies.{k}[{idx}] must be a mapping with 'name'")
 
     return errors
 

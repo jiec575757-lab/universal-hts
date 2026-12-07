@@ -5,6 +5,13 @@ SCRIPT_DIR="$(CDPATH= cd -- "$(dirname -- "$0")" && pwd)"
 SKILL_DIR="$(CDPATH= cd -- "${SCRIPT_DIR}/.." && pwd)"
 
 echo "[universal-hts] Skill root: ${SKILL_DIR}"
+
+# If arguments are provided (e.g., --recipe <yaml> --install-python --venv <dir>),
+# forward directly to check_env.py for recipe-driven 3-tier dependency probing/bootstrapping.
+if [ "$#" -gt 0 ]; then
+  exec python3 "${SKILL_DIR}/scripts/check_env.py" "$@"
+fi
+
 python3 "${SKILL_DIR}/scripts/check_env.py"
 python3 "${SKILL_DIR}/scripts/list_recipes.py"
 

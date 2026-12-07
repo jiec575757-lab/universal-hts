@@ -150,10 +150,12 @@ def main() -> int:
 - **Companion Skills (External)**: {", ".join(meta.get("companion_skills") or [])}
 
 ## Before Running Production
-1. Implement real `{funnel['target_metric']}` physics in `evaluator.py` (skeleton raises `NotImplementedError` by design).
-2. Populate real CIF paths in `sentinel/sentinel_pool.csv` and pass Stage 1 sentinel calibration (`run_hts.py sentinel`).
+1. Probe & bootstrap dependencies for this recipe: `python3 <skill>/scripts/check_env.py --recipe recipe.yaml` (Tier-1 auto-installable via `--install-python --venv .venv`; Tier-2 MLIPs require explicit `--confirm-heavy`; Tier-3 VASP/QE via `--write-env-template hpc_env.sh`).
+2. Implement real `{funnel['target_metric']}` physics in `evaluator.py` (skeleton raises `NotImplementedError` by design).
+3. Populate real CIF paths in `sentinel/sentinel_pool.csv` and pass Stage 1 sentinel calibration (`run_hts.py sentinel`).
 
 ## Checkpoints
+- [ ] Step 0: Recipe dependencies probed & Tier-1/2/3 resolved (`check_env.py --recipe recipe.yaml`)
 - [ ] Stage 0: Pool cleaned (`pool/clean_pool.csv`)
 - [ ] Stage 1: Sentinel calibration passed (`sentinel/sentinel_scoreboard.json`)
 - [ ] Stage 2: Multi-tier funnel complete & merged (`funnel/funnel_master.csv`)

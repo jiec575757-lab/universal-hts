@@ -55,3 +55,11 @@ descriptor:
   group_cv_key: "chemsys"
   report_both_roc_and_pr_auc: true
   approximation_audits: ["dipole correction & vacuum >= 15 A", "implicit solvation sensitivity", "surface Pourbaix stability"]
+
+dependencies:
+  tier1_python_core: ["pyyaml", "numpy", "scipy", "ase", "spglib"]
+  tier1_python_domain: ["pymatgen"]
+  tier2_mlip_and_open_tools:
+    - {name: "mace-torch", pip: "mace-torch", import_name: "mace", approx_size: "~400 MB (+ PyTorch)", notes: "MLIP for fast slab & adsorbate relaxation pre-screening"}
+  tier3_external_licensed_or_hpc:
+    - {name: "vasp_std", binary: "vasp_std", env_vars: ["VASP_CMD", "VASP_POTCAR_ROOT"], notes: "VASP slab DFT with vdW-D3, dipole correction, and ZPE"}

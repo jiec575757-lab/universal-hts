@@ -59,8 +59,9 @@ cp -r /path/to/universal-hts/skills/universal-hts .agents/skills/
 
 ---
 
-## 工程级安全与核心特性（`v2.1.0` — 审计加固版）
+## 工程级安全与核心特性（`v2.2.0` — 审计加固 + 按配方三层依赖探测）
 
+- **按配方三层依赖探测与安全自动引导（`check_env.py --recipe`）**：每份配方显式声明三层工具依赖——第 1 层轻量开源 Python 科学包（支持 `--install-python --venv <slug>/.venv` 在隔离虚拟环境中一键补齐，不污染全局环境）、第 2 层重型 MLIP/大模型权重（`mattersim`/`mace-torch`/`uni-hamgnn` 等，绝不静默下载，须用户确认体积并显式传 `--confirm-heavy`）、第 3 层受版权/集群限制 DFT 软件（`VASP`/`POTCAR`/`QE`，仅探测路径与环境变量，支持 `--write-env-template` 生成配置模板或自动切换 HPC Slurm 作业模式）。
 - **严格物理量契约防错标（`MetricContractError`）**：每个计算插件必须声明 `SUPPORTED_METRICS`（`ase_mlip`: `energy_per_atom_eV`；`vasp_hpc`/`qe_hpc`: `band_gap_eV`, `total_energy_eV`；`builtin_demo`: 仅限 `--allow-demo` 干跑）。静态 DFT 插件绝不会把带隙错标为铁电极化或热导率；脚手架生成的 `evaluator.py` 默认抛出 `NotImplementedError`，杜绝假分数写入结果表。
 - **精确化学计量 + 结构几何指纹去重**：Stage 0 按 `(精确化学计量, 空间群, 原胞原子数)` + 旋转/平移不变的晶格与周期近邻距离指纹去重，绝不误删 `Si2O3` vs `Si3O2` 或同空间群不同晶构。
 - **非空哨兵强门控 & 缺失必拒 QA 门**：空哨兵或无标签哨兵强制不通过；`run_hts.py funnel` 默认检验 Stage 1 哨兵通过才放行；Stage 3 QA（`G0–G5`）对缺失碰撞/应变指标强制判 `FAIL`，同时正确区分正常被 Tier-1 淘汰的记录与 Tier-2 失败。
@@ -74,5 +75,6 @@ cp -r /path/to/universal-hts/skills/universal-hts .agents/skills/
 ```bash
 python3 scripts/validate_repo.py
 sh skills/universal-hts/scripts/setup.sh
+python3 skills/universal-hts/scripts/check_env.py --recipe skills/universal-hts/references/recipes/thermoelectric_zt.yaml
 python3 scripts/package_release.py
 ```
