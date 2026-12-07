@@ -1,0 +1,7 @@
+material_id,formula,spacegroup,expected_label,reference_value,ref_unit,cif_path,notes
+mp-1113598,Rb2InCuCl6,Fm-3m,positive,1.36,eV,cifs/mp-1113598_Rb2CuInCl6.cif,Lead-free double perovskite direct gap (Zhao JACS 2017, D04 sentinel)
+mp-1111729,Rb2InAgBr6,Fm-3m,positive,1.46,eV,cifs/mp-1111729_Rb2AgInBr6.cif,Lead-free double perovskite direct gap (Zhao JACS 2017, D04 sentinel)
+mp-1113554,Cs2InAgBr6,Fm-3m,positive,1.50,eV,cifs/mp-1113554_Cs2AgInBr6.cif,Lead-free double perovskite direct gap (Zhao JACS 2017, D04 sentinel)
+mp-2534,GaAs,F-43m,positive,1.42,eV,cifs/mp-2534_GaAs.cif,Classic Shockley-Queisser optimal direct PV absorber
+mp-1265,MgO,Fm-3m,negative,7.80,eV,cifs/mp-1265_MgO.cif,Wide-gap insulator negative control
+mp-149,Si,Fd-3m,negative,3.40,eV,cifs/mp-149_Si.cif,Indirect semiconductor (direct gap ~3.4 eV outside 1.0-1.8 eV)

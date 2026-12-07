@@ -1,8 +1,8 @@
 {
   "name": "universal-hts",
-  "version": "2.6.0",
+  "version": "2.7.0",
   "category": "Computational Materials Physics / Universal High-Throughput Meta-Engine",
-  "description": "Full-stack universal high-throughput materials screening framework (Stages -1 to 6 standalone) verified across 3D anharmonic phonons, catalytic surface slabs, high-T solid-electrolyte MD, and finite-T electronic structures. Includes zero-key OPTIMADE/MP/JARVIS fetchers, 6-domain offline golden sentinel CIFs, 3 verified literature cases, 3-tier safe bootstrapping, vacuum-aware 2D/slab dedup, G0-G8 hard QA gates, built-in Stage 5 leak-free chemsys Nested Group-CV descriptors (ROC-AUC + PR-AUC), Stage 6 APS/PRL 600-dpi PNG/PDF/SVG figure studio, and a zero-dependency dashboard.",
+  "description": "Full-stack universal high-throughput materials screening framework (Stages -1 to 6 standalone) backed by an 800-paper / 12-domain HTS literature knowledge index, 10 built-in domain recipes, 67 offline golden sentinel CIFs (including Smidt 2020 polar/nonpolar endpoint pairs), and 5 verified cross-morphology GPU benchmarks (Seko 2015, Norskov 2005, Kahle 2020, Smidt 2020, Torelli 2020). Includes zero-key OPTIMADE/MP/JARVIS fetchers, 3-tier safe bootstrapping, multi-configuration branch evaluation, pymatgen convex-hull E_hull CLI, G0-G10 hard QA gates, Stage 5 leak-free chemsys Nested Group-CV with SHAP/permutation feature attribution, Stage 6 APS/PRL 600-dpi PNG/PDF/SVG figure studio, and a zero-dependency dashboard.",
   "homepage": "https://github.com/jiec575757-lab/universal-hts",
   "compat": [
     "antigravity",

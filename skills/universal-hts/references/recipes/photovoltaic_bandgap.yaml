@@ -1,0 +1,70 @@
+schema_version: "1.0"
+
+metadata:
+  name: photovoltaic_bandgap
+  domain: "Photovoltaic & Optoelectronic Absorbers (D04)"
+  description: "Screen lead-free halide double perovskites and direct-gap semiconductors for Shockley-Queisser optimal direct band gaps (1.0-1.8 eV) via PBE pre-screening and HSE06+SOC / SLME confirmation."
+  companion_skills: ["phys-descriptor-audit", "prl-figure-studio"]
+
+pool:
+  exclude_metallic_alloys: true
+  exclude_radioactive: true
+  max_primitive_atoms: 30
+  symprec_A: 0.01
+  deduplicate_by_chemsys_sg: true
+  required_elements_any: []
+  forbidden_elements: ["Tc", "Pm", "Po", "At", "Rn", "Fr", "Ra", "Ac", "Th", "Pa", "U", "Np", "Pu", "Cd", "Hg"]
+
+sentinels:
+  description: "Lead-free double perovskites & direct absorbers (Rb2CuInCl6, Rb2AgInBr6, Cs2AgInBr6, GaAs) vs wide-gap/indirect controls (MgO, Si)."
+  min_recall: 0.85
+  min_specificity: 0.90
+  max_proxy_mae: 0.35
+  benchmarks:
+    - {formula: "Rb2CuInCl6", spacegroup: "Fm-3m", expected_label: "positive", notes: "Direct gap ~1.36 eV (D04 sentinel)"}
+    - {formula: "Rb2AgInBr6", spacegroup: "Fm-3m", expected_label: "positive", notes: "Direct gap ~1.46 eV (D04 sentinel)"}
+    - {formula: "Cs2AgInBr6", spacegroup: "Fm-3m", expected_label: "positive", notes: "Direct gap ~1.50 eV (D04 sentinel)"}
+    - {formula: "GaAs", spacegroup: "F-43m", expected_label: "positive", notes: "Classic direct PV absorber (~1.42 eV)"}
+    - {formula: "MgO", spacegroup: "Fm-3m", expected_label: "negative", notes: "Wide-gap insulator (>7 eV)"}
+    - {formula: "Si", spacegroup: "Fd-3m", expected_label: "negative", notes: "Indirect-gap semiconductor control"}
+
+funnel:
+  target_metric: "direct_band_gap_eV"
+  target_unit: "eV"
+  classification_mode: "range"
+  positive_threshold: 1.4
+  positive_range: [1.0, 1.8]
+  tier1:
+    engine: "pbe_gap_and_parity_screen"
+    description: "PBE band gap + direct/indirect transition check + dipole-allowed parity check."
+    pass_rule: "0.3 <= Eg_PBE <= 1.6 AND direct_indirect_diff_eV <= 0.15"
+  tier2:
+    engine: "vasp_hse06_soc_slme"
+    description: "VASP HSE06(+SOC) hybrid functional direct band gap and Spectroscopic Limited Maximum Efficiency (SLME)."
+    require_convergence: true
+
+qa_gates:
+  require_all_converged: true
+  min_dmin_ratio: 0.80
+  max_strain_pct: 12.0
+  gray_zone_abs: 0.10
+  custom_numeric_bounds:
+    direct_band_gap_eV: [0.0, 12.0]
+
+mechanism:
+  decomposition_method: "Band-edge orbital parity (s/p/d hybridization) and dipole transition matrix elements"
+  require_polymorph_or_control_pairs: false
+
+descriptor:
+  require_strict_ground_state_0k: true
+  group_cv_key: "chemsys"
+  report_both_roc_and_pr_auc: true
+  approximation_audits: ["PBE-to-HSE06 scissor shift calibration", "SOC spin-orbit splitting check for heavy p-block cations"]
+
+dependencies:
+  tier1_python_core: ["pyyaml", "numpy", "scipy", "ase", "spglib"]
+  tier1_python_domain: ["pymatgen", "scikit-learn", "matplotlib"]
+  tier2_mlip_and_open_tools:
+    - {name: "mattersim", pip: "mattersim", import_name: "mattersim", approx_size: "~350 MB (+ PyTorch)", notes: "MLIP for rapid pre-relaxation of halide/chalcogenide polymorphs"}
+  tier3_external_licensed_or_hpc:
+    - {name: "vasp_std", binary: "vasp_std", env_vars: ["VASP_CMD", "VASP_POTCAR_ROOT"], notes: "VASP HSE06+SOC band structure and optical dielectric tensor"}

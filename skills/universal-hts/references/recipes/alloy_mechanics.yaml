@@ -1,0 +1,68 @@
+schema_version: "1.0"
+
+metadata:
+  name: alloy_mechanics
+  domain: "Alloys, Hard Materials & Elastic Mechanics (D02)"
+  description: "Screen hard ceramics and structural alloys for high shear modulus (G_VRH) and mechanical stability via stress-strain MLIP screening and DFT elastic tensor confirmation."
+  companion_skills: ["phys-descriptor-audit", "prl-figure-studio"]
+
+pool:
+  exclude_metallic_alloys: false
+  exclude_radioactive: true
+  max_primitive_atoms: 24
+  symprec_A: 0.01
+  deduplicate_by_chemsys_sg: true
+  required_elements_any: []
+  forbidden_elements: ["Tc", "Pm", "Po", "At", "Rn", "Fr", "Ra", "Ac", "Th", "Pa", "U", "Np", "Pu"]
+
+sentinels:
+  description: "Superhard/hard solids (Diamond C, WC, TiN) vs soft metals (Al, Cu) for shear modulus G_VRH calibration."
+  min_recall: 0.85
+  min_specificity: 0.90
+  max_proxy_mae: 25.0
+  benchmarks:
+    - {formula: "C", spacegroup: "Fd-3m", expected_label: "positive", notes: "Diamond superhard reference (~440-530 GPa)"}
+    - {formula: "WC", spacegroup: "P-6m2", expected_label: "positive", notes: "Hard tungsten carbide (~270 GPa)"}
+    - {formula: "TiN", spacegroup: "Fm-3m", expected_label: "positive", notes: "Hard nitride coating (~175 GPa)"}
+    - {formula: "Al", spacegroup: "Fm-3m", expected_label: "negative", notes: "Soft FCC metal (~26 GPa)"}
+    - {formula: "Cu", spacegroup: "Fm-3m", expected_label: "negative", notes: "Ductile FCC metal (~48 GPa)"}
+
+funnel:
+  target_metric: "shear_modulus_GPa"
+  target_unit: "GPa"
+  classification_mode: "threshold_gt"
+  positive_threshold: 120.0
+  tier1:
+    engine: "mlip_elastic_strain"
+    description: "MLIP finite-strain deformation tensor (C_ij) -> Voigt-Reuss-Hill shear modulus G_VRH and Born mechanical stability check."
+    pass_rule: "tier1_G_VRH >= 90.0 AND born_stable == True"
+  tier2:
+    engine: "vasp_elastic_tensor"
+    description: "VASP IBRION=6 stress-strain elastic tensor C_ij -> G_VRH, K_VRH, Pugh ratio K/G, and Vickers hardness estimate."
+    require_convergence: true
+
+qa_gates:
+  require_all_converged: true
+  min_dmin_ratio: 0.80
+  max_strain_pct: 10.0
+  gray_zone_abs: 10.0
+  custom_numeric_bounds:
+    shear_modulus_GPa: [0.0, 650.0]
+
+mechanism:
+  decomposition_method: "Directional covalent bond density, Pugh ratio (K/G), and d-band valence electron concentration (VEC)"
+  require_polymorph_or_control_pairs: false
+
+descriptor:
+  require_strict_ground_state_0k: true
+  group_cv_key: "chemsys"
+  report_both_roc_and_pr_auc: true
+  approximation_audits: ["Born elastic stability eigenvalue positivity check (C_ij > 0)"]
+
+dependencies:
+  tier1_python_core: ["pyyaml", "numpy", "scipy", "ase", "spglib"]
+  tier1_python_domain: ["pymatgen", "scikit-learn", "matplotlib"]
+  tier2_mlip_and_open_tools:
+    - {name: "mattersim", pip: "mattersim", import_name: "mattersim", approx_size: "~350 MB (+ PyTorch)", notes: "MLIP for fast finite-strain elastic tensor screening"}
+  tier3_external_licensed_or_hpc:
+    - {name: "vasp_std", binary: "vasp_std", env_vars: ["VASP_CMD", "VASP_POTCAR_ROOT"], notes: "VASP IBRION=6 high-precision elastic tensor confirmation"}

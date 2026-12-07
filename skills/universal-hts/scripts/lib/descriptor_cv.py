@@ -361,6 +361,52 @@ def run_leakfree_group_cv(
         reverse=True,
     )
 
+    # Feature attribution: prefer native SHAP if installed, otherwise graceful sklearn permutation + linear attribution
+    X_imp = full_lin.named_steps["imp"].transform(X)
+    X_std = full_lin.named_steps["sc"].transform(X_imp)
+    clf_lin = full_lin.named_steps["clf"]
+    attribution_backend = "permutation_plus_linear_fallback"
+    mean_abs_vals: list[float] = []
+    signed_vals: list[float] = []
+    try:
+        import shap  # type: ignore
+
+        explainer = shap.LinearExplainer(clf_lin, X_std)
+        sv = np.asarray(explainer.shap_values(X_std), dtype=float)
+        if sv.ndim == 3:
+            sv = sv[:, :, -1]
+        mean_abs_vals = [float(np.mean(np.abs(sv[:, j]))) for j in range(len(feature_cols))]
+        signed_vals = [float(np.mean(sv[:, j])) for j in range(len(feature_cols))]
+        attribution_backend = "shap.LinearExplainer"
+    except Exception:
+        from sklearn.inspection import permutation_importance
+
+        perm = permutation_importance(
+            full_lin, X, y, scoring="average_precision", n_repeats=8, random_state=42
+        )
+        # Exact linear marginal contribution |w_j * (x_ij - mean_j)| + permutation AP drop
+        lin_contrib = X_std * np.asarray(coefs, dtype=float)[None, :]
+        mean_abs_vals = [float(np.mean(np.abs(lin_contrib[:, j]))) for j in range(len(feature_cols))]
+        signed_vals = [float(coefs[j]) for j in range(len(feature_cols))]
+        perm_means = perm.importances_mean.tolist()
+    else:
+        perm_means = [0.0] * len(feature_cols)
+
+    feature_attributions = sorted(
+        [
+            {
+                "feature": col,
+                "mean_abs_attribution": round(float(ma), 5),
+                "signed_direction": round(float(sd), 5),
+                "std_coef": round(float(c), 4),
+                "perm_pr_auc_drop": round(float(pm), 5),
+            }
+            for col, ma, sd, c, pm in zip(feature_cols, mean_abs_vals, signed_vals, coefs, perm_means)
+        ],
+        key=lambda d: d["mean_abs_attribution"],
+        reverse=True,
+    )
+
     summary: dict[str, Any] = {
         "input_provenance": provenance,
         "group_key": group_col,
@@ -385,6 +431,8 @@ def run_leakfree_group_cv(
             },
         },
         "top_linear_features": top_features[:10],
+        "attribution_backend": attribution_backend,
+        "feature_attributions": feature_attributions,
         "audit_qa": {
             "passed": (leakage_violations == 0) and (provenance != "") and math.isfinite(lin_pr),
             "checks": {
@@ -478,4 +526,10 @@ def run_project_descriptor_audit(
         w = csv.DictWriter(f, fieldnames=list(preds[0].keys()))
         w.writeheader()
         w.writerows(preds)
+    attrs = summary.get("feature_attributions") or []
+    if attrs:
+        with (out_dir / "feature_attributions.csv").open("w", newline="", encoding="utf-8") as f:
+            w = csv.DictWriter(f, fieldnames=list(attrs[0].keys()))
+            w.writeheader()
+            w.writerows(attrs)
     return summary

@@ -90,6 +90,51 @@ class BaseHTSEvaluator(ABC):
         thr = float(funnel.get("positive_threshold", 0.0))
         return "positive" if val > thr else "negative"
 
+    @staticmethod
+    def build_configuration_summary(
+        branches: list[dict[str, Any]],
+        *,
+        reference_label: str | None = None,
+    ) -> dict[str, Any]:
+        """Standardize multi-configuration evaluation (e.g., FM/AFM spin orders, polar/nonpolar pairs).
+
+        Each branch entry should contain at least `label` and `energy_eV` (optional: `energy_per_atom_eV`,
+        `magnetic_moment_uB`, `converged`, `meta`). Returns ground-state label, relative energies (meV),
+        and normalized branch records suitable for `diagnostics['configurations']`.
+        """
+        valid = [b for b in branches if b.get("energy_eV") is not None]
+        if not valid:
+            return {
+                "n_configurations": len(branches),
+                "ground_state_label": None,
+                "energy_spread_meV": None,
+                "branches": branches,
+            }
+        gs = min(valid, key=lambda b: float(b["energy_eV"]))
+        e_min = float(gs["energy_eV"])
+        ref_e = e_min
+        if reference_label is not None:
+            for b in valid:
+                if str(b.get("label")) == reference_label:
+                    ref_e = float(b["energy_eV"])
+                    break
+        norm_branches = []
+        for b in branches:
+            rec = dict(b)
+            if rec.get("energy_eV") is not None:
+                e_val = float(rec["energy_eV"])
+                rec["delta_E_from_gs_meV"] = round((e_val - e_min) * 1000.0, 4)
+                rec["delta_E_from_ref_meV"] = round((e_val - ref_e) * 1000.0, 4)
+            norm_branches.append(rec)
+        e_max = max(float(b["energy_eV"]) for b in valid)
+        return {
+            "n_configurations": len(norm_branches),
+            "ground_state_label": str(gs.get("label")),
+            "ground_state_energy_eV": round(e_min, 6),
+            "energy_spread_meV": round((e_max - e_min) * 1000.0, 4),
+            "branches": norm_branches,
+        }
+
     @abstractmethod
     def tier1_evaluate(self, atoms: Atoms, meta: dict[str, Any], scratch_dir: Path) -> dict[str, Any]:
         """Fast surrogate / MLIP / symmetry evaluation."""

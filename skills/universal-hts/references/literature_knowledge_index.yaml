@@ -1,0 +1,1548 @@
+schema_version: '1.0'
+source_database: knowledge_base/HTS_literature_800.sqlite
+coverage:
+  total_papers: 800
+  year_span: 2010-2025
+  total_domains: 12
+  total_directions: 107
+  curated_workflows: 36
+  curated_sentinels: 62
+top_tools_across_800_papers:
+- name: Machine learning
+  type: method
+  papers_mentioning: 332
+- name: DFT
+  type: method
+  papers_mentioning: 331
+- name: PBE
+  type: method
+  papers_mentioning: 136
+- name: VASP
+  type: software
+  papers_mentioning: 136
+- name: Materials Project
+  type: database
+  papers_mentioning: 90
+- name: PAW
+  type: method
+  papers_mentioning: 89
+- name: Monte Carlo
+  type: method
+  papers_mentioning: 85
+- name: Molecular dynamics
+  type: method
+  papers_mentioning: 77
+- name: ICSD
+  type: database
+  papers_mentioning: 70
+- name: pymatgen
+  type: software
+  papers_mentioning: 51
+- name: Random forest
+  type: method
+  papers_mentioning: 48
+- name: GCMC
+  type: method
+  papers_mentioning: 45
+- name: CSD
+  type: database
+  papers_mentioning: 31
+- name: OQMD
+  type: database
+  papers_mentioning: 30
+- name: DFPT
+  type: method
+  papers_mentioning: 29
+- name: Graph neural network
+  type: method
+  papers_mentioning: 29
+- name: HSE06
+  type: method
+  papers_mentioning: 28
+- name: Active learning
+  type: method
+  papers_mentioning: 26
+- name: Phonopy
+  type: software
+  papers_mentioning: 26
+- name: CoRE MOF
+  type: database
+  papers_mentioning: 25
+- name: Genetic algorithm
+  type: method
+  papers_mentioning: 25
+- name: AFLOW
+  type: software
+  papers_mentioning: 23
+- name: Bayesian optimization
+  type: method
+  papers_mentioning: 23
+- name: Zeo++
+  type: software
+  papers_mentioning: 23
+- name: scikit-learn
+  type: software
+  papers_mentioning: 23
+- name: Quantum ESPRESSO
+  type: software
+  papers_mentioning: 22
+- name: AIMD
+  type: method
+  papers_mentioning: 20
+- name: C2DB
+  type: database
+  papers_mentioning: 20
+- name: UFF
+  type: resource
+  papers_mentioning: 20
+- name: RASPA
+  type: software
+  papers_mentioning: 19
+domains:
+- domain_id: D01
+  name_zh: 晶体结构与稳定性
+  paper_count: 47
+  mapped_recipes:
+  - phase_stability_hull
+  top_tools:
+  - name: DFT
+    type: method
+    papers: 28
+  - name: Machine learning
+    type: method
+    papers: 23
+  - name: Materials Project
+    type: database
+    papers: 15
+  - name: ICSD
+    type: database
+    papers: 13
+  - name: PBE
+    type: method
+    papers: 12
+  - name: VASP
+    type: software
+    papers: 12
+  - name: OQMD
+    type: database
+    papers: 10
+  - name: pymatgen
+    type: software
+    papers: 10
+  - name: PAW
+    type: method
+    papers: 7
+  - name: Graph neural network
+    type: method
+    papers: 6
+  curated_workflows:
+  - doi: 10.1038/s41586-023-06735-9
+    title: Scaling deep learning for materials discovery
+    journal: Nature
+    year: 2023
+    study_type: 大规模筛选
+    tools:
+    - GNoME
+    - ICSD
+    - Materials Project
+    - NequIP
+    - OQMD
+    - VASP
+    - atomate
+    - pymatgen
+    screening_workflow: 从已有晶体的替换、随机结构和组成分支生成候选。用图网络预测相对凸包能，选优后做 DFT，并把结果反馈到主动学习。
+    reported_results: 约 220 万个结构低于先前数据库构成的凸包。更新凸包包含 381,000 个新稳定条目。研究另有 736 个预测结构与并行独立实验结果匹配。
+    benchmark_summary: BaLi₂Se₄Si 是论文用于测试机器学习势稳健性的结构之一。筛选稳定性基准应以归档的结构和凸包为准。
+  - doi: 10.1038/s41563-019-0396-2
+    title: A map of the inorganic ternary metal nitrides
+    journal: Nature Materials
+    year: 2019
+    study_type: 计算与实验筛选
+    tools:
+    - Materials Project
+    - VASP
+    - pymatgen
+    screening_workflow: 生成三元氮化物组合，做 PBE/PAW 弛豫和相平衡，结合氮化学势及薄膜合成验证。
+    reported_results: 预测 203 个新的稳定三元氮化物。作者在 7 个原先未探索的三元化学空间中合成了新氮化物。
+    benchmark_summary: Zn₃WN₄ 是实验验证体系。图 4 给出预测结构和形成焓。
+  - doi: 10.1038/s41565-017-0035-5
+    title: Two-dimensional materials from high-throughput computational exfoliation of experimentally known compounds
+    journal: Nature Nanotechnology
+    year: 2018
+    study_type: 高通量剥离筛选
+    tools:
+    - COD
+    - ICSD
+    - Materials Cloud
+    - Quantum ESPRESSO
+    - cod-tools
+    - pymatgen
+    - spglib
+    screening_workflow: 从 ICSD/COD 清洗体相。按几何连通性识别层状结构，弛豫单层并计算含 vdW 的剥离能。
+    reported_results: 得到 1,825 个易剥离或潜在可剥离材料，其中 1,036 个易剥离。
+    benchmark_summary: MoS₂、石墨/石墨烯是熟知的层状对照。
+  sentinels:
+  - sentinel_id: S001
+    doi: 10.1038/s41565-017-0035-5
+    material: MoS₂
+    structure: 二维单层 / 层状母相
+    role: 文献中的已知对照
+    observable: 可剥离性
+    conditions: 从体相提取单层
+  - sentinel_id: S002
+    doi: 10.1038/s41565-017-0035-5
+    material: 石墨 → 石墨烯
+    structure: 层状体相与单层
+    role: 经典对照（建议）
+    observable: 可剥离性
+    conditions: 需对齐母相 ID 和 vdW 泛函
+  - sentinel_id: S049
+    doi: 10.1038/s41586-023-06735-9
+    material: BaLi₂Se₄Si
+    structure: AIMD 超胞 Ba₈Li₁₆Se₃₂Si₈
+    role: 作者计算基准
+    observable: 机器学习势的力预测
+    conditions: 400 K训练，400 K与 1,000 K 轨迹检验
+  - sentinel_id: S050
+    doi: 10.1038/s41563-019-0396-2
+    material: Zn₃WN₄
+    structure: 预测 Pmn2₁ (#31)
+    role: 作者计算值及实验验证体系
+    observable: 形成焓
+    comparator: '='
+    reference_value: -0.437
+    unit: eV/atom
+    conditions: 该数值为理论值，薄膜实验用于验证新材料
+- domain_id: D02
+  name_zh: 合金与力学
+  paper_count: 72
+  mapped_recipes:
+  - alloy_mechanics
+  top_tools:
+  - name: Machine learning
+    type: method
+    papers: 33
+  - name: DFT
+    type: method
+    papers: 32
+  - name: VASP
+    type: software
+    papers: 15
+  - name: CALPHAD
+    type: method
+    papers: 12
+  - name: Cluster expansion
+    type: method
+    papers: 10
+  - name: Molecular dynamics
+    type: method
+    papers: 9
+  - name: PBE
+    type: method
+    papers: 9
+  - name: Monte Carlo
+    type: method
+    papers: 8
+  - name: PAW
+    type: method
+    papers: 8
+  - name: Random forest
+    type: method
+    papers: 6
+  curated_workflows:
+  - doi: 10.1038/s41467-021-24523-9
+    title: High-throughput design of high-performance lightweight high-entropy alloys
+    journal: Nature Communications
+    year: 2021
+    study_type: 热力学设计与实验筛选
+    tools:
+    - Thermo-Calc
+    - VASP
+    screening_workflow: 对轻质合金组合做 CALPHAD 相平衡筛选。制备入选合金，测高温/室温强度，并用微结构、AIMD 和模型分析有序析出。
+    reported_results: 从数千组成筛得析出强化轻质合金。正文报告样品室温屈服强度范围 500–1,642 MPa。
+    benchmark_summary: Alloy 1 Al₂₀Cr₅Fe₅₀Mn₂₀Ti₅ 是代表性析出强化样品，成分为原子百分比。
+  - doi: 10.1039/c9sc01682a
+    title: Systematic exploration of the mechanical properties of 13 621 inorganic compounds
+    journal: Chemical Science
+    year: 2019
+    study_type: 数据库再筛选
+    tools:
+    - ELATE
+    - Materials Project
+    screening_workflow: 读取 Materials Project 的二阶弹性张量。过滤非正或异常高的体模量和剪切模量，检查张量奇异性与负特征值，再用 ELATE 分析模量、泊松比、线压缩性及各向异性。
+    reported_results: 原始池为 13,621 个无机晶体，作者报告最终分析 11,764 个力学稳定结构。约 3% 呈负线压缩性，约 0.3% 在所有方向呈负泊松比。
+    benchmark_summary: 金刚石是作者用于说明异常刚度过滤的量级参照。
+  - doi: 10.1126/sciadv.aaq1566
+    title: Accelerated discovery of metallic glasses through iteration of machine learning and high-throughput experiments
+    journal: Science Advances
+    year: 2018
+    study_type: 机器学习与高通量实验
+    tools:
+    - Magpie
+    screening_workflow: 从历史熔体快淬数据构建组成和工艺特征，训练玻璃形成能力模型。用组合薄膜和高通量 XRD 验证，回填结果重训。
+    reported_results: 以 Co–V–Zr 为首轮验证，在三个三元体系发现玻璃形成区。
+    benchmark_summary: Co–V–Zr 是论文首轮验证体系。逐组成标签需按工艺对应。
+  sentinels:
+  - sentinel_id: S003
+    doi: 10.1126/sciadv.aaq1566
+    material: Co–V–Zr
+    structure: 三元成分空间
+    role: 作者实验验证
+    observable: 玻璃形成能力
+    conditions: 按组合薄膜和快淬工艺分别记录
+  - sentinel_id: S004
+    doi: 10.1038/s41467-021-24523-9
+    material: Al₂₀Cr₅Fe₅₀Mn₂₀Ti₅
+    structure: Alloy 1，at.%
+    role: 作者实验验证
+    observable: 析出强化组织
+    conditions: 测试组织和强度前需复现热处理
+  - sentinel_id: S051
+    doi: 10.1039/c9sc01682a
+    material: 金刚石
+    structure: 立方金刚石
+    role: 论文中的量级参照
+    observable: 剪切模量
+    comparator: ≈
+    reference_value: 440.0
+    unit: GPa
+    conditions: 作者用于解释异常刚度的过滤
+- domain_id: D03
+  name_zh: 半导体与电子材料
+  paper_count: 66
+  mapped_recipes:
+  - finite_temp_bandgap
+  top_tools:
+  - name: DFT
+    type: method
+    papers: 28
+  - name: Machine learning
+    type: method
+    papers: 21
+  - name: PBE
+    type: method
+    papers: 21
+  - name: Materials Project
+    type: database
+    papers: 18
+  - name: VASP
+    type: software
+    papers: 18
+  - name: PAW
+    type: method
+    papers: 14
+  - name: HSE06
+    type: method
+    papers: 11
+  - name: ICSD
+    type: database
+    papers: 9
+  - name: DFPT
+    type: method
+    papers: 7
+  - name: pymatgen
+    type: software
+    papers: 7
+  curated_workflows:
+  - doi: 10.1038/s41467-024-53864-4
+    title: High-throughput screening and machine learning classification of van der Waals dielectrics for 2D nanoelectronics
+    journal: Nature Communications
+    year: 2024
+    study_type: 第一性原理与主动学习
+    tools:
+    - Materials Project
+    - VASP
+    - XGBoost
+    screening_workflow: 从数据库按维度分离 vdW 结构。计算带隙和介电响应，用与二维沟道的带边匹配筛选，再做两步分类和主动学习。
+    reported_results: 计算 189 个 0D、81 个 1D、252 个 2D vdW 材料，得到 9 个适配 MoS₂ FET 的候选，主动学习再找到 49 个候选。
+    benchmark_summary: MoS₂ 为器件计算的参考沟道。
+  - doi: 10.1038/s41524-023-01015-6
+    title: High-throughput calculations of charged point defect properties with semi-local density functional theory—performance
+      benchmarks for materials screening applications
+    journal: npj Computational Materials
+    year: 2023
+    study_type: 计算方法基准
+    tools:
+    - VASP
+    - atomate
+    - maggma
+    - pymatgen
+    screening_workflow: 自动运行半局域 DFT 缺陷计算，比较三类后验校正，并用混合泛函结果检查四类缺陷指标。
+    reported_results: 对照 245 个既有混合泛函计算。论文比较跃迁能级、形成能、费米能级和可掺杂极限。
+    benchmark_summary: TiO₂ 的 +2 氧空位是缺陷筛选的误差边界例。作者数据归档含 23 种母体的混合泛函对照。
+  - doi: 10.1038/ncomms3292
+    title: Identification and design principles of low hole effective mass p-type transparent conducting oxides
+    journal: Nature Communications
+    year: 2013
+    study_type: 高通量能带筛选
+    tools:
+    - AFLOW
+    - BoltzTraP
+    - VASP
+    - pymatgen
+    screening_workflow: 计算二元和三元氧化物的能带，提取空穴有效质量。结合带隙和化学设计规则排序，并对代表体系做更高精度带隙分析。
+    reported_results: 计算 3,052 个氧化物。部分候选的空穴有效质量比当时已知 p 型透明氧化物小约一个数量级。
+    benchmark_summary: CuAlO₂ 是已知 p 型基线。K₂Sn₂O₃ 是计算候选。
+  sentinels:
+  - sentinel_id: S005
+    doi: 10.1038/ncomms3292
+    material: CuAlO₂
+    structure: p 型铜铁矿结构
+    role: 文献中的已知对照
+    observable: 透明性与空穴有效质量
+    conditions: 不同泛函的带隙分开对照
+  - sentinel_id: S006
+    doi: 10.1038/ncomms3292
+    material: K₂Sn₂O₃
+    structure: 按原文区分多晶型
+    role: 作者计算候选
+    observable: 透明性与空穴有效质量
+    conditions: 不要跨多晶型合并
+  - sentinel_id: S007
+    doi: 10.1038/s41467-024-53864-4
+    material: MoS₂
+    structure: 二维 FET 沟道
+    role: 作者建模基准
+    observable: 介电层带边匹配
+    conditions: 沟道为基线，介电层为候选
+  - sentinel_id: S062
+    doi: 10.1038/s41524-023-01015-6
+    material: TiO₂
+    structure: +2 氧空位
+    role: 作者计算边界例
+    observable: 归一化费米能级误差
+    comparator: '='
+    reference_value: -21.0
+    unit: '%'
+    conditions: no_bes 相对混合泛函。用相同缺陷电荷态复核
+- domain_id: D04
+  name_zh: 光电与光伏
+  paper_count: 100
+  mapped_recipes:
+  - photovoltaic_bandgap
+  top_tools:
+  - name: Machine learning
+    type: method
+    papers: 46
+  - name: DFT
+    type: method
+    papers: 36
+  - name: PBE
+    type: method
+    papers: 14
+  - name: VASP
+    type: software
+    papers: 9
+  - name: PAW
+    type: method
+    papers: 8
+  - name: Random forest
+    type: method
+    papers: 8
+  - name: HSE06
+    type: method
+    papers: 6
+  - name: Materials Project
+    type: database
+    papers: 6
+  - name: SHAP
+    type: method
+    papers: 6
+  - name: Bayesian optimization
+    type: method
+    papers: 5
+  curated_workflows:
+  - doi: 10.1016/j.joule.2017.10.006
+    title: Design Principles and Top Non-Fullerene Acceptor Candidates for Organic Photovoltaics
+    journal: Joule
+    year: 2017
+    study_type: 分子库高通量计算筛选
+    tools:
+    - Harvard Clean Energy Project
+    - World Community Grid
+    screening_workflow: 组合 106 个常见结构单元生成非富勒烯受体库。用 DFT 和高斯过程校正前线轨道能，按相对参考供体的能级偏移排序，选优后用 TD-DFT。
+    reported_results: 筛选超过 51,000 个非富勒烯受体候选。论文给出匹配参考聚合物供体的优选受体。
+    benchmark_summary: 参考供体为 PCDTBT。最佳受体的逐分子标识和能级待从全文核对。
+  - doi: 10.1021/jacs.7b02120
+    title: Cu–In Halide Perovskite Solar Absorbers
+    journal: Journal of the American Chemical Society
+    year: 2017
+    study_type: 计算材料筛选
+    tools:
+    - JUMP2
+    - VASP
+    screening_workflow: 按价态生成无铅双钙钛矿组合。检查热力学稳定性、跃迁类型、带隙和载流子有效质量。
+    reported_results: Rb₂CuInCl₆、Rb₂AgInBr₆、Cs₂AgInBr₆ 的理论直接带隙为 1.36、1.46、1.50 eV。
+    benchmark_summary: 三种候选是计算正例。CuInSe₂ 是论文的化学设计原型。
+  - doi: 10.1039/c3ee42756k
+    title: Lead candidates for high-performance organic photovoltaics from high-throughput quantum chemistry – the
+      Harvard Clean Energy Project
+    journal: Energy & Environmental Science
+    year: 2014
+    study_type: 高通量量子化学
+    tools:
+    - World Community Grid
+    screening_workflow: 枚举有机分子母题，分布式运行 DFT，按光伏性能估计排序，分析高排名分子的结构单元。
+    reported_results: 评估约 230 万个分子母题，运行约 1.5 亿次 DFT 计算。
+    benchmark_summary: 逐分子结构编号和预测数值待从原始数据库核对。
+  sentinels:
+  - sentinel_id: S008
+    doi: 10.1021/jacs.7b02120
+    material: Rb₂CuInCl₆
+    structure: 无铅双钙钛矿
+    role: 作者计算候选
+    observable: 直接带隙
+    comparator: '='
+    reference_value: 1.36
+    unit: eV
+    conditions: 作者稿计算条件
+  - sentinel_id: S009
+    doi: 10.1021/jacs.7b02120
+    material: Rb₂AgInBr₆
+    structure: 无铅双钙钛矿
+    role: 作者计算候选
+    observable: 直接带隙
+    comparator: '='
+    reference_value: 1.46
+    unit: eV
+    conditions: 作者稿计算条件
+  - sentinel_id: S010
+    doi: 10.1021/jacs.7b02120
+    material: Cs₂AgInBr₆
+    structure: 无铅双钙钛矿
+    role: 作者计算候选
+    observable: 直接带隙
+    comparator: '='
+    reference_value: 1.5
+    unit: eV
+    conditions: 作者稿计算条件
+  - sentinel_id: S011
+    doi: 10.1016/j.joule.2017.10.006
+    material: PCDTBT
+    structure: 参考电子供体聚合物
+    role: 作者建模基准
+    observable: 受体相对能级偏移
+    conditions: 按论文计算供受体能级对齐
+- domain_id: D05
+  name_zh: 热输运与热电
+  paper_count: 53
+  mapped_recipes:
+  - thermoelectric_zt
+  - seko_2015_prl_kappa_l
+  top_tools:
+  - name: DFT
+    type: method
+    papers: 25
+  - name: Machine learning
+    type: method
+    papers: 23
+  - name: VASP
+    type: software
+    papers: 19
+  - name: PBE
+    type: method
+    papers: 16
+  - name: Boltzmann transport equation
+    type: method
+    papers: 14
+  - name: PAW
+    type: method
+    papers: 14
+  - name: Materials Project
+    type: database
+    papers: 10
+  - name: DFPT
+    type: method
+    papers: 9
+  - name: ICSD
+    type: database
+    papers: 9
+  - name: BoltzTraP
+    type: software
+    papers: 8
+  curated_workflows:
+  - doi: 10.1103/physrevb.91.094306
+    title: Distributions of phonon lifetimes in Brillouin zones
+    journal: Physical Review B
+    year: 2015
+    study_type: 计算方法基准
+    tools:
+    - Phono3py
+    - VASP
+    screening_workflow: 取闪锌矿和纤锌矿材料，做二阶/三阶力常数计算，对比声子寿命与线性化 BTE 热导。
+    reported_results: 覆盖 33 种材料。该文为热输运方法和跨晶型基准。
+    benchmark_summary: GaN 的闪锌矿和纤锌矿是论文用于比较结构与热导的同组成对照。
+  - doi: 10.1103/physrevlett.115.205901
+    title: Prediction of Low-Thermal-Conductivity Compounds with First-Principles Anharmonic Lattice-Dynamics Calculations
+      and Bayesian Optimization
+    journal: Physical Review Letters
+    year: 2015
+    study_type: 贝叶斯优化筛选
+    tools:
+    - AFLOWLIB
+    - Materials Project
+    - VASP
+    screening_workflow: 用 101 种材料的第一性原理非谐晶格动力学结果初始化。对 54,779 种化合物做基于克里金模型的贝叶斯搜索。
+    reported_results: 发现 221 个预测低晶格热导材料。其中两个低热导候选的带隙小于 1 eV。
+    benchmark_summary: 岩盐 PbSe 和 PbTe 是作者用于检查贝叶斯搜索能否找回的低热导已知例。
+  - doi: 10.1103/physrevx.4.011019
+    title: Finding Unprecedentedly Low-Thermal-Conductivity Half-Heusler Semiconductors via High-Throughput Materials
+      Modeling
+    journal: Physical Review X
+    year: 2014
+    study_type: 高通量 DFT 与模型筛选
+    tools:
+    - AFLOW
+    - AFLOWLIB
+    - ICSD
+    - VASP
+    screening_workflow: 查找半霍斯勒条目，按机械稳定及半导体筛选。结合第一性原理声子输运、低成本模型和随机森林估计热导范围。
+    reported_results: 从约 79,000 个半霍斯勒组合筛得 450 个机械稳定的半导体。与竞争相比较后报告 75 个热力学稳定条目。
+    benchmark_summary: CoSbZr 是显式非谐声子输运对照。论文计算晶格热导率为 25.0 W/(m·K)。
+  sentinels:
+  - sentinel_id: S012
+    doi: 10.1103/physrevlett.115.205901
+    material: PbSe
+    structure: 岩盐结构
+    role: 文献中的已知对照
+    observable: 晶格热导率
+    conditions: 论文用于评价搜索找回能力
+  - sentinel_id: S013
+    doi: 10.1103/physrevlett.115.205901
+    material: PbTe
+    structure: 岩盐结构
+    role: 文献中的已知对照
+    observable: 晶格热导率
+    conditions: 论文用于评价搜索找回能力
+  - sentinel_id: S052
+    doi: 10.1103/physrevx.4.011019
+    material: CoSbZr
+    structure: 半霍斯勒晶体
+    role: 作者计算基准
+    observable: 晶格热导率
+    comparator: '='
+    reference_value: 25.0
+    unit: W/(m·K)
+    conditions: 第一性原理非谐晶格动力学
+  - sentinel_id: S053
+    doi: 10.1103/physrevb.91.094306
+    material: GaN
+    structure: 闪锌矿与纤锌矿
+    role: 作者计算基准
+    observable: 晶格热导率
+    conditions: 相同组成比较不同堆垛，需要分别保存方向与晶型
+- domain_id: D06
+  name_zh: 磁性与自旋电子
+  paper_count: 55
+  mapped_recipes:
+  - 2d_magnetism
+  - torelli_2020_2d_magnetic_tc
+  top_tools:
+  - name: DFT
+    type: method
+    papers: 32
+  - name: Machine learning
+    type: method
+    papers: 17
+  - name: VASP
+    type: software
+    papers: 16
+  - name: PBE
+    type: method
+    papers: 14
+  - name: Monte Carlo
+    type: method
+    papers: 10
+  - name: ICSD
+    type: database
+    papers: 9
+  - name: PAW
+    type: method
+    papers: 9
+  - name: C2DB
+    type: database
+    papers: 7
+  - name: Materials Project
+    type: database
+    papers: 7
+  - name: Phonopy
+    type: software
+    papers: 6
+  curated_workflows:
+  - doi: 10.1038/s41524-020-00428-x
+    title: High-throughput computational screening for two-dimensional magnetic materials based on experimental
+      databases of three-dimensional compounds
+    journal: npj Computational Materials
+    year: 2020
+    study_type: 二维磁性筛选
+    tools:
+    - COD
+    - GPAW
+    - ICSD
+    screening_workflow: 体相去重后用几何 2D 分值筛，弛豫单层。比较 FM/AFM 和面内/面外 SOC 能量并映射到自旋模型，估算 T꜀。
+    reported_results: 651 个单层候选中得到 85 个 FM、61 个 AFM。论文报告 10 个新潜在可剥离铁磁体。
+    benchmark_summary: CrI₃、CrBr₃ 为面外易轴铁磁正对照。CrGeTe₃ 在该计算模型中为自旋波隙非正的对照。MnPS₃ 为 AFM 分支。
+  - doi: 10.1038/s41524-019-0199-7
+    title: High-throughput prediction of the ground-state collinear magnetic order of inorganic materials using
+      Density Functional Theory
+    journal: npj Computational Materials
+    year: 2019
+    study_type: 磁序工作流基准
+    tools:
+    - MAGNDATA
+    - Materials Project
+    - VASP
+    - atomate
+    - pymatgen
+    screening_workflow: 从 MAGNDATA 选取有序且共线的实验结构，按对称性枚举 FM、AFM 和亚铁磁构型。基准的排序软上限为 8 个构型，硬上限 16 个。运行 DFT+U 并比较能量和磁序。
+    reported_results: 在 64 个已知材料、500 余个构型中，95% 正确预测非铁磁基态，超过 60% 精确恢复实验磁序。
+    benchmark_summary: NiO 等岩盐反铁磁材料属于实验已知基准。按表 1 比较磁序、原子磁矩和能差。
+  - doi: 10.1126/sciadv.1602241
+    title: Accelerated discovery of new magnets in the Heusler alloy family
+    journal: Science Advances
+    year: 2017
+    study_type: 计算与实验筛选
+    tools:
+    - VASP
+    screening_workflow: 建 Heusler 原型库，筛磁有序，以竞争相凸包判稳定。用约 60 种已知化合物标定磁有序温度，再合成候选。
+    reported_results: 总库含 236,115 原型。纯过渡金属子集 36,540 个原型中有 248 个稳定，20 个稳定且有磁性。实验得到两个新磁体。
+    benchmark_summary: Co₂MnTi 与 Mn₂PtPd 为合成验证例。前者外推 T꜀ 约 900 K，后者约 320 K 出现磁转变。两种另选候选分解。
+  sentinels:
+  - sentinel_id: S014
+    doi: 10.1126/sciadv.1602241
+    material: Co₂MnTi
+    structure: Heusler 铁磁体
+    role: 作者实验验证
+    observable: 居里温度
+    comparator: ≈
+    reference_value: 900.0
+    unit: K
+    conditions: 由作者实测磁化曲线外推
+  - sentinel_id: S015
+    doi: 10.1126/sciadv.1602241
+    material: Mn₂PtPd
+    structure: Heusler 反铁磁体
+    role: 作者实验验证
+    observable: 反铁磁转变温度
+    comparator: ≈
+    reference_value: 320.0
+    unit: K
+    conditions: 作者实测磁化转变。I4/mmm，四方畸变
+  - sentinel_id: S016
+    doi: 10.1038/s41524-020-00428-x
+    material: CrI₃
+    structure: ICSD 251655 母相 → 单层
+    role: 作者计算基准
+    observable: 居里温度
+    comparator: '='
+    reference_value: 28.0
+    unit: K
+    conditions: GPAW/PBE 自旋模型。理论值
+  - sentinel_id: S017
+    doi: 10.1038/s41524-020-00428-x
+    material: CrI₃
+    structure: ICSD 251655 母相 → 单层
+    role: 论文转引实验值
+    observable: 居里温度
+    comparator: ≈
+    reference_value: 45.0
+    unit: K
+    conditions: 单层实验。与理论值分别记录
+  - sentinel_id: S018
+    doi: 10.1038/s41524-020-00428-x
+    material: CrBr₃
+    structure: COD 1010151 母相 → 单层
+    role: 作者计算基准
+    observable: 居里温度
+    comparator: '='
+    reference_value: 19.0
+    unit: K
+    conditions: 面外易轴铁磁体
+  - sentinel_id: S019
+    doi: 10.1038/s41524-020-00428-x
+    material: CrGeTe₃
+    structure: COD 1543733 母相 → 单层
+    role: 作者计算负对照
+    observable: 自旋波隙
+    comparator: '='
+    reference_value: -0.37
+    unit: meV
+    conditions: 作者模型下无面外易轴
+  - sentinel_id: S020
+    doi: 10.1038/s41524-020-00428-x
+    material: MnPS₃
+    structure: ICSD 61391 母相 → 单层
+    role: 作者计算分支对照
+    observable: 最近邻交换 J
+    comparator: '='
+    reference_value: -3.32
+    unit: meV
+    conditions: 反铁磁分支
+  - sentinel_id: S054
+    doi: 10.1038/s41524-019-0199-7
+    material: NiO
+    structure: 岩盐型
+    role: 作者使用的已知实验基准
+    observable: 共线反铁磁序
+    conditions: 与 MAGNDATA 实验磁序比较
+- domain_id: D07
+  name_zh: 铁电与压电
+  paper_count: 30
+  mapped_recipes:
+  - ferroelectric_polar
+  - smidt_2020_ferroelectric_pairs
+  top_tools:
+  - name: DFT
+    type: method
+    papers: 14
+  - name: Materials Project
+    type: database
+    papers: 9
+  - name: Berry-phase polarization
+    type: method
+    papers: 7
+  - name: Machine learning
+    type: method
+    papers: 7
+  - name: VASP
+    type: software
+    papers: 7
+  - name: ICSD
+    type: database
+    papers: 6
+  - name: PBE
+    type: method
+    papers: 6
+  - name: pymatgen
+    type: software
+    papers: 5
+  - name: PAW
+    type: method
+    papers: 4
+  - name: DFPT
+    type: method
+    papers: 3
+  curated_workflows:
+  - doi: 10.1038/s41524-023-00999-5
+    title: Two-dimensional ferroelectrics from high throughput computational screening
+    journal: npj Computational Materials
+    year: 2023
+    study_type: 二维铁电 DFT 筛选
+    tools:
+    - C2DB
+    - GPAW
+    screening_workflow: 从 C2DB 热释电候选寻找对称相关的可翻转结构，计算极化与结构路径性质。
+    reported_results: 252 个候选中识别 63 个二维铁电体，其中面内 49 个、面外 8 个、耦合 6 个。
+    benchmark_summary: SnSe 属已知二维铁电对照。VAgP₂Se₆ 是论文分析的磁电耦合候选。
+  - doi: 10.1038/s41597-020-0407-9
+    title: An automatically curated first-principles database of ferroelectrics
+    journal: Scientific Data
+    year: 2020
+    study_type: 结构对 DFT 筛选
+    tools:
+    - Bilbao Structure Relations
+    - FireWorks
+    - Materials Project
+    - VASP
+    - atomate
+    - pymatgen
+    - spglib
+    screening_workflow: 从 Materials Project 构建同组成极性和非极性结构对。验证连续路径并弛豫端点。对端点与 8 个线性插值点检查绝缘性、极化分支和能量曲线。带隙低于 10 meV
+      的路径中止。
+    reported_results: 约 67,000 个结构得到 413 条连续路径。255 条完成，200 条通过质量检查，包括 126 个新候选。
+    benchmark_summary: 'BaTiO₃、PbTiO₃、LiNbO₃ 可验极化。BiFeO₃ #90 可验金属路径拦截。'
+  - doi: 10.1103/physrevb.97.024115
+    title: High-throughput first-principles search for new ferroelectrics
+    journal: Physical Review B
+    year: 2018
+    study_type: 软模及结构对筛选
+    tools:
+    - GBRV
+    - Quantum ESPRESSO
+    - pymatgen
+    screening_workflow: 双入口。对高对称相做 Γ 点软模并冻结扰动，或从极性相找高对称参考相。弛豫、比较能量与绝缘性，再算 Berry 相位极化。
+    reported_results: 267 种材料的 Γ 筛选中有 90 种不稳定。两条路线合计报告 16 个铁电候选。
+    benchmark_summary: BaBi₂Ta₂O₉ 为已知铁电重发现，SrNb₆O₁₆ 提供可翻转分量基准。
+  sentinels:
+  - sentinel_id: S021
+    doi: 10.1103/physrevb.97.024115
+    material: BaBi₂Ta₂O₉
+    structure: I4/mmm → Cmc2₁
+    role: 已知铁电的计算重发现
+    observable: 自发极化
+    comparator: '='
+    reference_value: 37.0
+    unit: μC/cm²
+    conditions: QE/PBEsol
+  - sentinel_id: S022
+    doi: 10.1103/physrevb.97.024115
+    material: SrNb₆O₁₆
+    structure: Amm2 → Cm
+    role: 作者计算候选
+    observable: 可翻转极化分量
+    comparator: '='
+    reference_value: 7.0
+    unit: μC/cm²
+    conditions: 可翻转的面外分量
+  - sentinel_id: S023
+    doi: 10.1103/physrevb.97.024115
+    material: AlAgO₂
+    structure: Pnma → Pna2₁
+    role: 作者计算边界例
+    observable: 极化
+    comparator: '='
+    reference_value: 0.2
+    unit: μC/cm²
+    conditions: 小信号复核
+  - sentinel_id: S024
+    doi: 10.1038/s41597-020-0407-9
+    material: BaTiO₃
+    structure: '#70，mp-2998 → mp-5986'
+    role: 作者公开数据
+    observable: 同分支极化变化幅值
+    comparator: '='
+    reference_value: 45.9020675
+    unit: μC/cm²
+    conditions: VASP 路径，10 个点
+  - sentinel_id: S025
+    doi: 10.1038/s41597-020-0407-9
+    material: PbTiO₃
+    structure: '#389，mp-19845 → mp-20459'
+    role: 作者公开数据
+    observable: 同分支极化变化幅值
+    comparator: '='
+    reference_value: 116.7633353
+    unit: μC/cm²
+    conditions: VASP 路径，10 个点
+  - sentinel_id: S026
+    doi: 10.1038/s41597-020-0407-9
+    material: LiNbO₃
+    structure: '#331，mp-552588 → mp-3731'
+    role: 作者公开数据
+    observable: 同分支极化变化幅值
+    comparator: '='
+    reference_value: 84.5299762
+    unit: μC/cm²
+    conditions: VASP 路径。按原晶格基底处理
+  - sentinel_id: S027
+    doi: 10.1038/s41597-020-0407-9
+    material: BiFeO₃
+    structure: '#90，mp-561388 → mp-24932'
+    role: 作者公开数据中的失败样本
+    observable: 路径最低带隙
+    comparator: '='
+    reference_value: 0.0
+    unit: eV
+    conditions: 金属插值点中止极化工作流。极化值为空。
+  - sentinel_id: S028
+    doi: 10.1038/s41524-023-00999-5
+    material: SnSe
+    structure: 二维层
+    role: 文献中的已知对照
+    observable: 面内铁电极化
+    conditions: 应按单层和指定晶向比对
+  - sentinel_id: S029
+    doi: 10.1038/s41524-023-00999-5
+    material: VAgP₂Se₆
+    structure: 二维层
+    role: 作者计算候选
+    observable: 三态可翻转极化
+    conditions: 须同时跟踪磁构型
+- domain_id: D08
+  name_zh: 超导与拓扑量子材料
+  paper_count: 42
+  mapped_recipes:
+  - superconductor_topological
+  top_tools:
+  - name: DFT
+    type: method
+    papers: 20
+  - name: PBE
+    type: method
+    papers: 15
+  - name: VASP
+    type: software
+    papers: 14
+  - name: Quantum ESPRESSO
+    type: software
+    papers: 13
+  - name: Bilbao Crystallographic Server
+    type: database
+    papers: 10
+  - name: ICSD
+    type: database
+    papers: 10
+  - name: Machine learning
+    type: method
+    papers: 10
+  - name: DFPT
+    type: method
+    papers: 7
+  - name: PAW
+    type: method
+    papers: 7
+  - name: Berry-phase polarization
+    type: method
+    papers: 5
+  curated_workflows:
+  - doi: 10.1002/adma.202307085
+    title: Sampling the Materials Space for Conventional Superconducting Compounds
+    journal: Advanced Materials
+    year: 2024
+    study_type: 机器学习与 DFPT 筛选
+    tools:
+    - ALIGNN
+    - MODNet
+    - PseudoDojo
+    - Quantum ESPRESSO
+    screening_workflow: 约 7,000 组电子–声子计算建训练集。用模型筛约 20 万个金属，再对预测 T꜀ 超过 5 K 的候选做 DFPT。
+    reported_results: 找出 541 个计算 T꜀ 超过 10 K 的候选。三方 LiMoN₂ 的预测 T꜀ 高于 38 K。
+    benchmark_summary: MgB₂ 是已知常规超导参照。LiMoN₂ 是预测例。
+  - doi: 10.1038/s41586-019-0944-6
+    title: Catalogue of topological electronic materials
+    journal: Nature
+    year: 2019
+    study_type: 拓扑材料目录
+    tools:
+    - ICSD
+    - Materials Project
+    - VASP
+    screening_workflow: 对非磁性无机晶体进行含 SOC 能带计算，提取高对称点表象，按对称指标和能带判据分类。
+    reported_results: 论文识别 8,056 个具有拓扑特征的材料条目。不同版本或重复结构的统计应跟原目录口径。
+    benchmark_summary: NaCuO 是论文给出的非中心对称拓扑绝缘体计算例。
+  - doi: 10.1038/s41586-019-0954-4
+    title: A complete catalogue of high-quality topological materials
+    journal: Nature
+    year: 2019
+    study_type: 拓扑量子化学筛选
+    tools:
+    - Bilbao Crystallographic Server
+    - ICSD
+    - VASP
+    - VASP2Trace
+    screening_workflow: 对化学计量明确的结构算能带与高对称点字符，求基本能带表象分解，筛拓扑绝缘体与半金属。
+    reported_results: 26,938 个化学计量条目中报告 3,307 个拓扑绝缘体、4,078 个拓扑半金属。
+    benchmark_summary: Bi₂Se₃ 是作者编目的已知拓扑绝缘体。ICSD 20385 可用于验证归类。
+  sentinels:
+  - sentinel_id: S030
+    doi: 10.1002/adma.202307085
+    material: MgB₂
+    structure: 已知常规超导相
+    role: 文献中的已知对照
+    observable: 电子–声子超导
+    conditions: 比对与原文相同的结构和压力
+  - sentinel_id: S031
+    doi: 10.1002/adma.202307085
+    material: LiMoN₂
+    structure: 三方化学计量相
+    role: 作者计算候选
+    observable: 超导临界温度
+    comparator: '>'
+    reference_value: 38.0
+    unit: K
+    conditions: 理论 DFPT 与电子–声子耦合
+  - sentinel_id: S055
+    doi: 10.1038/s41586-019-0944-6
+    material: NaCuO
+    structure: 非中心对称结构
+    role: 作者计算候选
+    observable: 拓扑非平庸带隙
+    comparator: ≈
+    reference_value: 0.1
+    unit: eV
+    conditions: 理论能带，Γ 点附近存在反转
+  - sentinel_id: S056
+    doi: 10.1038/s41586-019-0954-4
+    material: Bi₂Se₃
+    structure: ICSD 20385
+    role: 作者编目的已知对照
+    observable: 拓扑绝缘体分类
+    conditions: 固定 ICSD 编号对照拓扑量子化学标签
+- domain_id: D09
+  name_zh: 电池与离子输运
+  paper_count: 76
+  mapped_recipes:
+  - solid_electrolyte
+  - kahle_2020_solid_electrolyte_md
+  top_tools:
+  - name: DFT
+    type: method
+    papers: 34
+  - name: Machine learning
+    type: method
+    papers: 32
+  - name: Molecular dynamics
+    type: method
+    papers: 14
+  - name: Materials Project
+    type: database
+    papers: 11
+  - name: PBE
+    type: method
+    papers: 11
+  - name: VASP
+    type: software
+    papers: 10
+  - name: pymatgen
+    type: software
+    papers: 8
+  - name: AIMD
+    type: method
+    papers: 6
+  - name: ICSD
+    type: database
+    papers: 6
+  - name: PAW
+    type: method
+    papers: 6
+  curated_workflows:
+  - doi: 10.1039/c9ee02457c
+    title: High-throughput computational screening for solid-state Li-ion conductors
+    journal: Energy & Environmental Science
+    year: 2020
+    study_type: 分层离子输运筛选
+    tools:
+    - AiiDA
+    - COD
+    - ICSD
+    - Quantum ESPRESSO
+    - pymatgen
+    screening_workflow: 约 1,400 个含锂结构去重和电子绝缘筛选，以从第一性原理力拟合的 pinball 模型做低成本扩散筛，选优后做第一性原理 MD。
+    reported_results: 约 900 个在 DFT 下绝缘，约 130 个用于第一性原理复核，最优 78 个扩展计算。
+    benchmark_summary: Li₁₀GeP₂S₁₂ 是已知快离子导体。论文图 5 提供 750 K 的 MSD 对照。
+  - doi: 10.1021/acs.chemmater.8b03272
+    title: Machine Learning-Assisted Discovery of Solid Li-Ion Conducting Materials
+    journal: Chemistry of Materials
+    year: 2019
+    study_type: 机器学习与 AIMD 筛选
+    tools:
+    - Materials Project
+    - VASP
+    - pymatgen
+    screening_workflow: 从合格母池做模型和随机选样。给超胞引入 Li 空位并做多温 AIMD，检查熔化及 MSD，外推 293 K 电导。
+    reported_results: 论文报告机器学习选样命中快导体的概率是随机选样的 2.7 倍。Li₅B₇S₁₃ 的预测室温电导为 120 mS/cm。
+    benchmark_summary: Li₅B₇S₁₃、Li₂B₂S₅ 为预测正例。BaLiBS₃ 为初筛假阳性。
+  - doi: 10.1039/c6ee02697d
+    title: Holistic computational structure screening of more than 12 000 candidates for solid lithium-ion conductor
+      materials
+    journal: Energy & Environmental Science
+    year: 2017
+    study_type: 结构描述符初筛
+    tools:
+    - Materials Project
+    screening_workflow: 从超过 12,000 个含锂候选做带隙、稳定性与组成筛选，再用锂局部环境的结构描述符和逻辑回归初选。
+    reported_results: 后续论文记录 317 个预筛条目、21 个预测快导体。
+    benchmark_summary: LiCl 是关联论文明确记录的低电导假阳性。
+  sentinels:
+  - sentinel_id: S032
+    doi: 10.1039/c6ee02697d
+    material: LiCl
+    structure: mp-22905
+    role: 关联论文转引的假阳性
+    observable: 室温离子电导率
+    comparator: ≈
+    reference_value: 1.0e-06
+    unit: mS/cm
+    conditions: 低导体，未做原文 DFT-MD
+  - sentinel_id: S033
+    doi: 10.1021/acs.chemmater.8b03272
+    material: Li₅B₇S₁₃
+    structure: mp-532413，99 原子
+    role: 作者计算候选
+    observable: 293 K 离子电导率
+    comparator: '='
+    reference_value: 120.0
+    unit: mS/cm
+    conditions: 5% Li 空位，900/700/400 K，Arrhenius 外推
+  - sentinel_id: S034
+    doi: 10.1021/acs.chemmater.8b03272
+    material: Li₂B₂S₅
+    structure: mp-29410，71 原子
+    role: 作者计算候选
+    observable: 293 K 离子电导率
+    comparator: '='
+    reference_value: 9.7
+    unit: mS/cm
+    conditions: 6.3% Li 空位，900/700/400 K
+  - sentinel_id: S035
+    doi: 10.1021/acs.chemmater.8b03272
+    material: Li₃ErCl₆
+    structure: mp-676361，59 原子
+    role: 作者计算候选
+    observable: 293 K 离子电导率
+    comparator: '='
+    reference_value: 3.0
+    unit: mS/cm
+    conditions: 5.6% Li 空位，900/700 K
+  - sentinel_id: S036
+    doi: 10.1021/acs.chemmater.8b03272
+    material: BaLiBS₃
+    structure: mp-554076，95 原子
+    role: 作者计算负对照
+    observable: 293 K 离子电导率
+    comparator: <
+    reference_value: 1.0e-06
+    unit: mS/cm
+    conditions: 6.3% Li 空位。900 K 未观察到可分辨扩散。
+  - sentinel_id: S037
+    doi: 10.1039/c9ee02457c
+    material: Li₁₀GeP₂S₁₂
+    structure: 模拟胞 Li₂₀Ge₂P₄S₂₄
+    role: 已知快离子导体
+    observable: Li 扩散 MSD
+    conditions: 750 K。比较锂与框架原子 MSD。
+- domain_id: D10
+  name_zh: 催化与电催化
+  paper_count: 112
+  mapped_recipes:
+  - catalysis_adsorption
+  - norskov_2005_her_volcano
+  top_tools:
+  - name: Machine learning
+    type: method
+    papers: 59
+  - name: DFT
+    type: method
+    papers: 53
+  - name: PBE
+    type: method
+    papers: 9
+  - name: VASP
+    type: software
+    papers: 9
+  - name: PAW
+    type: method
+    papers: 8
+  - name: Random forest
+    type: method
+    papers: 7
+  - name: Molecular dynamics
+    type: method
+    papers: 6
+  - name: ASE
+    type: software
+    papers: 5
+  - name: Active learning
+    type: method
+    papers: 5
+  - name: Bayesian optimization
+    type: method
+    papers: 5
+  curated_workflows:
+  - doi: 10.1021/acscatal.5c02247
+    title: A General Machine-Learning Framework for High-Throughput Screening for Stable and Efficient RuO2-Based
+      Acidic Oxygen Evolution Reaction Catalysts
+    journal: ACS Catalysis
+    year: 2025
+    study_type: 酸性 OER 候选筛选
+    tools:
+    - VASP
+    - scikit-learn
+    screening_workflow: 构造 RuO₂ 单掺至三掺结构，训练吸附能与稳定性代理。按活性及稳定性筛选，复核重点结构。
+    reported_results: 期刊摘要报告 OH、O、OOH 吸附能 MAE 为 0.074、0.142、0.082 eV，给出三个优选掺杂结构。
+    benchmark_summary: RuO₂ 为基底。Ru₄₁Zn₇O₉₆ 是论文预测优选，实验未在该摘要证实。
+  - doi: 10.1038/s41467-023-37929-4
+    title: The importance of a charge transfer descriptor for screening potential CO2 reduction electrocatalysts
+    journal: Nature Communications
+    year: 2023
+    study_type: 筛选描述符研究
+    tools:
+    - ASE
+    - CatKit
+    - Environ
+    - Quantum ESPRESSO
+    - pymatgen
+    screening_workflow: 生成金属表面，计算吸附和溶剂环境下反应能，加入零电荷电势作为描述符，比较 CO₂ 还原选择性。
+    reported_results: 发现零电荷电势可解释单纯吸附能标度遗漏的选择性变化。属于筛选方法参考。
+    benchmark_summary: Cu 单晶晶面选择性用于对照。作者用零电荷电势解释乙烯相对甲烷的产物趋势。
+  - doi: 10.1038/s41524-021-00514-8
+    title: Computational high-throughput screening of alloy nanoclusters for electrocatalytic hydrogen evolution
+    journal: npj Computational Materials
+    year: 2021
+    study_type: 团簇 DFT 筛选
+    tools:
+    - TensorFlow
+    - VASP
+    screening_workflow: 枚举并优化 55 原子的 Cu–Co、Cu–Ni、Cu–Ru 和 Cu–Rh 团簇。用 VASP 的 PBE/PAW 与 D3 评估结构和吸附。以表面位点配位数及邻近原子的 Bader
+      电荷训练 TensorFlow 模型，以氢吸附自由能比较析氢活性。
+    reported_results: 筛选 7,924 个候选。核壳 Cu–Ni 团簇是作者的优选计算候选。
+    benchmark_summary: 核壳 Cu–Ni 为计算优选。补充表 S1 给出 Cu₃₃Ni₂₂ 的比较结构，也可用纯 Cu₅₅ 检查位点分析。
+  sentinels:
+  - sentinel_id: S038
+    doi: 10.1021/acscatal.5c02247
+    material: RuO₂
+    structure: 酸性 OER 基底
+    role: 作者计算基准
+    observable: 吸附能与稳定性
+    conditions: 需统一晶面与中间体
+  - sentinel_id: S039
+    doi: 10.1021/acscatal.5c02247
+    material: Ru₄₁Zn₇O₉₆
+    structure: 掺杂 RuO₂
+    role: 作者计算候选
+    observable: 稳定性及活性
+    conditions: 三种优选之一
+  - sentinel_id: S040
+    doi: 10.1038/s41524-021-00514-8
+    material: Cu–Ni
+    structure: Cu 外壳、Ni 核，55 原子
+    role: 作者计算候选
+    observable: HER 稳定性与活性
+    conditions: 在 55 原子模型下对照稳定构型和 ΔG(H*)。
+  - sentinel_id: S060
+    doi: 10.1038/s41524-021-00514-8
+    material: Cu₃₃Ni₂₂
+    structure: 55 原子团簇
+    role: 作者计算基准
+    observable: 稳定结构相对能量
+    conditions: 按作者补充表给出的相同化学计量比较候选结构
+  - sentinel_id: S061
+    doi: 10.1038/s41467-023-37929-4
+    material: Cu
+    structure: 不同 Cu 单晶晶面
+    role: 论文转引实验基准
+    observable: 乙烯／甲烷选择性
+    conditions: 比较论文图 4b 的恒电流实验点和理论零电荷电势
+- domain_id: D11
+  name_zh: 多孔材料与分离
+  paper_count: 104
+  mapped_recipes: []
+  top_tools:
+  - name: Monte Carlo
+    type: method
+    papers: 50
+  - name: GCMC
+    type: method
+    papers: 42
+  - name: Machine learning
+    type: method
+    papers: 37
+  - name: CoRE MOF
+    type: database
+    papers: 25
+  - name: Zeo++
+    type: software
+    papers: 21
+  - name: CSD
+    type: database
+    papers: 20
+  - name: DFT
+    type: method
+    papers: 19
+  - name: Molecular dynamics
+    type: method
+    papers: 18
+  - name: RASPA
+    type: software
+    papers: 17
+  - name: hMOF
+    type: database
+    papers: 10
+  curated_workflows:
+  - doi: 10.1038/s41467-019-09365-w
+    title: Exceptional hydrogen storage achieved by screening nearly half a million metal-organic frameworks
+    journal: Nature Communications
+    year: 2019
+    study_type: 吸附模拟与实验筛选
+    tools:
+    - Cambridge Structural Database
+    - CoRE MOF
+    - Zeo++
+    screening_workflow: 汇集真实及假想 MOF 库。以 Zeo++ 计算孔几何并进行预筛，再用 GCMC 比较 77 K、100→5 bar 的可用体积及质量储氢容量，最后实验验证。
+    reported_results: 筛选 493,458 个结构，其中 43,777 个进入 GCMC。实验验证 SNU-70、UMCM-9、PCN-610/NU-100 的容量超过 IRMOF-20。
+    benchmark_summary: IRMOF-20、MOF-5 是作者对比基准。
+  - doi: 10.1038/s41586-019-1798-7
+    title: Data-driven design of metal–organic frameworks for wet flue gas CO2 capture
+    journal: Nature
+    year: 2019
+    study_type: 孔材料模拟与验证
+    tools:
+    - ABSL
+    - FA3PS
+    - Materials Cloud
+    - ToBaCCo
+    - adsorbaphore
+    - mcqd_api
+    screening_workflow: 组合构筑单元构建假想 MOF，做 CO₂ 竞争吸附模拟与位点比较，再对入选材料做湿气穿透等实验。
+    reported_results: 筛选 325,000 个假想 MOF。论文合成并测试 Al-PMOF、Al-PyrMOF。
+    benchmark_summary: Al-PMOF 与 Al-PyrMOF 为论文原始验证材料。工况需保留水分压。
+  - doi: 10.1038/nchem.1192
+    title: Large-scale screening of hypothetical metal–organic frameworks
+    journal: Nature Chemistry
+    year: 2012
+    study_type: 假想 MOF 高通量筛选
+    tools: []
+    screening_workflow: 从 102 个来自已知 MOF 的构筑单元生成假想框架。计算孔径分布和表面积，以 GCMC 分级评价甲烷储量，再合成并测试入选结构。
+    reported_results: 生成 137,953 个假想 MOF。超过 300 个在当时的比较口径下预测优于已知材料。作者合成甲基化的 NOTT-107 并测量甲烷吸附。
+    benchmark_summary: NOTT-107 为作者实测例。PCN-14 为已知对照，模拟和实验要对齐温度与绝对／过量吸附口径。
+  sentinels:
+  - sentinel_id: S041
+    doi: 10.1038/s41586-019-1798-7
+    material: Al-PMOF
+    structure: 论文合成样品
+    role: 作者实验验证
+    observable: 湿烟气 CO₂ 捕集
+    conditions: 固定气体配比和水活度再比较
+  - sentinel_id: S042
+    doi: 10.1038/s41586-019-1798-7
+    material: Al-PyrMOF
+    structure: 论文合成样品
+    role: 作者实验验证
+    observable: 湿烟气 CO₂ 捕集
+    conditions: 同一穿透实验工况
+  - sentinel_id: S043
+    doi: 10.1038/s41467-019-09365-w
+    material: IRMOF-20
+    structure: 已知 MOF
+    role: 作者实验基准
+    observable: 可用体积储氢容量
+    comparator: '='
+    reference_value: 33.4
+    unit: g H₂/L
+    conditions: 77 K，5–100 bar 压力摆动
+  - sentinel_id: S044
+    doi: 10.1038/s41467-019-09365-w
+    material: MOF-5
+    structure: 已知 MOF
+    role: 作者实验基准
+    observable: 可用体积储氢容量
+    comparator: '='
+    reference_value: 31.1
+    unit: g H₂/L
+    conditions: 77 K，5–100 bar 压力摆动
+  - sentinel_id: S045
+    doi: 10.1038/s41467-019-09365-w
+    material: SNU-70
+    structure: 作者合成/实验样品
+    role: 作者实验验证
+    observable: 压力摆动储氢容量
+    conditions: 超过 IRMOF-20，固定同一工况
+  - sentinel_id: S057
+    doi: 10.1038/nchem.1192
+    material: NOTT-107
+    structure: 甲基化金属有机框架
+    role: 作者实验验证
+    observable: 甲烷吸附等温线
+    conditions: 配合绝对／过量吸附口径及温度比对曲线
+  - sentinel_id: S058
+    doi: 10.1038/nchem.1192
+    material: PCN-14
+    structure: 已知甲烷储存 MOF
+    role: 作者使用的已知实验基准
+    observable: 甲烷吸附等温线
+    conditions: 补充图 S10 单列 290 K 模拟与实验
+- domain_id: D12
+  name_zh: 聚合物与软材料
+  paper_count: 43
+  mapped_recipes: []
+  top_tools:
+  - name: Machine learning
+    type: method
+    papers: 24
+  - name: Molecular dynamics
+    type: method
+    papers: 15
+  - name: DFT
+    type: method
+    papers: 10
+  - name: Graph neural network
+    type: method
+    papers: 5
+  - name: RDKit
+    type: software
+    papers: 5
+  - name: Monte Carlo
+    type: method
+    papers: 4
+  - name: LAMMPS
+    type: software
+    papers: 3
+  - name: Genetic algorithm
+    type: method
+    papers: 2
+  - name: PBE
+    type: method
+    papers: 2
+  - name: Phase-field simulation
+    type: method
+    papers: 2
+  curated_workflows:
+  - doi: 10.1038/s41467-024-50413-x
+    title: AI-assisted discovery of high-temperature dielectrics for energy storage
+    journal: Nature Communications
+    year: 2024
+    study_type: 聚合物机器学习与实验筛选
+    tools:
+    - Polymer Genome
+    - polyGNN
+    - polyVERSE
+    screening_workflow: 用 AI 生成和筛聚降冰片烯及聚酰亚胺候选，按热稳定和储能指标选优，合成后测高温性能。
+    reported_results: PONB-2Me5Cl 在 200 °C 达 8.3 J/cm³。文中报告在该温度约为商业对照的 11 倍。
+    benchmark_summary: PONB-2Me5Cl 是测试正例，商业聚酰亚胺和 PEI 是上下文对照。
+  - doi: 10.1038/s41560-024-01670-z
+    title: Machine learning-accelerated discovery of heat-resistant polysulfates for electrostatic energy storage
+    journal: Nature Energy
+    year: 2024
+    study_type: 聚合物机器学习与实验筛选
+    tools:
+    - Keras
+    - RDKit
+    - SHAP
+    screening_workflow: 生成聚硫酸酯库。用机器学习预测 Tᵍ、带隙和介电代理并按合成可及性筛选，合成、制膜并测储能性能。
+    reported_results: 枚举 49,731 种聚硫酸酯。P6 薄膜在 200 °C、效率至少 90% 时放电能量密度为 6.37 J/cm³。
+    benchmark_summary: 传统 PEI 和新材料 P6 是论文性能对照。
+  - doi: 10.1038/ncomms5845
+    title: Rational design of all organic polymer dielectrics
+    journal: Nature Communications
+    year: 2014
+    study_type: 聚合物多目标筛选
+    tools:
+    - FullProf
+    - LAMMPS
+    - Phonopy
+    - USPEX
+    - VASP
+    screening_workflow: 枚举四单元重复序列。计算一维链的带隙与总介电常数，选出可合成候选。用改造的 USPEX 做三维结构预测，并对聚脲基准做 LAMMPS 熔融淬火建模，随后合成、测光学带隙和介电响应。
+    reported_results: 筛选 267 个对称不等价的一维链，合成并测试 3 种聚合物，实测带隙分别为 3.9、4.0、3.1 eV。
+    benchmark_summary: '[-NH-CO-NH-C₆H₄-]ₙ 为作者实测基准。压片光学带隙为 3.9 eV，测得相对介电常数约 5.4–5.8。'
+  sentinels:
+  - sentinel_id: S046
+    doi: 10.1038/s41560-024-01670-z
+    material: P6
+    structure: 纯聚硫酸酯薄膜
+    role: 作者实验验证
+    observable: 放电能量密度
+    comparator: '='
+    reference_value: 6.37
+    unit: J/cm³
+    conditions: 200 °C，效率至少 90%
+  - sentinel_id: S047
+    doi: 10.1038/s41560-024-01670-z
+    material: PEI
+    structure: 商用聚醚酰亚胺
+    role: 论文转引实验基准
+    observable: 放电能量密度
+    comparator: ≈
+    reference_value: 1.3
+    unit: J/cm³
+    conditions: 200 °C，按原引用工况
+  - sentinel_id: S048
+    doi: 10.1038/s41467-024-50413-x
+    material: PONB-2Me5Cl
+    structure: 聚降冰片烯薄膜
+    role: 作者实验验证
+    observable: 放电能量密度
+    comparator: '='
+    reference_value: 8.3
+    unit: J/cm³
+    conditions: 200 °C，试验电场见图 2
+  - sentinel_id: S059
+    doi: 10.1038/ncomms5845
+    material: '[-NH-CO-NH-C₆H₄-]ₙ'
+    structure: 聚脲压片
+    role: 作者实验验证
+    observable: 光学带隙
+    comparator: '='
+    reference_value: 3.9
+    unit: eV
+    conditions: 实测压片，和理论晶体带隙逐项比较

@@ -1,6 +1,6 @@
 {
-  "schema_version": "1.0",
-  "source": "Materials Project",
+  "schema_version": "2.0",
+  "source": "Materials Project + Smidt 2020 (Sci. Data) Open Endpoints",
   "crystals": {
     "CuCl": {
       "material_id": "mp-22914",
@@ -262,6 +262,378 @@
       "energy_above_hull_eV": 0.0,
       "mp_band_gap_eV": 1.33,
       "cif_rel": "cifs/mp-27734_CrBr3.cif"
+    },
+    "Zn3WN4": {
+      "material_id": "mp-1245967",
+      "formula": "Zn3WN4",
+      "spacegroup": "Pmn2_1",
+      "nsites": 16,
+      "energy_above_hull_eV": 0.0,
+      "mp_band_gap_eV": 2.9886,
+      "cif_rel": "cifs/mp-1245967_Zn3WN4.cif"
+    },
+    "TiO2_rutile": {
+      "material_id": "mp-2657",
+      "formula": "TiO2",
+      "spacegroup": "P4_2/mnm",
+      "nsites": 12,
+      "energy_above_hull_eV": 0.00953,
+      "mp_band_gap_eV": 1.7719,
+      "cif_rel": "cifs/mp-2657_TiO2_rutile.cif"
+    },
+    "AlN": {
+      "material_id": "mp-661",
+      "formula": "AlN",
+      "spacegroup": "P6_3mc",
+      "nsites": 4,
+      "energy_above_hull_eV": 0.0,
+      "mp_band_gap_eV": 4.0536,
+      "cif_rel": "cifs/mp-661_AlN.cif"
+    },
+    "BN_hex": {
+      "material_id": "mp-984",
+      "formula": "BN",
+      "spacegroup": "P6_3/mmc",
+      "nsites": 4,
+      "energy_above_hull_eV": 0.0057,
+      "mp_band_gap_eV": 4.4828,
+      "cif_rel": "cifs/mp-984_BN_hex.cif"
+    },
+    "Diamond_C": {
+      "material_id": "mp-66",
+      "formula": "C",
+      "spacegroup": "Fd-3m",
+      "nsites": 2,
+      "energy_above_hull_eV": 0.11226,
+      "mp_band_gap_eV": 4.1144,
+      "cif_rel": "cifs/mp-66_Diamond_C.cif"
+    },
+    "WC": {
+      "material_id": "mp-1894",
+      "formula": "WC",
+      "spacegroup": "P-6m2",
+      "nsites": 2,
+      "energy_above_hull_eV": 0.0,
+      "mp_band_gap_eV": 0.0,
+      "cif_rel": "cifs/mp-1894_WC.cif"
+    },
+    "TiN": {
+      "material_id": "mp-492",
+      "formula": "TiN",
+      "spacegroup": "Fm-3m",
+      "nsites": 2,
+      "energy_above_hull_eV": 0.0,
+      "mp_band_gap_eV": 0.0,
+      "cif_rel": "cifs/mp-492_TiN.cif"
+    },
+    "Al_fcc": {
+      "material_id": "mp-134",
+      "formula": "Al",
+      "spacegroup": "Fm-3m",
+      "nsites": 1,
+      "energy_above_hull_eV": 0.0,
+      "mp_band_gap_eV": 0.0,
+      "cif_rel": "cifs/mp-134_Al_fcc.cif"
+    },
+    "Cs2AgInBr6": {
+      "material_id": "mp-1113554",
+      "formula": "Cs2InAgBr6",
+      "spacegroup": "Fm-3m",
+      "nsites": 10,
+      "energy_above_hull_eV": 0.0,
+      "mp_band_gap_eV": 0.2714,
+      "cif_rel": "cifs/mp-1113554_Cs2AgInBr6.cif"
+    },
+    "Rb2AgInBr6": {
+      "material_id": "mp-1111729",
+      "formula": "Rb2InAgBr6",
+      "spacegroup": "Fm-3m",
+      "nsites": 10,
+      "energy_above_hull_eV": 0.03357,
+      "mp_band_gap_eV": 0.224,
+      "cif_rel": "cifs/mp-1111729_Rb2AgInBr6.cif"
+    },
+    "Rb2CuInCl6": {
+      "material_id": "mp-1113598",
+      "formula": "Rb2InCuCl6",
+      "spacegroup": "Fm-3m",
+      "nsites": 10,
+      "energy_above_hull_eV": 0.0,
+      "mp_band_gap_eV": 0.0,
+      "cif_rel": "cifs/mp-1113598_Rb2CuInCl6.cif"
+    },
+    "Cs2AgBiBr6": {
+      "material_id": "mp-1078250",
+      "formula": "Cs2AgBiBr6",
+      "spacegroup": "Fm-3m",
+      "nsites": 10,
+      "energy_above_hull_eV": 0.00552,
+      "mp_band_gap_eV": 1.3547,
+      "cif_rel": "cifs/mp-1078250_Cs2AgBiBr6.cif"
+    },
+    "GaAs": {
+      "material_id": "mp-2534",
+      "formula": "GaAs",
+      "spacegroup": "F-43m",
+      "nsites": 2,
+      "energy_above_hull_eV": 0.0,
+      "mp_band_gap_eV": 0.1839,
+      "cif_rel": "cifs/mp-2534_GaAs.cif"
+    },
+    "CoSbZr": {
+      "material_id": "mp-22377",
+      "formula": "ZrCoSb",
+      "spacegroup": "F-43m",
+      "nsites": 3,
+      "energy_above_hull_eV": 0.60926,
+      "mp_band_gap_eV": 0.0,
+      "cif_rel": "cifs/mp-22377_CoSbZr.cif"
+    },
+    "MnPS3": {
+      "material_id": "mp-8613",
+      "formula": "MnPS3",
+      "spacegroup": "C2/m",
+      "nsites": 10,
+      "energy_above_hull_eV": 0.0,
+      "mp_band_gap_eV": 0.1462,
+      "cif_rel": "cifs/mp-8613_MnPS3.cif"
+    },
+    "MoS2_2H": {
+      "material_id": "mp-2815",
+      "formula": "MoS2",
+      "spacegroup": "P6_3/mmc",
+      "nsites": 6,
+      "energy_above_hull_eV": 0.00169,
+      "mp_band_gap_eV": 1.4649,
+      "cif_rel": "cifs/mp-2815_MoS2_2H.cif"
+    },
+    "Co2MnTi": {
+      "material_id": "mp-865537",
+      "formula": "TiMnCo2",
+      "spacegroup": "Fm-3m",
+      "nsites": 4,
+      "energy_above_hull_eV": 0.0,
+      "mp_band_gap_eV": 0.0,
+      "cif_rel": "cifs/mp-865537_Co2MnTi.cif"
+    },
+    "BaBi2Ta2O9": {
+      "material_id": "mp-23611",
+      "formula": "BaTa2Bi2O9",
+      "spacegroup": "I4/mmm",
+      "nsites": 14,
+      "energy_above_hull_eV": 0.02988,
+      "mp_band_gap_eV": 1.9011,
+      "cif_rel": "cifs/mp-23611_BaBi2Ta2O9.cif"
+    },
+    "AlAgO2": {
+      "material_id": "mp-9631",
+      "formula": "AlAgO2",
+      "spacegroup": "P6_3/mmc",
+      "nsites": 8,
+      "energy_above_hull_eV": 0.0,
+      "mp_band_gap_eV": 1.4164,
+      "cif_rel": "cifs/mp-9631_AlAgO2.cif"
+    },
+    "LiMoN2": {
+      "material_id": "mp-1211056",
+      "formula": "LiMoN2",
+      "spacegroup": "R3m",
+      "nsites": 4,
+      "energy_above_hull_eV": 0.0,
+      "mp_band_gap_eV": 0.0,
+      "cif_rel": "cifs/mp-1211056_LiMoN2.cif"
+    },
+    "MgB2": {
+      "material_id": "mp-763",
+      "formula": "MgB2",
+      "spacegroup": "P6/mmm",
+      "nsites": 3,
+      "energy_above_hull_eV": 0.0,
+      "mp_band_gap_eV": 0.0,
+      "cif_rel": "cifs/mp-763_MgB2.cif"
+    },
+    "Nb3Sn": {
+      "material_id": "mp-1326",
+      "formula": "Nb3Sn",
+      "spacegroup": "Pm-3n",
+      "nsites": 8,
+      "energy_above_hull_eV": 0.0,
+      "mp_band_gap_eV": 0.0,
+      "cif_rel": "cifs/mp-1326_Nb3Sn.cif"
+    },
+    "Bi2Se3": {
+      "material_id": "mp-541837",
+      "formula": "Bi2Se3",
+      "spacegroup": "R-3m",
+      "nsites": 5,
+      "energy_above_hull_eV": 0.0,
+      "mp_band_gap_eV": 0.5532,
+      "cif_rel": "cifs/mp-541837_Bi2Se3.cif"
+    },
+    "LiCl": {
+      "material_id": "mp-22905",
+      "formula": "LiCl",
+      "spacegroup": "Fm-3m",
+      "nsites": 8,
+      "energy_above_hull_eV": 0.0,
+      "mp_band_gap_eV": 6.25,
+      "cif_rel": "cifs/mp-22905_LiCl.cif"
+    },
+    "Li5B7S13": {
+      "material_id": "mp-532413",
+      "formula": "Li5B7S13",
+      "spacegroup": "Cc",
+      "nsites": 100,
+      "energy_above_hull_eV": 0.0,
+      "mp_band_gap_eV": 3.5528,
+      "cif_rel": "cifs/mp-532413_Li5B7S13.cif"
+    },
+    "Li2B2S5": {
+      "material_id": "mp-29410",
+      "formula": "Li2B2S5",
+      "spacegroup": "Cmcm",
+      "nsites": 18,
+      "energy_above_hull_eV": 0.0,
+      "mp_band_gap_eV": 2.4427,
+      "cif_rel": "cifs/mp-29410_Li2B2S5.cif"
+    },
+    "Li3ErCl6": {
+      "material_id": "mp-676361",
+      "formula": "Li3ErCl6",
+      "spacegroup": "P321",
+      "nsites": 30,
+      "energy_above_hull_eV": 0.00202,
+      "mp_band_gap_eV": 5.2109,
+      "cif_rel": "cifs/mp-676361_Li3ErCl6.cif"
+    },
+    "BaLiBS3": {
+      "material_id": "mp-554076",
+      "formula": "BaLiBS3",
+      "spacegroup": "P2_1/c",
+      "nsites": 24,
+      "energy_above_hull_eV": 0.0,
+      "mp_band_gap_eV": 2.1531,
+      "cif_rel": "cifs/mp-554076_BaLiBS3.cif"
+    },
+    "Smidt2020_BaTiO3_70_nonpolar": {
+      "material_id": "mp-2998",
+      "formula": "BaTiO3",
+      "spacegroup": "SG#221",
+      "nsites": 5,
+      "energy_above_hull_eV": 0.0,
+      "mp_band_gap_eV": null,
+      "cif_rel": "cifs/smidt2020/BaTiO3_70_high_symmetry.cif",
+      "smidt_search_id": 70,
+      "polarization_change_norm_uC_cm2": 45.90206751620079,
+      "reference_minus_polar_meV_per_atom": 11.334081999998524
+    },
+    "Smidt2020_BaTiO3_70_polar": {
+      "material_id": "mp-5986",
+      "formula": "BaTiO3",
+      "spacegroup": "SG#99",
+      "nsites": 5,
+      "energy_above_hull_eV": 0.0,
+      "mp_band_gap_eV": null,
+      "cif_rel": "cifs/smidt2020/BaTiO3_70_polar.cif",
+      "smidt_search_id": 70,
+      "polarization_change_norm_uC_cm2": 45.90206751620079,
+      "reference_minus_polar_meV_per_atom": 11.334081999998524
+    },
+    "Smidt2020_BiFeO3_89_nonpolar": {
+      "material_id": "mp-561388",
+      "formula": "BiFeO3",
+      "spacegroup": "SG#221",
+      "nsites": 15,
+      "energy_above_hull_eV": 0.0,
+      "mp_band_gap_eV": null,
+      "cif_rel": "cifs/smidt2020/BiFeO3_89_high_symmetry.cif",
+      "smidt_search_id": 89,
+      "polarization_change_norm_uC_cm2": 124.52538625941162,
+      "reference_minus_polar_meV_per_atom": 182.31567733333344
+    },
+    "Smidt2020_BiFeO3_89_polar": {
+      "material_id": "mp-24942",
+      "formula": "BiFeO3",
+      "spacegroup": "SG#160",
+      "nsites": 15,
+      "energy_above_hull_eV": 0.0,
+      "mp_band_gap_eV": null,
+      "cif_rel": "cifs/smidt2020/BiFeO3_89_polar.cif",
+      "smidt_search_id": 89,
+      "polarization_change_norm_uC_cm2": 124.52538625941162,
+      "reference_minus_polar_meV_per_atom": 182.31567733333344
+    },
+    "Smidt2020_BiFeO3_90_nonpolar": {
+      "material_id": "mp-561388",
+      "formula": "BiFeO3",
+      "spacegroup": "SG#221",
+      "nsites": 30,
+      "energy_above_hull_eV": 0.0,
+      "mp_band_gap_eV": null,
+      "cif_rel": "cifs/smidt2020/BiFeO3_90_high_symmetry.cif",
+      "smidt_search_id": 90,
+      "polarization_change_norm_uC_cm2": null,
+      "reference_minus_polar_meV_per_atom": 219.05463766666688
+    },
+    "Smidt2020_BiFeO3_90_polar": {
+      "material_id": "mp-24932",
+      "formula": "BiFeO3",
+      "spacegroup": "SG#161",
+      "nsites": 30,
+      "energy_above_hull_eV": 0.0,
+      "mp_band_gap_eV": null,
+      "cif_rel": "cifs/smidt2020/BiFeO3_90_polar.cif",
+      "smidt_search_id": 90,
+      "polarization_change_norm_uC_cm2": null,
+      "reference_minus_polar_meV_per_atom": 219.05463766666688
+    },
+    "Smidt2020_LiNbO3_331_nonpolar": {
+      "material_id": "mp-552588",
+      "formula": "LiNbO3",
+      "spacegroup": "SG#167",
+      "nsites": 30,
+      "energy_above_hull_eV": 0.0,
+      "mp_band_gap_eV": null,
+      "cif_rel": "cifs/smidt2020/LiNbO3_331_high_symmetry.cif",
+      "smidt_search_id": 331,
+      "polarization_change_norm_uC_cm2": 84.52997623663585,
+      "reference_minus_polar_meV_per_atom": 30.776858333333657
+    },
+    "Smidt2020_LiNbO3_331_polar": {
+      "material_id": "mp-3731",
+      "formula": "LiNbO3",
+      "spacegroup": "SG#161",
+      "nsites": 30,
+      "energy_above_hull_eV": 0.0,
+      "mp_band_gap_eV": null,
+      "cif_rel": "cifs/smidt2020/LiNbO3_331_polar.cif",
+      "smidt_search_id": 331,
+      "polarization_change_norm_uC_cm2": 84.52997623663585,
+      "reference_minus_polar_meV_per_atom": 30.776858333333657
+    },
+    "Smidt2020_PbTiO3_389_nonpolar": {
+      "material_id": "mp-19845",
+      "formula": "PbTiO3",
+      "spacegroup": "SG#221",
+      "nsites": 5,
+      "energy_above_hull_eV": 0.0,
+      "mp_band_gap_eV": null,
+      "cif_rel": "cifs/smidt2020/PbTiO3_389_high_symmetry.cif",
+      "smidt_search_id": 389,
+      "polarization_change_norm_uC_cm2": 116.76333533611641,
+      "reference_minus_polar_meV_per_atom": 40.011545999999676
+    },
+    "Smidt2020_PbTiO3_389_polar": {
+      "material_id": "mp-20459",
+      "formula": "PbTiO3",
+      "spacegroup": "SG#99",
+      "nsites": 5,
+      "energy_above_hull_eV": 0.0,
+      "mp_band_gap_eV": null,
+      "cif_rel": "cifs/smidt2020/PbTiO3_389_polar.cif",
+      "smidt_search_id": 389,
+      "polarization_change_norm_uC_cm2": 116.76333533611641,
+      "reference_minus_polar_meV_per_atom": 40.011545999999676
     }
   },
   "suites": {

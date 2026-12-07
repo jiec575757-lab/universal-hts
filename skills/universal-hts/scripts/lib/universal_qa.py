@@ -49,6 +49,8 @@ def evaluate_universal_qa(rows: list[dict[str, Any]], recipe: dict[str, Any]) ->
     req_no_desorb = bool(qa_cfg.get("require_no_desorption", False))
     max_surf_rms = qa_cfg.get("max_surface_rms_A")
     max_host_rmsd = qa_cfg.get("max_host_rmsd_A")
+    polar_gate = qa_cfg.get("polar_branch_gate")
+    max_e_hull = qa_cfg.get("max_e_hull_meV_atom")
     custom_bounds = qa_cfg.get("custom_numeric_bounds") or {}
 
     failures: dict[str, list[str]] = {
@@ -65,6 +67,10 @@ def evaluate_universal_qa(rows: list[dict[str, Any]], recipe: dict[str, Any]) ->
         failures["G7_ADSORBATE_INTEGRITY"] = []
     if max_host_rmsd is not None:
         failures["G8_HOST_FRAMEWORK_STABILITY"] = []
+    if isinstance(polar_gate, dict) and polar_gate.get("enabled", True):
+        failures["G9_POLAR_BRANCH_CONTINUITY"] = []
+    if max_e_hull is not None:
+        failures["G10_THERMODYNAMIC_STABILITY"] = []
     gray_zone: list[str] = []
     tier1_safety_rejects: list[str] = []
     n_tier1_filtered = 0
@@ -126,6 +132,44 @@ def evaluate_universal_qa(rows: list[dict[str, Any]], recipe: dict[str, Any]) ->
             elif hrmsd > float(max_host_rmsd):
                 failures["G8_HOST_FRAMEWORK_STABILITY"].append(
                     f"{key} (host_rmsd={hrmsd:.3f} A > {float(max_host_rmsd)} A — framework melted/collapsed)"
+                )
+
+        if isinstance(polar_gate, dict) and polar_gate.get("enabled", True):
+            min_gap = float(polar_gate.get("min_path_gap_eV", 0.01))
+            max_jump = polar_gate.get("max_branch_jump_uC_cm2")
+            req_cont = bool(polar_gate.get("require_same_branch_continuous", True))
+            pgap = _to_float(r.get("path_min_gap_eV"))
+            if not is_t1_filtered:
+                if not math.isfinite(pgap):
+                    failures["G9_POLAR_BRANCH_CONTINUITY"].append(f"{key} (MISSING_PATH_MIN_GAP_EV)")
+                elif pgap < min_gap:
+                    failures["G9_POLAR_BRANCH_CONTINUITY"].append(
+                        f"{key} (metallic_path_gap={pgap:.4f} eV < {min_gap} eV)"
+                    )
+                if req_cont:
+                    raw_cont = r.get("same_branch_continuous")
+                    if raw_cont is None or str(raw_cont).strip() == "":
+                        failures["G9_POLAR_BRANCH_CONTINUITY"].append(f"{key} (MISSING_SAME_BRANCH_CONTINUOUS)")
+                    elif not _to_bool(raw_cont):
+                        failures["G9_POLAR_BRANCH_CONTINUITY"].append(f"{key} (POLAR_BRANCH_DISCONTINUOUS)")
+                if max_jump is not None:
+                    bjump = _to_float(r.get("branch_max_jump_uC_cm2"))
+                    if not math.isfinite(bjump):
+                        failures["G9_POLAR_BRANCH_CONTINUITY"].append(f"{key} (MISSING_BRANCH_MAX_JUMP)")
+                    elif bjump > float(max_jump):
+                        failures["G9_POLAR_BRANCH_CONTINUITY"].append(
+                            f"{key} (branch_jump={bjump:.2f} > {float(max_jump)} uC/cm^2)"
+                        )
+            elif math.isfinite(pgap) and pgap < min_gap:
+                tier1_safety_rejects.append(f"{key} (tier1_filtered metallic_path_gap={pgap:.4f} eV < {min_gap} eV)")
+
+        if max_e_hull is not None and not is_t1_filtered:
+            ehull = _to_float(r.get("e_hull_meV_atom"))
+            if not math.isfinite(ehull):
+                failures["G10_THERMODYNAMIC_STABILITY"].append(f"{key} (MISSING_E_HULL_MEV_ATOM)")
+            elif ehull > float(max_e_hull):
+                failures["G10_THERMODYNAMIC_STABILITY"].append(
+                    f"{key} (e_hull={ehull:.2f} meV/atom > {float(max_e_hull)} meV/atom)"
                 )
 
         if is_t1_filtered:

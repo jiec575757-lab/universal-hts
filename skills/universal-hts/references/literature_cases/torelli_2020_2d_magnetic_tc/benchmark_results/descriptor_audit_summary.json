@@ -1,0 +1,194 @@
+{
+  "input_provenance": "strict_0K_static",
+  "group_key": "chemsys",
+  "n_samples": 6,
+  "n_positive": 2,
+  "n_negative": 4,
+  "base_positive_rate": 0.3333,
+  "n_unique_groups": 6,
+  "outer_folds": 2,
+  "zero_group_leakage_verified": true,
+  "feature_columns": [
+    "vol_per_atom_A3",
+    "density_g_cm3",
+    "mean_atomic_mass",
+    "std_atomic_mass",
+    "mean_atomic_number",
+    "mean_cov_radius_A",
+    "packing_fraction",
+    "n_elements",
+    "sg_number",
+    "n_sym_ops",
+    "mean_cn",
+    "dmin_A",
+    "dmean_nn_A"
+  ],
+  "models": {
+    "nested_linear_group_cv": {
+      "roc_auc": 0.375,
+      "pr_auc_ap": 0.3667,
+      "polymorph_audit": {
+        "n_polymorph_switch_formulas": 0,
+        "strict_min_pos_gt_max_neg_count": 0,
+        "strict_rate": null,
+        "all_pairs_accuracy": null,
+        "details": []
+      }
+    },
+    "nested_gbdt_group_cv": {
+      "roc_auc": 0.125,
+      "pr_auc_ap": 0.3333,
+      "polymorph_audit": {
+        "n_polymorph_switch_formulas": 0,
+        "strict_min_pos_gt_max_neg_count": 0,
+        "strict_rate": null,
+        "all_pairs_accuracy": null,
+        "details": []
+      }
+    }
+  },
+  "top_linear_features": [
+    {
+      "feature": "n_elements",
+      "std_coef": -0.6999
+    },
+    {
+      "feature": "mean_cn",
+      "std_coef": -0.4509
+    },
+    {
+      "feature": "dmin_A",
+      "std_coef": 0.4197
+    },
+    {
+      "feature": "vol_per_atom_A3",
+      "std_coef": 0.3891
+    },
+    {
+      "feature": "n_sym_ops",
+      "std_coef": -0.3683
+    },
+    {
+      "feature": "mean_atomic_number",
+      "std_coef": 0.2546
+    },
+    {
+      "feature": "mean_atomic_mass",
+      "std_coef": 0.2391
+    },
+    {
+      "feature": "packing_fraction",
+      "std_coef": -0.2219
+    },
+    {
+      "feature": "mean_cov_radius_A",
+      "std_coef": 0.1966
+    },
+    {
+      "feature": "std_atomic_mass",
+      "std_coef": -0.1887
+    }
+  ],
+  "attribution_backend": "permutation_plus_linear_fallback",
+  "feature_attributions": [
+    {
+      "feature": "n_elements",
+      "mean_abs_attribution": 0.65988,
+      "signed_direction": -0.69991,
+      "std_coef": -0.6999,
+      "perm_pr_auc_drop": 0.05208
+    },
+    {
+      "feature": "mean_cn",
+      "mean_abs_attribution": 0.40439,
+      "signed_direction": -0.45087,
+      "std_coef": -0.4509,
+      "perm_pr_auc_drop": 0.0
+    },
+    {
+      "feature": "dmin_A",
+      "mean_abs_attribution": 0.3466,
+      "signed_direction": 0.41975,
+      "std_coef": 0.4197,
+      "perm_pr_auc_drop": 0.0
+    },
+    {
+      "feature": "n_sym_ops",
+      "mean_abs_attribution": 0.3449,
+      "signed_direction": -0.36831,
+      "std_coef": -0.3683,
+      "perm_pr_auc_drop": 0.0
+    },
+    {
+      "feature": "vol_per_atom_A3",
+      "mean_abs_attribution": 0.3319,
+      "signed_direction": 0.38908,
+      "std_coef": 0.3891,
+      "perm_pr_auc_drop": 0.0
+    },
+    {
+      "feature": "mean_atomic_number",
+      "mean_abs_attribution": 0.22168,
+      "signed_direction": 0.25458,
+      "std_coef": 0.2546,
+      "perm_pr_auc_drop": 0.0
+    },
+    {
+      "feature": "mean_atomic_mass",
+      "mean_abs_attribution": 0.21093,
+      "signed_direction": 0.23913,
+      "std_coef": 0.2391,
+      "perm_pr_auc_drop": 0.0
+    },
+    {
+      "feature": "std_atomic_mass",
+      "mean_abs_attribution": 0.18226,
+      "signed_direction": -0.18873,
+      "std_coef": -0.1887,
+      "perm_pr_auc_drop": 0.0
+    },
+    {
+      "feature": "packing_fraction",
+      "mean_abs_attribution": 0.16215,
+      "signed_direction": -0.22186,
+      "std_coef": -0.2219,
+      "perm_pr_auc_drop": 0.0
+    },
+    {
+      "feature": "mean_cov_radius_A",
+      "mean_abs_attribution": 0.15176,
+      "signed_direction": 0.19662,
+      "std_coef": 0.1966,
+      "perm_pr_auc_drop": 0.0
+    },
+    {
+      "feature": "dmean_nn_A",
+      "mean_abs_attribution": 0.12367,
+      "signed_direction": 0.16872,
+      "std_coef": 0.1687,
+      "perm_pr_auc_drop": 0.0
+    },
+    {
+      "feature": "sg_number",
+      "mean_abs_attribution": 0.09276,
+      "signed_direction": 0.13252,
+      "std_coef": 0.1325,
+      "perm_pr_auc_drop": 0.0
+    },
+    {
+      "feature": "density_g_cm3",
+      "mean_abs_attribution": 0.05615,
+      "signed_direction": 0.06444,
+      "std_coef": 0.0644,
+      "perm_pr_auc_drop": 0.0
+    }
+  ],
+  "audit_qa": {
+    "passed": true,
+    "checks": {
+      "zero_chemsys_leakage": true,
+      "both_roc_and_pr_auc_reported": true,
+      "provenance_declared": true
+    }
+  }
+}

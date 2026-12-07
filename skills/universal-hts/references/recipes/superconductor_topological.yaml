@@ -1,0 +1,69 @@
+schema_version: "1.0"
+
+metadata:
+  name: superconductor_topological
+  domain: "Conventional Superconductors & Topological Quantum Materials (D08)"
+  description: "Screen metallic compounds for high conventional superconducting Tc via Fermi-level DOS + MLIP Debye temperature pre-screening and DFPT Eliashberg / Allen-Dynes confirmation."
+  companion_skills: ["phys-descriptor-audit", "prl-figure-studio"]
+
+pool:
+  exclude_metallic_alloys: false
+  exclude_radioactive: true
+  max_primitive_atoms: 20
+  symprec_A: 0.01
+  deduplicate_by_chemsys_sg: true
+  required_elements_any: []
+  forbidden_elements: ["Tc", "Pm", "Po", "At", "Rn", "Fr", "Ra", "Ac", "Th", "Pa", "U", "Np", "Pu"]
+
+sentinels:
+  description: "High-Tc conventional superconductors (MgB2, LiMoN2, Nb3Sn) vs low-Tc/non-superconducting metals/insulators (Cu, MgO)."
+  min_recall: 0.85
+  min_specificity: 0.90
+  max_proxy_mae: 8.0
+  benchmarks:
+    - {formula: "MgB2", spacegroup: "P6/mmm", expected_label: "positive", notes: "Classic phonon-mediated superconductor (Tc ~39 K)"}
+    - {formula: "LiMoN2", spacegroup: "R3m", expected_label: "positive", notes: "D08 curated candidate (Tc > 38 K)"}
+    - {formula: "Nb3Sn", spacegroup: "Pm-3n", expected_label: "positive", notes: "A15 conventional superconductor (Tc ~18 K)"}
+    - {formula: "Cu", spacegroup: "Fm-3m", expected_label: "negative", notes: "Noble metal non-superconductor"}
+    - {formula: "MgO", spacegroup: "Fm-3m", expected_label: "negative", notes: "Insulator control (Tc = 0 K)"}
+
+funnel:
+  target_metric: "superconducting_tc_K"
+  target_unit: "K"
+  classification_mode: "threshold_gt"
+  positive_threshold: 10.0
+  tier1:
+    engine: "dos_ef_and_debye_surrogate"
+    description: "Electronic DOS at E_F (N(E_F)) + MLIP harmonic Debye temperature omega_D + dynamical stability check."
+    pass_rule: "N_EF_states_eV_atom >= 0.3 AND min_phonon_freq_THz >= -0.2"
+  tier2:
+    engine: "qe_dfpt_allen_dynes"
+    description: "Quantum ESPRESSO DFPT electron-phonon coupling (lambda, omega_log) -> Allen-Dynes McMillan Tc."
+    require_convergence: true
+
+qa_gates:
+  require_all_converged: true
+  min_dmin_ratio: 0.80
+  max_strain_pct: 10.0
+  min_phonon_freq_THz: -0.25
+  gray_zone_abs: 2.0
+  custom_numeric_bounds:
+    superconducting_tc_K: [0.0, 300.0]
+
+mechanism:
+  decomposition_method: "Mode-resolved Eliashberg spectral function alpha^2F(omega) and Fermi-surface nesting"
+  require_polymorph_or_control_pairs: false
+
+descriptor:
+  require_strict_ground_state_0k: true
+  group_cv_key: "chemsys"
+  report_both_roc_and_pr_auc: true
+  approximation_audits: ["smearing convergence of lambda and N(E_F)", "harmonic dynamical stability (no imaginary modes)"]
+
+dependencies:
+  tier1_python_core: ["pyyaml", "numpy", "scipy", "ase", "spglib"]
+  tier1_python_domain: ["pymatgen", "phonopy", "scikit-learn", "matplotlib"]
+  tier2_mlip_and_open_tools:
+    - {name: "mattersim", pip: "mattersim", import_name: "mattersim", approx_size: "~350 MB (+ PyTorch)", notes: "MLIP for fast harmonic phonon/Debye-temperature pre-screening"}
+  tier3_external_licensed_or_hpc:
+    - {name: "pw.x", binary: "pw.x", env_vars: ["QE_PW_CMD", "QE_PSEUDO_DIR"], notes: "Quantum ESPRESSO SCF + ph.x DFPT electron-phonon coupling"}

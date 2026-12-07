@@ -1,0 +1,4107 @@
+{
+  "scope": {
+    "from": "2010-01-01",
+    "through": "2025-12-31",
+    "selection": "每个大方向选 3 篇代表研究，包括计算筛选、方法基准和作者数据论文。",
+    "search": "OpenAlex 按领域检索，36 个 DOI 经 Crossref 核对。年份以卷期为准。",
+    "journal_policy": "27 篇按综合与领域旗舰期刊纳入。9 篇选自 PRB、Scientific Data、npj Computational Materials、Chemistry of Materials，用于补充领域方法和数据。",
+    "missing": "空工具列表示未定位到具名实现。空哨兵数值表示未收录可直接引用的量值。",
+    "count_basis": "去重的软件、算法实现与程序库计入工具数。数据库、数据平台、项目与赝势库另计。",
+    "taxonomy_status": "82 个细分方向中 36 个有代表文献。每篇归入一个主方向。",
+    "source_files": "local_files 相对数据集文件所在目录。作者数据与代码入口见 data_resources。",
+    "caveat": "代表性样本。筛选流程和结果来自论文及归档，复算覆盖需另行验证。"
+  },
+  "domains": [
+    {
+      "id": "D01",
+      "domain": "晶体结构与稳定性",
+      "keywords": "crystal structure prediction;相稳定性;layered exfoliation",
+      "search": "crystal high throughput screening phase stability materials"
+    },
+    {
+      "id": "D02",
+      "domain": "合金与力学",
+      "keywords": "alloy;metallic glass;elasticity",
+      "search": "high throughput computational screening alloys mechanical properties"
+    },
+    {
+      "id": "D03",
+      "domain": "半导体与电子材料",
+      "keywords": "semiconductor;dielectric;defects",
+      "search": "high throughput computational screening semiconductors transparent conductors defects"
+    },
+    {
+      "id": "D04",
+      "domain": "光电与光伏",
+      "keywords": "photovoltaic;photoabsorber;halide",
+      "search": "high throughput computational screening photovoltaic materials perovskite"
+    },
+    {
+      "id": "D05",
+      "domain": "热输运与热电",
+      "keywords": "thermal conductivity;thermoelectric;phonon",
+      "search": "high throughput computational screening thermal conductivity thermoelectric"
+    },
+    {
+      "id": "D06",
+      "domain": "磁性与自旋电子",
+      "keywords": "magnetic;Heusler;spin",
+      "search": "high throughput computational screening magnetic materials spin anisotropy"
+    },
+    {
+      "id": "D07",
+      "domain": "铁电与压电",
+      "keywords": "ferroelectric;piezoelectric;polarization",
+      "search": "high throughput computational screening ferroelectric piezoelectric materials"
+    },
+    {
+      "id": "D08",
+      "domain": "超导与拓扑量子材料",
+      "keywords": "topological;superconductor;phonon",
+      "search": "high throughput catalogue topological materials superconductors computational screening"
+    },
+    {
+      "id": "D09",
+      "domain": "电池与离子输运",
+      "keywords": "electrolyte;ion;electrode",
+      "search": "high throughput computational screening ion conductors battery electrode"
+    },
+    {
+      "id": "D10",
+      "domain": "催化与电催化",
+      "keywords": "electrocatalyst;adsorption;oxygen evolution",
+      "search": "high throughput computational screening electrocatalyst adsorption oxygen evolution"
+    },
+    {
+      "id": "D11",
+      "domain": "多孔材料与分离",
+      "keywords": "MOF;adsorption;zeolite",
+      "search": "high throughput computational screening metal organic frameworks gas separation"
+    },
+    {
+      "id": "D12",
+      "domain": "聚合物与软材料",
+      "keywords": "polymer;dielectrics;organic",
+      "search": "high throughput computational screening polymers dielectric machine learning"
+    }
+  ],
+  "taxonomy": [
+    {
+      "direction_id": "D01.01",
+      "domain_id": "D01",
+      "domain": "晶体结构与稳定性",
+      "direction": "晶体结构预测",
+      "paper_count": 1
+    },
+    {
+      "direction_id": "D01.02",
+      "domain_id": "D01",
+      "domain": "晶体结构与稳定性",
+      "direction": "热力学稳定性",
+      "paper_count": 1
+    },
+    {
+      "direction_id": "D01.03",
+      "domain_id": "D01",
+      "domain": "晶体结构与稳定性",
+      "direction": "二维材料可剥离性",
+      "paper_count": 1
+    },
+    {
+      "direction_id": "D01.04",
+      "domain_id": "D01",
+      "domain": "晶体结构与稳定性",
+      "direction": "相图与相竞争",
+      "paper_count": 0
+    },
+    {
+      "direction_id": "D01.05",
+      "domain_id": "D01",
+      "domain": "晶体结构与稳定性",
+      "direction": "多晶型",
+      "paper_count": 0
+    },
+    {
+      "direction_id": "D01.06",
+      "domain_id": "D01",
+      "domain": "晶体结构与稳定性",
+      "direction": "可合成性与亚稳态",
+      "paper_count": 0
+    },
+    {
+      "direction_id": "D01.07",
+      "domain_id": "D01",
+      "domain": "晶体结构与稳定性",
+      "direction": "动态稳定性",
+      "paper_count": 0
+    },
+    {
+      "direction_id": "D02.01",
+      "domain_id": "D02",
+      "domain": "合金与力学",
+      "direction": "金属玻璃形成能力",
+      "paper_count": 1
+    },
+    {
+      "direction_id": "D02.02",
+      "domain_id": "D02",
+      "domain": "合金与力学",
+      "direction": "弹性与刚度",
+      "paper_count": 1
+    },
+    {
+      "direction_id": "D02.03",
+      "domain_id": "D02",
+      "domain": "合金与力学",
+      "direction": "高熵合金力学",
+      "paper_count": 1
+    },
+    {
+      "direction_id": "D02.04",
+      "domain_id": "D02",
+      "domain": "合金与力学",
+      "direction": "硬度与强度",
+      "paper_count": 0
+    },
+    {
+      "direction_id": "D02.05",
+      "domain_id": "D02",
+      "domain": "合金与力学",
+      "direction": "抗蠕变与耐高温",
+      "paper_count": 0
+    },
+    {
+      "direction_id": "D02.06",
+      "domain_id": "D02",
+      "domain": "合金与力学",
+      "direction": "析出强化",
+      "paper_count": 0
+    },
+    {
+      "direction_id": "D02.07",
+      "domain_id": "D02",
+      "domain": "合金与力学",
+      "direction": "疲劳与断裂",
+      "paper_count": 0
+    },
+    {
+      "direction_id": "D03.01",
+      "domain_id": "D03",
+      "domain": "半导体与电子材料",
+      "direction": "透明导电氧化物",
+      "paper_count": 1
+    },
+    {
+      "direction_id": "D03.02",
+      "domain_id": "D03",
+      "domain": "半导体与电子材料",
+      "direction": "二维栅介电材料",
+      "paper_count": 1
+    },
+    {
+      "direction_id": "D03.03",
+      "domain_id": "D03",
+      "domain": "半导体与电子材料",
+      "direction": "点缺陷与掺杂",
+      "paper_count": 1
+    },
+    {
+      "direction_id": "D03.04",
+      "domain_id": "D03",
+      "domain": "半导体与电子材料",
+      "direction": "有限温带隙",
+      "paper_count": 0
+    },
+    {
+      "direction_id": "D03.05",
+      "domain_id": "D03",
+      "domain": "半导体与电子材料",
+      "direction": "带边与能带对齐",
+      "paper_count": 0
+    },
+    {
+      "direction_id": "D03.06",
+      "domain_id": "D03",
+      "domain": "半导体与电子材料",
+      "direction": "载流子迁移率",
+      "paper_count": 0
+    },
+    {
+      "direction_id": "D03.07",
+      "domain_id": "D03",
+      "domain": "半导体与电子材料",
+      "direction": "隧穿与接触材料",
+      "paper_count": 0
+    },
+    {
+      "direction_id": "D04.01",
+      "domain_id": "D04",
+      "domain": "光电与光伏",
+      "direction": "有机光伏分子",
+      "paper_count": 1
+    },
+    {
+      "direction_id": "D04.02",
+      "domain_id": "D04",
+      "domain": "光电与光伏",
+      "direction": "卤化物光伏吸收体",
+      "paper_count": 1
+    },
+    {
+      "direction_id": "D04.03",
+      "domain_id": "D04",
+      "domain": "光电与光伏",
+      "direction": "非富勒烯受体",
+      "paper_count": 1
+    },
+    {
+      "direction_id": "D04.04",
+      "domain_id": "D04",
+      "domain": "光电与光伏",
+      "direction": "光吸收与激子",
+      "paper_count": 0
+    },
+    {
+      "direction_id": "D04.05",
+      "domain_id": "D04",
+      "domain": "光电与光伏",
+      "direction": "水分解光电极",
+      "paper_count": 0
+    },
+    {
+      "direction_id": "D04.06",
+      "domain_id": "D04",
+      "domain": "光电与光伏",
+      "direction": "发光与探测",
+      "paper_count": 0
+    },
+    {
+      "direction_id": "D04.07",
+      "domain_id": "D04",
+      "domain": "光电与光伏",
+      "direction": "光电转化极限",
+      "paper_count": 0
+    },
+    {
+      "direction_id": "D05.01",
+      "domain_id": "D05",
+      "domain": "热输运与热电",
+      "direction": "低晶格热导率",
+      "paper_count": 1
+    },
+    {
+      "direction_id": "D05.02",
+      "domain_id": "D05",
+      "domain": "热输运与热电",
+      "direction": "半霍斯勒热电",
+      "paper_count": 1
+    },
+    {
+      "direction_id": "D05.03",
+      "domain_id": "D05",
+      "domain": "热输运与热电",
+      "direction": "声子寿命与散射",
+      "paper_count": 1
+    },
+    {
+      "direction_id": "D05.04",
+      "domain_id": "D05",
+      "domain": "热输运与热电",
+      "direction": "电子热输运",
+      "paper_count": 0
+    },
+    {
+      "direction_id": "D05.05",
+      "domain_id": "D05",
+      "domain": "热输运与热电",
+      "direction": "Seebeck 与功率因子",
+      "paper_count": 0
+    },
+    {
+      "direction_id": "D05.06",
+      "domain_id": "D05",
+      "domain": "热输运与热电",
+      "direction": "热电优值 ZT",
+      "paper_count": 0
+    },
+    {
+      "direction_id": "D05.07",
+      "domain_id": "D05",
+      "domain": "热输运与热电",
+      "direction": "高热导散热",
+      "paper_count": 0
+    },
+    {
+      "direction_id": "D06.01",
+      "domain_id": "D06",
+      "domain": "磁性与自旋电子",
+      "direction": "Heusler 磁体",
+      "paper_count": 1
+    },
+    {
+      "direction_id": "D06.02",
+      "domain_id": "D06",
+      "domain": "磁性与自旋电子",
+      "direction": "二维磁有序",
+      "paper_count": 1
+    },
+    {
+      "direction_id": "D06.03",
+      "domain_id": "D06",
+      "domain": "磁性与自旋电子",
+      "direction": "体相共线磁序",
+      "paper_count": 1
+    },
+    {
+      "direction_id": "D06.04",
+      "domain_id": "D06",
+      "domain": "磁性与自旋电子",
+      "direction": "磁交换、各向异性与有序温度",
+      "paper_count": 0
+    },
+    {
+      "direction_id": "D06.05",
+      "domain_id": "D06",
+      "domain": "磁性与自旋电子",
+      "direction": "磁性半金属",
+      "paper_count": 0
+    },
+    {
+      "direction_id": "D06.06",
+      "domain_id": "D06",
+      "domain": "磁性与自旋电子",
+      "direction": "磁热效应",
+      "paper_count": 0
+    },
+    {
+      "direction_id": "D07.01",
+      "domain_id": "D07",
+      "domain": "铁电与压电",
+      "direction": "体相软模与极性畸变",
+      "paper_count": 1
+    },
+    {
+      "direction_id": "D07.02",
+      "domain_id": "D07",
+      "domain": "铁电与压电",
+      "direction": "结构对与 Berry 相位",
+      "paper_count": 1
+    },
+    {
+      "direction_id": "D07.03",
+      "domain_id": "D07",
+      "domain": "铁电与压电",
+      "direction": "二维铁电",
+      "paper_count": 1
+    },
+    {
+      "direction_id": "D07.04",
+      "domain_id": "D07",
+      "domain": "铁电与压电",
+      "direction": "压电响应",
+      "paper_count": 0
+    },
+    {
+      "direction_id": "D07.05",
+      "domain_id": "D07",
+      "domain": "铁电与压电",
+      "direction": "翻转势垒",
+      "paper_count": 0
+    },
+    {
+      "direction_id": "D07.06",
+      "domain_id": "D07",
+      "domain": "铁电与压电",
+      "direction": "反铁电与多铁性",
+      "paper_count": 0
+    },
+    {
+      "direction_id": "D08.01",
+      "domain_id": "D08",
+      "domain": "超导与拓扑量子材料",
+      "direction": "拓扑量子化学目录",
+      "paper_count": 1
+    },
+    {
+      "direction_id": "D08.02",
+      "domain_id": "D08",
+      "domain": "超导与拓扑量子材料",
+      "direction": "高质量拓扑材料",
+      "paper_count": 1
+    },
+    {
+      "direction_id": "D08.03",
+      "domain_id": "D08",
+      "domain": "超导与拓扑量子材料",
+      "direction": "常压常规超导",
+      "paper_count": 1
+    },
+    {
+      "direction_id": "D08.04",
+      "domain_id": "D08",
+      "domain": "超导与拓扑量子材料",
+      "direction": "高压氢化物",
+      "paper_count": 0
+    },
+    {
+      "direction_id": "D08.05",
+      "domain_id": "D08",
+      "domain": "超导与拓扑量子材料",
+      "direction": "拓扑半金属",
+      "paper_count": 0
+    },
+    {
+      "direction_id": "D08.06",
+      "domain_id": "D08",
+      "domain": "超导与拓扑量子材料",
+      "direction": "量子反常霍尔",
+      "paper_count": 0
+    },
+    {
+      "direction_id": "D08.07",
+      "domain_id": "D08",
+      "domain": "超导与拓扑量子材料",
+      "direction": "二维超导",
+      "paper_count": 0
+    },
+    {
+      "direction_id": "D09.01",
+      "domain_id": "D09",
+      "domain": "电池与离子输运",
+      "direction": "锂离子导体初筛",
+      "paper_count": 1
+    },
+    {
+      "direction_id": "D09.02",
+      "domain_id": "D09",
+      "domain": "电池与离子输运",
+      "direction": "室温离子电导率",
+      "paper_count": 1
+    },
+    {
+      "direction_id": "D09.03",
+      "domain_id": "D09",
+      "domain": "电池与离子输运",
+      "direction": "离子迁移与势垒",
+      "paper_count": 1
+    },
+    {
+      "direction_id": "D09.04",
+      "domain_id": "D09",
+      "domain": "电池与离子输运",
+      "direction": "正极电压容量",
+      "paper_count": 0
+    },
+    {
+      "direction_id": "D09.05",
+      "domain_id": "D09",
+      "domain": "电池与离子输运",
+      "direction": "负极稳定性",
+      "paper_count": 0
+    },
+    {
+      "direction_id": "D09.06",
+      "domain_id": "D09",
+      "domain": "电池与离子输运",
+      "direction": "固液界面",
+      "paper_count": 0
+    },
+    {
+      "direction_id": "D09.07",
+      "domain_id": "D09",
+      "domain": "电池与离子输运",
+      "direction": "多价离子电池",
+      "paper_count": 0
+    },
+    {
+      "direction_id": "D10.01",
+      "domain_id": "D10",
+      "domain": "催化与电催化",
+      "direction": "酸性析氧",
+      "paper_count": 1
+    },
+    {
+      "direction_id": "D10.02",
+      "domain_id": "D10",
+      "domain": "催化与电催化",
+      "direction": "CO₂ 电还原",
+      "paper_count": 1
+    },
+    {
+      "direction_id": "D10.03",
+      "domain_id": "D10",
+      "domain": "催化与电催化",
+      "direction": "析氢",
+      "paper_count": 1
+    },
+    {
+      "direction_id": "D10.04",
+      "domain_id": "D10",
+      "domain": "催化与电催化",
+      "direction": "氧还原",
+      "paper_count": 0
+    },
+    {
+      "direction_id": "D10.05",
+      "domain_id": "D10",
+      "domain": "催化与电催化",
+      "direction": "热催化活性",
+      "paper_count": 0
+    },
+    {
+      "direction_id": "D10.06",
+      "domain_id": "D10",
+      "domain": "催化与电催化",
+      "direction": "反应势垒与选择性",
+      "paper_count": 0
+    },
+    {
+      "direction_id": "D10.07",
+      "domain_id": "D10",
+      "domain": "催化与电催化",
+      "direction": "表面重构与稳定性",
+      "paper_count": 0
+    },
+    {
+      "direction_id": "D11.01",
+      "domain_id": "D11",
+      "domain": "多孔材料与分离",
+      "direction": "湿烟气 CO₂ 捕集",
+      "paper_count": 1
+    },
+    {
+      "direction_id": "D11.02",
+      "domain_id": "D11",
+      "domain": "多孔材料与分离",
+      "direction": "储氢",
+      "paper_count": 1
+    },
+    {
+      "direction_id": "D11.03",
+      "domain_id": "D11",
+      "domain": "多孔材料与分离",
+      "direction": "甲烷储存",
+      "paper_count": 1
+    },
+    {
+      "direction_id": "D11.04",
+      "domain_id": "D11",
+      "domain": "多孔材料与分离",
+      "direction": "沸石分离",
+      "paper_count": 0
+    },
+    {
+      "direction_id": "D11.05",
+      "domain_id": "D11",
+      "domain": "多孔材料与分离",
+      "direction": "COF 吸附",
+      "paper_count": 0
+    },
+    {
+      "direction_id": "D11.06",
+      "domain_id": "D11",
+      "domain": "多孔材料与分离",
+      "direction": "膜分离",
+      "paper_count": 0
+    },
+    {
+      "direction_id": "D11.07",
+      "domain_id": "D11",
+      "domain": "多孔材料与分离",
+      "direction": "孔结构与可合成性",
+      "paper_count": 0
+    },
+    {
+      "direction_id": "D12.01",
+      "domain_id": "D12",
+      "domain": "聚合物与软材料",
+      "direction": "耐热聚合物介电",
+      "paper_count": 1
+    },
+    {
+      "direction_id": "D12.02",
+      "domain_id": "D12",
+      "domain": "聚合物与软材料",
+      "direction": "聚合物介电储能",
+      "paper_count": 1
+    },
+    {
+      "direction_id": "D12.03",
+      "domain_id": "D12",
+      "domain": "聚合物与软材料",
+      "direction": "全有机聚合物介电",
+      "paper_count": 1
+    },
+    {
+      "direction_id": "D12.04",
+      "domain_id": "D12",
+      "domain": "聚合物与软材料",
+      "direction": "聚合物电解质",
+      "paper_count": 0
+    },
+    {
+      "direction_id": "D12.05",
+      "domain_id": "D12",
+      "domain": "聚合物与软材料",
+      "direction": "聚合物膜",
+      "paper_count": 0
+    },
+    {
+      "direction_id": "D12.06",
+      "domain_id": "D12",
+      "domain": "聚合物与软材料",
+      "direction": "有机半导体",
+      "paper_count": 0
+    },
+    {
+      "direction_id": "D12.07",
+      "domain_id": "D12",
+      "domain": "聚合物与软材料",
+      "direction": "软材料热机械性能",
+      "paper_count": 0
+    }
+  ],
+  "papers": [
+    {
+      "id": "D01-01",
+      "doi": "10.1038/s41586-023-06735-9",
+      "doi_url": "https://doi.org/10.1038/s41586-023-06735-9",
+      "domain_id": "D01",
+      "domain": "晶体结构与稳定性",
+      "direction_id": "D01.01",
+      "direction": "晶体结构预测",
+      "title": "Scaling deep learning for materials discovery",
+      "journal": "Nature",
+      "first_author": "Amil Merchant",
+      "first_published": "2023-11-29",
+      "year": 2023,
+      "study_type": "大规模筛选",
+      "tools": [
+        "GNoME",
+        "VASP",
+        "pymatgen",
+        "atomate",
+        "Materials Project",
+        "OQMD",
+        "ICSD",
+        "NequIP"
+      ],
+      "tool_evidence": "来源已列出具名工具或数据资源",
+      "screening_workflow": "从已有晶体的替换、随机结构和组成分支生成候选。用图网络预测相对凸包能，选优后做 DFT，并把结果反馈到主动学习。",
+      "reported_results": "约 220 万个结构低于先前数据库构成的凸包。更新凸包包含 381,000 个新稳定条目。研究另有 736 个预测结构与并行独立实验结果匹配。",
+      "benchmark_summary": "BaLi₂Se₄Si 是论文用于测试机器学习势稳健性的结构之一。筛选稳定性基准应以归档的结构和凸包为准。",
+      "evidence_level": "全文",
+      "source_location": "摘要、图 1、Methods",
+      "evidence_url": "https://pmc.ncbi.nlm.nih.gov/articles/PMC10700131/",
+      "bibliography_record": "https://openalex.org/W4389132751",
+      "journal_scope": "综合与领域旗舰选集",
+      "crossref_url": "https://api.crossref.org/works/10.1038/s41586-023-06735-9",
+      "issue_publication": "2023-12-07",
+      "data_resources": [
+        {
+          "label": "GNoME 稳定结构与计算数据",
+          "url": "https://doi.org/10.17188/2009989"
+        },
+        {
+          "label": "作者代码与结构",
+          "url": "https://github.com/google-deepmind/materials_discovery"
+        }
+      ],
+      "context_sources": [],
+      "local_files": [],
+      "sentinel_ids": [
+        "S049"
+      ]
+    },
+    {
+      "id": "D01-02",
+      "doi": "10.1038/s41563-019-0396-2",
+      "doi_url": "https://doi.org/10.1038/s41563-019-0396-2",
+      "domain_id": "D01",
+      "domain": "晶体结构与稳定性",
+      "direction_id": "D01.02",
+      "direction": "热力学稳定性",
+      "title": "A map of the inorganic ternary metal nitrides",
+      "journal": "Nature Materials",
+      "first_author": "Wenhao Q. Sun",
+      "first_published": "2019-06-17",
+      "year": 2019,
+      "study_type": "计算与实验筛选",
+      "tools": [
+        "VASP",
+        "pymatgen",
+        "Materials Project"
+      ],
+      "tool_evidence": "来源已列出具名工具或数据资源",
+      "screening_workflow": "生成三元氮化物组合，做 PBE/PAW 弛豫和相平衡，结合氮化学势及薄膜合成验证。",
+      "reported_results": "预测 203 个新的稳定三元氮化物。作者在 7 个原先未探索的三元化学空间中合成了新氮化物。",
+      "benchmark_summary": "Zn₃WN₄ 是实验验证体系。图 4 给出预测结构和形成焓。",
+      "evidence_level": "作者稿",
+      "source_location": "摘要、表 1、图 4、计算方法",
+      "evidence_url": "https://arxiv.org/abs/1809.09202",
+      "bibliography_record": "https://openalex.org/W2893583421",
+      "journal_scope": "综合与领域旗舰选集",
+      "crossref_url": "https://api.crossref.org/works/10.1038/s41563-019-0396-2",
+      "issue_publication": "2019-07",
+      "data_resources": [],
+      "context_sources": [],
+      "local_files": [],
+      "sentinel_ids": [
+        "S050"
+      ]
+    },
+    {
+      "id": "D01-03",
+      "doi": "10.1038/s41565-017-0035-5",
+      "doi_url": "https://doi.org/10.1038/s41565-017-0035-5",
+      "domain_id": "D01",
+      "domain": "晶体结构与稳定性",
+      "direction_id": "D01.03",
+      "direction": "二维材料可剥离性",
+      "title": "Two-dimensional materials from high-throughput computational exfoliation of experimentally known compounds",
+      "journal": "Nature Nanotechnology",
+      "first_author": "Nicolas Mounet",
+      "first_published": "2018-02-06",
+      "year": 2018,
+      "study_type": "高通量剥离筛选",
+      "tools": [
+        "Quantum ESPRESSO",
+        "pymatgen",
+        "spglib",
+        "Materials Cloud",
+        "ICSD",
+        "COD",
+        "cod-tools"
+      ],
+      "tool_evidence": "来源已列出具名工具或数据资源",
+      "screening_workflow": "从 ICSD/COD 清洗体相。按几何连通性识别层状结构，弛豫单层并计算含 vdW 的剥离能。",
+      "reported_results": "得到 1,825 个易剥离或潜在可剥离材料，其中 1,036 个易剥离。",
+      "benchmark_summary": "MoS₂、石墨/石墨烯是熟知的层状对照。",
+      "evidence_level": "作者稿",
+      "source_location": "摘要、Methods、可剥离性表",
+      "evidence_url": "https://arxiv.org/abs/1611.05234",
+      "bibliography_record": "https://openalex.org/W2551377153",
+      "journal_scope": "综合与领域旗舰选集",
+      "crossref_url": "https://api.crossref.org/works/10.1038/s41565-017-0035-5",
+      "issue_publication": "2018-03",
+      "data_resources": [
+        {
+          "label": "作者二维剥离候选与结构数据",
+          "url": "https://doi.org/10.24435/materialscloud:2017.0008/v1"
+        }
+      ],
+      "context_sources": [],
+      "local_files": [],
+      "sentinel_ids": [
+        "S001",
+        "S002"
+      ]
+    },
+    {
+      "id": "D02-01",
+      "doi": "10.1126/sciadv.aaq1566",
+      "doi_url": "https://doi.org/10.1126/sciadv.aaq1566",
+      "domain_id": "D02",
+      "domain": "合金与力学",
+      "direction_id": "D02.01",
+      "direction": "金属玻璃形成能力",
+      "title": "Accelerated discovery of metallic glasses through iteration of machine learning and high-throughput experiments",
+      "journal": "Science Advances",
+      "first_author": "Fang Ren",
+      "first_published": "2018-04-06",
+      "year": 2018,
+      "study_type": "机器学习与高通量实验",
+      "tools": [
+        "Magpie"
+      ],
+      "tool_evidence": "来源已列出具名工具或数据资源",
+      "screening_workflow": "从历史熔体快淬数据构建组成和工艺特征，训练玻璃形成能力模型。用组合薄膜和高通量 XRD 验证，回填结果重训。",
+      "reported_results": "以 Co–V–Zr 为首轮验证，在三个三元体系发现玻璃形成区。",
+      "benchmark_summary": "Co–V–Zr 是论文首轮验证体系。逐组成标签需按工艺对应。",
+      "evidence_level": "全文",
+      "source_location": "图 1、Results、Materials and Methods",
+      "evidence_url": "https://pmc.ncbi.nlm.nih.gov/articles/PMC5898831/",
+      "bibliography_record": "https://openalex.org/W2788500979",
+      "journal_scope": "综合与领域旗舰选集",
+      "crossref_url": "https://api.crossref.org/works/10.1126/sciadv.aaq1566",
+      "issue_publication": "2018-04-06",
+      "data_resources": [],
+      "context_sources": [],
+      "local_files": [],
+      "sentinel_ids": [
+        "S003"
+      ]
+    },
+    {
+      "id": "D02-02",
+      "doi": "10.1039/c9sc01682a",
+      "doi_url": "https://doi.org/10.1039/c9sc01682a",
+      "domain_id": "D02",
+      "domain": "合金与力学",
+      "direction_id": "D02.02",
+      "direction": "弹性与刚度",
+      "title": "Systematic exploration of the mechanical properties of 13 621 inorganic compounds",
+      "journal": "Chemical Science",
+      "first_author": "Siwar Chibani",
+      "first_published": "2019-10-07",
+      "year": 2019,
+      "study_type": "数据库再筛选",
+      "tools": [
+        "Materials Project",
+        "ELATE"
+      ],
+      "tool_evidence": "来源已列出具名工具或数据资源",
+      "screening_workflow": "读取 Materials Project 的二阶弹性张量。过滤非正或异常高的体模量和剪切模量，检查张量奇异性与负特征值，再用 ELATE 分析模量、泊松比、线压缩性及各向异性。",
+      "reported_results": "原始池为 13,621 个无机晶体，作者报告最终分析 11,764 个力学稳定结构。约 3% 呈负线压缩性，约 0.3% 在所有方向呈负泊松比。",
+      "benchmark_summary": "金刚石是作者用于说明异常刚度过滤的量级参照。",
+      "evidence_level": "全文",
+      "source_location": "Methods / The elastic tensor、Results",
+      "evidence_url": "https://pmc.ncbi.nlm.nih.gov/articles/PMC6844276/",
+      "bibliography_record": "https://openalex.org/W2965988291",
+      "journal_scope": "综合与领域旗舰选集",
+      "crossref_url": "https://api.crossref.org/works/10.1039/c9sc01682a",
+      "issue_publication": null,
+      "data_resources": [
+        {
+          "label": "ELATE 项目",
+          "url": "https://github.com/coudertlab/elate"
+        }
+      ],
+      "context_sources": [],
+      "local_files": [],
+      "sentinel_ids": [
+        "S051"
+      ]
+    },
+    {
+      "id": "D02-03",
+      "doi": "10.1038/s41467-021-24523-9",
+      "doi_url": "https://doi.org/10.1038/s41467-021-24523-9",
+      "domain_id": "D02",
+      "domain": "合金与力学",
+      "direction_id": "D02.03",
+      "direction": "高熵合金力学",
+      "title": "High-throughput design of high-performance lightweight high-entropy alloys",
+      "journal": "Nature Communications",
+      "first_author": "Rui Feng",
+      "first_published": "2021-07-15",
+      "year": 2021,
+      "study_type": "热力学设计与实验筛选",
+      "tools": [
+        "Thermo-Calc",
+        "VASP"
+      ],
+      "tool_evidence": "来源已列出具名工具或数据资源",
+      "screening_workflow": "对轻质合金组合做 CALPHAD 相平衡筛选。制备入选合金，测高温/室温强度，并用微结构、AIMD 和模型分析有序析出。",
+      "reported_results": "从数千组成筛得析出强化轻质合金。正文报告样品室温屈服强度范围 500–1,642 MPa。",
+      "benchmark_summary": "Alloy 1 Al₂₀Cr₅Fe₅₀Mn₂₀Ti₅ 是代表性析出强化样品，成分为原子百分比。",
+      "evidence_level": "全文",
+      "source_location": "Results、图 2–3、Methods",
+      "evidence_url": "https://pmc.ncbi.nlm.nih.gov/articles/PMC8282813/",
+      "bibliography_record": "https://openalex.org/W3180282413",
+      "journal_scope": "综合与领域旗舰选集",
+      "crossref_url": "https://api.crossref.org/works/10.1038/s41467-021-24523-9",
+      "issue_publication": null,
+      "data_resources": [],
+      "context_sources": [],
+      "local_files": [],
+      "sentinel_ids": [
+        "S004"
+      ]
+    },
+    {
+      "id": "D03-01",
+      "doi": "10.1038/ncomms3292",
+      "doi_url": "https://doi.org/10.1038/ncomms3292",
+      "domain_id": "D03",
+      "domain": "半导体与电子材料",
+      "direction_id": "D03.01",
+      "direction": "透明导电氧化物",
+      "title": "Identification and design principles of low hole effective mass p-type transparent conducting oxides",
+      "journal": "Nature Communications",
+      "first_author": "Geoffroy Hautier",
+      "first_published": "2013-08-13",
+      "year": 2013,
+      "study_type": "高通量能带筛选",
+      "tools": [
+        "VASP",
+        "AFLOW",
+        "BoltzTraP",
+        "pymatgen"
+      ],
+      "tool_evidence": "来源已列出具名工具或数据资源",
+      "screening_workflow": "计算二元和三元氧化物的能带，提取空穴有效质量。结合带隙和化学设计规则排序，并对代表体系做更高精度带隙分析。",
+      "reported_results": "计算 3,052 个氧化物。部分候选的空穴有效质量比当时已知 p 型透明氧化物小约一个数量级。",
+      "benchmark_summary": "CuAlO₂ 是已知 p 型基线。K₂Sn₂O₃ 是计算候选。",
+      "evidence_level": "作者稿",
+      "source_location": "摘要、Results、计算方法",
+      "evidence_url": "https://arxiv.org/abs/1304.6054",
+      "bibliography_record": "https://openalex.org/W1546172935",
+      "journal_scope": "综合与领域旗舰选集",
+      "crossref_url": "https://api.crossref.org/works/10.1038/ncomms3292",
+      "issue_publication": null,
+      "data_resources": [],
+      "context_sources": [],
+      "local_files": [],
+      "sentinel_ids": [
+        "S005",
+        "S006"
+      ]
+    },
+    {
+      "id": "D03-02",
+      "doi": "10.1038/s41467-024-53864-4",
+      "doi_url": "https://doi.org/10.1038/s41467-024-53864-4",
+      "domain_id": "D03",
+      "domain": "半导体与电子材料",
+      "direction_id": "D03.02",
+      "direction": "二维栅介电材料",
+      "title": "High-throughput screening and machine learning classification of van der Waals dielectrics for 2D nanoelectronics",
+      "journal": "Nature Communications",
+      "first_author": "Yuhui Li",
+      "first_published": "2024-11-04",
+      "year": 2024,
+      "study_type": "第一性原理与主动学习",
+      "tools": [
+        "Materials Project",
+        "VASP",
+        "XGBoost"
+      ],
+      "tool_evidence": "来源已列出具名工具或数据资源",
+      "screening_workflow": "从数据库按维度分离 vdW 结构。计算带隙和介电响应，用与二维沟道的带边匹配筛选，再做两步分类和主动学习。",
+      "reported_results": "计算 189 个 0D、81 个 1D、252 个 2D vdW 材料，得到 9 个适配 MoS₂ FET 的候选，主动学习再找到 49 个候选。",
+      "benchmark_summary": "MoS₂ 为器件计算的参考沟道。",
+      "evidence_level": "全文",
+      "source_location": "摘要、Methods",
+      "evidence_url": "https://pmc.ncbi.nlm.nih.gov/articles/PMC11535525/",
+      "bibliography_record": "https://openalex.org/W4404024158",
+      "journal_scope": "综合与领域旗舰选集",
+      "crossref_url": "https://api.crossref.org/works/10.1038/s41467-024-53864-4",
+      "issue_publication": null,
+      "data_resources": [],
+      "context_sources": [],
+      "local_files": [],
+      "sentinel_ids": [
+        "S007"
+      ]
+    },
+    {
+      "id": "D03-03",
+      "doi": "10.1038/s41524-023-01015-6",
+      "doi_url": "https://doi.org/10.1038/s41524-023-01015-6",
+      "domain_id": "D03",
+      "domain": "半导体与电子材料",
+      "direction_id": "D03.03",
+      "direction": "点缺陷与掺杂",
+      "title": "High-throughput calculations of charged point defect properties with semi-local density functional theory—performance benchmarks for materials screening applications",
+      "journal": "npj Computational Materials",
+      "first_author": "Danny Broberg",
+      "first_published": "2023-05-04",
+      "year": 2023,
+      "study_type": "计算方法基准",
+      "tools": [
+        "VASP",
+        "pymatgen",
+        "atomate",
+        "maggma"
+      ],
+      "tool_evidence": "来源已列出具名工具或数据资源",
+      "screening_workflow": "自动运行半局域 DFT 缺陷计算，比较三类后验校正，并用混合泛函结果检查四类缺陷指标。",
+      "reported_results": "对照 245 个既有混合泛函计算。论文比较跃迁能级、形成能、费米能级和可掺杂极限。",
+      "benchmark_summary": "TiO₂ 的 +2 氧空位是缺陷筛选的误差边界例。作者数据归档含 23 种母体的混合泛函对照。",
+      "evidence_level": "全文",
+      "source_location": "摘要、方法、图 3、Code availability",
+      "evidence_url": "https://escholarship.org/content/qt6dp0x3q2/qt6dp0x3q2.pdf",
+      "bibliography_record": "https://openalex.org/W4368618012",
+      "journal_scope": "领域方法与数据补充",
+      "crossref_url": "https://api.crossref.org/works/10.1038/s41524-023-01015-6",
+      "issue_publication": null,
+      "data_resources": [
+        {
+          "label": "作者 MPContribs 点缺陷基准",
+          "url": "https://doi.org/10.17188/mpcontribs/1907859"
+        }
+      ],
+      "context_sources": [],
+      "local_files": [],
+      "sentinel_ids": [
+        "S062"
+      ]
+    },
+    {
+      "id": "D04-01",
+      "doi": "10.1039/c3ee42756k",
+      "doi_url": "https://doi.org/10.1039/c3ee42756k",
+      "domain_id": "D04",
+      "domain": "光电与光伏",
+      "direction_id": "D04.01",
+      "direction": "有机光伏分子",
+      "title": "Lead candidates for high-performance organic photovoltaics from high-throughput quantum chemistry – the Harvard Clean Energy Project",
+      "journal": "Energy & Environmental Science",
+      "first_author": "Johannes Hachmann",
+      "first_published": "2014",
+      "year": 2014,
+      "study_type": "高通量量子化学",
+      "tools": [
+        "World Community Grid"
+      ],
+      "tool_evidence": "分布式平台来自同一项目的方法论文。该篇摘要确认 DFT，软件与版本待核对。",
+      "screening_workflow": "枚举有机分子母题，分布式运行 DFT，按光伏性能估计排序，分析高排名分子的结构单元。",
+      "reported_results": "评估约 230 万个分子母题，运行约 1.5 亿次 DFT 计算。",
+      "benchmark_summary": "逐分子结构编号和预测数值待从原始数据库核对。",
+      "evidence_level": "摘要",
+      "source_location": "原论文摘要",
+      "evidence_url": "https://doi.org/10.1039/c3ee42756k",
+      "bibliography_record": "https://openalex.org/W2121076213",
+      "journal_scope": "综合与领域旗舰选集",
+      "crossref_url": "https://api.crossref.org/works/10.1039/c3ee42756k",
+      "issue_publication": null,
+      "data_resources": [
+        {
+          "label": "哈佛机构库作者稿入口",
+          "url": "https://nrs.harvard.edu/urn-3:HUL.InstRepos:13478847"
+        }
+      ],
+      "context_sources": [
+        {
+          "label": "同项目方法论文",
+          "url": "https://doi.org/10.1021/jz200866s"
+        }
+      ],
+      "local_files": [],
+      "sentinel_ids": []
+    },
+    {
+      "id": "D04-02",
+      "doi": "10.1021/jacs.7b02120",
+      "doi_url": "https://doi.org/10.1021/jacs.7b02120",
+      "domain_id": "D04",
+      "domain": "光电与光伏",
+      "direction_id": "D04.02",
+      "direction": "卤化物光伏吸收体",
+      "title": "Cu–In Halide Perovskite Solar Absorbers",
+      "journal": "Journal of the American Chemical Society",
+      "first_author": "Xingang Zhao",
+      "first_published": "2017-05-04",
+      "year": 2017,
+      "study_type": "计算材料筛选",
+      "tools": [
+        "VASP",
+        "JUMP2"
+      ],
+      "tool_evidence": "来源已列出具名工具或数据资源",
+      "screening_workflow": "按价态生成无铅双钙钛矿组合。检查热力学稳定性、跃迁类型、带隙和载流子有效质量。",
+      "reported_results": "Rb₂CuInCl₆、Rb₂AgInBr₆、Cs₂AgInBr₆ 的理论直接带隙为 1.36、1.46、1.50 eV。",
+      "benchmark_summary": "三种候选是计算正例。CuInSe₂ 是论文的化学设计原型。",
+      "evidence_level": "作者稿",
+      "source_location": "摘要、Methods",
+      "evidence_url": "https://arxiv.org/abs/1611.10036",
+      "bibliography_record": "https://openalex.org/W2606374948",
+      "journal_scope": "综合与领域旗舰选集",
+      "crossref_url": "https://api.crossref.org/works/10.1021/jacs.7b02120",
+      "issue_publication": "2017-05-17",
+      "data_resources": [],
+      "context_sources": [],
+      "local_files": [],
+      "sentinel_ids": [
+        "S008",
+        "S009",
+        "S010"
+      ]
+    },
+    {
+      "id": "D04-03",
+      "doi": "10.1016/j.joule.2017.10.006",
+      "doi_url": "https://doi.org/10.1016/j.joule.2017.10.006",
+      "domain_id": "D04",
+      "domain": "光电与光伏",
+      "direction_id": "D04.03",
+      "direction": "非富勒烯受体",
+      "title": "Design Principles and Top Non-Fullerene Acceptor Candidates for Organic Photovoltaics",
+      "journal": "Joule",
+      "first_author": "Steven A. Lopez",
+      "first_published": "2017-10-30",
+      "year": 2017,
+      "study_type": "分子库高通量计算筛选",
+      "tools": [
+        "Harvard Clean Energy Project",
+        "World Community Grid"
+      ],
+      "tool_evidence": "来源已列出具名工具或数据资源",
+      "screening_workflow": "组合 106 个常见结构单元生成非富勒烯受体库。用 DFT 和高斯过程校正前线轨道能，按相对参考供体的能级偏移排序，选优后用 TD-DFT。",
+      "reported_results": "筛选超过 51,000 个非富勒烯受体候选。论文给出匹配参考聚合物供体的优选受体。",
+      "benchmark_summary": "参考供体为 PCDTBT。最佳受体的逐分子标识和能级待从全文核对。",
+      "evidence_level": "摘要",
+      "source_location": "Joule 原论文摘要",
+      "evidence_url": "https://doi.org/10.1016/j.joule.2017.10.006",
+      "bibliography_record": "https://openalex.org/W2765398234",
+      "journal_scope": "综合与领域旗舰选集",
+      "crossref_url": "https://api.crossref.org/works/10.1016/j.joule.2017.10.006",
+      "issue_publication": "2017-12",
+      "data_resources": [],
+      "context_sources": [],
+      "local_files": [],
+      "sentinel_ids": [
+        "S011"
+      ]
+    },
+    {
+      "id": "D05-01",
+      "doi": "10.1103/physrevlett.115.205901",
+      "doi_url": "https://doi.org/10.1103/physrevlett.115.205901",
+      "domain_id": "D05",
+      "domain": "热输运与热电",
+      "direction_id": "D05.01",
+      "direction": "低晶格热导率",
+      "title": "Prediction of Low-Thermal-Conductivity Compounds with First-Principles Anharmonic Lattice-Dynamics Calculations and Bayesian Optimization",
+      "journal": "Physical Review Letters",
+      "first_author": "Atsuto Seko",
+      "first_published": "2015-11-10",
+      "year": 2015,
+      "study_type": "贝叶斯优化筛选",
+      "tools": [
+        "VASP",
+        "Materials Project",
+        "AFLOWLIB"
+      ],
+      "tool_evidence": "来源已列出具名工具或数据资源",
+      "screening_workflow": "用 101 种材料的第一性原理非谐晶格动力学结果初始化。对 54,779 种化合物做基于克里金模型的贝叶斯搜索。",
+      "reported_results": "发现 221 个预测低晶格热导材料。其中两个低热导候选的带隙小于 1 eV。",
+      "benchmark_summary": "岩盐 PbSe 和 PbTe 是作者用于检查贝叶斯搜索能否找回的低热导已知例。",
+      "evidence_level": "作者稿",
+      "source_location": "摘要、搜索示例",
+      "evidence_url": "https://arxiv.org/abs/1506.06439",
+      "bibliography_record": "https://openalex.org/W1678620623",
+      "journal_scope": "综合与领域旗舰选集",
+      "crossref_url": "https://api.crossref.org/works/10.1103/physrevlett.115.205901",
+      "issue_publication": null,
+      "data_resources": [],
+      "context_sources": [],
+      "local_files": [],
+      "sentinel_ids": [
+        "S012",
+        "S013"
+      ]
+    },
+    {
+      "id": "D05-02",
+      "doi": "10.1103/physrevx.4.011019",
+      "doi_url": "https://doi.org/10.1103/physrevx.4.011019",
+      "domain_id": "D05",
+      "domain": "热输运与热电",
+      "direction_id": "D05.02",
+      "direction": "半霍斯勒热电",
+      "title": "Finding Unprecedentedly Low-Thermal-Conductivity Half-Heusler Semiconductors via High-Throughput Materials Modeling",
+      "journal": "Physical Review X",
+      "first_author": "Jesús Carrete",
+      "first_published": "2014-02-19",
+      "year": 2014,
+      "study_type": "高通量 DFT 与模型筛选",
+      "tools": [
+        "AFLOW",
+        "AFLOWLIB",
+        "VASP",
+        "ICSD"
+      ],
+      "tool_evidence": "来源已列出具名工具或数据资源",
+      "screening_workflow": "查找半霍斯勒条目，按机械稳定及半导体筛选。结合第一性原理声子输运、低成本模型和随机森林估计热导范围。",
+      "reported_results": "从约 79,000 个半霍斯勒组合筛得 450 个机械稳定的半导体。与竞争相比较后报告 75 个热力学稳定条目。",
+      "benchmark_summary": "CoSbZr 是显式非谐声子输运对照。论文计算晶格热导率为 25.0 W/(m·K)。",
+      "evidence_level": "全文",
+      "source_location": "§ II A–B、图 2",
+      "evidence_url": "https://link.aps.org/doi/10.1103/PhysRevX.4.011019",
+      "bibliography_record": "https://openalex.org/W2064814369",
+      "journal_scope": "综合与领域旗舰选集",
+      "crossref_url": "https://api.crossref.org/works/10.1103/physrevx.4.011019",
+      "issue_publication": null,
+      "data_resources": [],
+      "context_sources": [],
+      "local_files": [],
+      "sentinel_ids": [
+        "S052"
+      ]
+    },
+    {
+      "id": "D05-03",
+      "doi": "10.1103/physrevb.91.094306",
+      "doi_url": "https://doi.org/10.1103/physrevb.91.094306",
+      "domain_id": "D05",
+      "domain": "热输运与热电",
+      "direction_id": "D05.03",
+      "direction": "声子寿命与散射",
+      "title": "Distributions of phonon lifetimes in Brillouin zones",
+      "journal": "Physical Review B",
+      "first_author": "Atsushi Togo",
+      "first_published": "2015-03-20",
+      "year": 2015,
+      "study_type": "计算方法基准",
+      "tools": [
+        "VASP",
+        "Phono3py"
+      ],
+      "tool_evidence": "来源已列出具名工具或数据资源",
+      "screening_workflow": "取闪锌矿和纤锌矿材料，做二阶/三阶力常数计算，对比声子寿命与线性化 BTE 热导。",
+      "reported_results": "覆盖 33 种材料。该文为热输运方法和跨晶型基准。",
+      "benchmark_summary": "GaN 的闪锌矿和纤锌矿是论文用于比较结构与热导的同组成对照。",
+      "evidence_level": "作者稿",
+      "source_location": "摘要、计算方法",
+      "evidence_url": "https://arxiv.org/abs/1501.00691",
+      "bibliography_record": "https://openalex.org/W1754932684",
+      "journal_scope": "领域方法与数据补充",
+      "crossref_url": "https://api.crossref.org/works/10.1103/physrevb.91.094306",
+      "issue_publication": null,
+      "data_resources": [],
+      "context_sources": [],
+      "local_files": [],
+      "sentinel_ids": [
+        "S053"
+      ]
+    },
+    {
+      "id": "D06-01",
+      "doi": "10.1126/sciadv.1602241",
+      "doi_url": "https://doi.org/10.1126/sciadv.1602241",
+      "domain_id": "D06",
+      "domain": "磁性与自旋电子",
+      "direction_id": "D06.01",
+      "direction": "Heusler 磁体",
+      "title": "Accelerated discovery of new magnets in the Heusler alloy family",
+      "journal": "Science Advances",
+      "first_author": "Stefano Sanvito",
+      "first_published": "2017-04-07",
+      "year": 2017,
+      "study_type": "计算与实验筛选",
+      "tools": [
+        "VASP"
+      ],
+      "tool_evidence": "来源已列出具名工具或数据资源",
+      "screening_workflow": "建 Heusler 原型库，筛磁有序，以竞争相凸包判稳定。用约 60 种已知化合物标定磁有序温度，再合成候选。",
+      "reported_results": "总库含 236,115 原型。纯过渡金属子集 36,540 个原型中有 248 个稳定，20 个稳定且有磁性。实验得到两个新磁体。",
+      "benchmark_summary": "Co₂MnTi 与 Mn₂PtPd 为合成验证例。前者外推 T꜀ 约 900 K，后者约 320 K 出现磁转变。两种另选候选分解。",
+      "evidence_level": "全文",
+      "source_location": "摘要、Results、Methods",
+      "evidence_url": "https://pmc.ncbi.nlm.nih.gov/articles/PMC5392031/",
+      "bibliography_record": "https://openalex.org/W2606478829",
+      "journal_scope": "综合与领域旗舰选集",
+      "crossref_url": "https://api.crossref.org/works/10.1126/sciadv.1602241",
+      "issue_publication": "2017-04-07",
+      "data_resources": [],
+      "context_sources": [],
+      "local_files": [],
+      "sentinel_ids": [
+        "S014",
+        "S015"
+      ]
+    },
+    {
+      "id": "D06-02",
+      "doi": "10.1038/s41524-020-00428-x",
+      "doi_url": "https://doi.org/10.1038/s41524-020-00428-x",
+      "domain_id": "D06",
+      "domain": "磁性与自旋电子",
+      "direction_id": "D06.02",
+      "direction": "二维磁有序",
+      "title": "High-throughput computational screening for two-dimensional magnetic materials based on experimental databases of three-dimensional compounds",
+      "journal": "npj Computational Materials",
+      "first_author": "Daniele Torelli",
+      "first_published": "2020-10-21",
+      "year": 2020,
+      "study_type": "二维磁性筛选",
+      "tools": [
+        "GPAW",
+        "ICSD",
+        "COD"
+      ],
+      "tool_evidence": "来源已列出具名工具或数据资源",
+      "screening_workflow": "体相去重后用几何 2D 分值筛，弛豫单层。比较 FM/AFM 和面内/面外 SOC 能量并映射到自旋模型，估算 T꜀。",
+      "reported_results": "651 个单层候选中得到 85 个 FM、61 个 AFM。论文报告 10 个新潜在可剥离铁磁体。",
+      "benchmark_summary": "CrI₃、CrBr₃ 为面外易轴铁磁正对照。CrGeTe₃ 在该计算模型中为自旋波隙非正的对照。MnPS₃ 为 AFM 分支。",
+      "evidence_level": "本地作者稿",
+      "source_location": "图 1、表 I、表 V–VII",
+      "evidence_url": "https://arxiv.org/abs/2004.14460",
+      "bibliography_record": "https://openalex.org/W3022443930",
+      "journal_scope": "领域方法与数据补充",
+      "crossref_url": "https://api.crossref.org/works/10.1038/s41524-020-00428-x",
+      "issue_publication": null,
+      "data_resources": [],
+      "context_sources": [],
+      "local_files": [
+        "hts-literature/papers/Torelli-2020-2D-magnetic-screening-arXiv.pdf"
+      ],
+      "sentinel_ids": [
+        "S016",
+        "S017",
+        "S018",
+        "S019",
+        "S020"
+      ]
+    },
+    {
+      "id": "D06-03",
+      "doi": "10.1038/s41524-019-0199-7",
+      "doi_url": "https://doi.org/10.1038/s41524-019-0199-7",
+      "domain_id": "D06",
+      "domain": "磁性与自旋电子",
+      "direction_id": "D06.03",
+      "direction": "体相共线磁序",
+      "title": "High-throughput prediction of the ground-state collinear magnetic order of inorganic materials using Density Functional Theory",
+      "journal": "npj Computational Materials",
+      "first_author": "Matthew K. Horton",
+      "first_published": "2019-06-06",
+      "year": 2019,
+      "study_type": "磁序工作流基准",
+      "tools": [
+        "VASP",
+        "atomate",
+        "pymatgen",
+        "MAGNDATA",
+        "Materials Project"
+      ],
+      "tool_evidence": "来源已列出具名工具或数据资源",
+      "screening_workflow": "从 MAGNDATA 选取有序且共线的实验结构，按对称性枚举 FM、AFM 和亚铁磁构型。基准的排序软上限为 8 个构型，硬上限 16 个。运行 DFT+U 并比较能量和磁序。",
+      "reported_results": "在 64 个已知材料、500 余个构型中，95% 正确预测非铁磁基态，超过 60% 精确恢复实验磁序。",
+      "benchmark_summary": "NiO 等岩盐反铁磁材料属于实验已知基准。按表 1 比较磁序、原子磁矩和能差。",
+      "evidence_level": "全文",
+      "source_location": "Results / Benchmark data set、表 1、图 3–4、Methods",
+      "evidence_url": "https://www.nature.com/articles/s41524-019-0199-7",
+      "bibliography_record": "https://openalex.org/W2949074671",
+      "journal_scope": "领域方法与数据补充",
+      "crossref_url": "https://api.crossref.org/works/10.1038/s41524-019-0199-7",
+      "issue_publication": null,
+      "data_resources": [
+        {
+          "label": "论文补充材料",
+          "url": "https://static-content.springer.com/esm/art%3A10.1038%2Fs41524-019-0199-7/MediaObjects/41524_2019_199_MOESM1_ESM.pdf"
+        }
+      ],
+      "context_sources": [],
+      "local_files": [],
+      "sentinel_ids": [
+        "S054"
+      ]
+    },
+    {
+      "id": "D07-01",
+      "doi": "10.1103/physrevb.97.024115",
+      "doi_url": "https://doi.org/10.1103/physrevb.97.024115",
+      "domain_id": "D07",
+      "domain": "铁电与压电",
+      "direction_id": "D07.01",
+      "direction": "体相软模与极性畸变",
+      "title": "High-throughput first-principles search for new ferroelectrics",
+      "journal": "Physical Review B",
+      "first_author": "Kevin F. Garrity",
+      "first_published": "2018-01-31",
+      "year": 2018,
+      "study_type": "软模及结构对筛选",
+      "tools": [
+        "Quantum ESPRESSO",
+        "pymatgen",
+        "GBRV"
+      ],
+      "tool_evidence": "来源已列出具名工具或数据资源",
+      "screening_workflow": "双入口。对高对称相做 Γ 点软模并冻结扰动，或从极性相找高对称参考相。弛豫、比较能量与绝缘性，再算 Berry 相位极化。",
+      "reported_results": "267 种材料的 Γ 筛选中有 90 种不稳定。两条路线合计报告 16 个铁电候选。",
+      "benchmark_summary": "BaBi₂Ta₂O₉ 为已知铁电重发现，SrNb₆O₁₆ 提供可翻转分量基准。",
+      "evidence_level": "本地作者稿",
+      "source_location": "PDF 第 2–3 页、表 I",
+      "evidence_url": "https://arxiv.org/abs/1610.04279",
+      "bibliography_record": "https://openalex.org/W2534542233",
+      "journal_scope": "领域方法与数据补充",
+      "crossref_url": "https://api.crossref.org/works/10.1103/physrevb.97.024115",
+      "issue_publication": null,
+      "data_resources": [],
+      "context_sources": [],
+      "local_files": [
+        "hts-literature/papers/Garrity-2018-ferroelectric-search-arXiv.pdf"
+      ],
+      "sentinel_ids": [
+        "S021",
+        "S022",
+        "S023"
+      ]
+    },
+    {
+      "id": "D07-02",
+      "doi": "10.1038/s41597-020-0407-9",
+      "doi_url": "https://doi.org/10.1038/s41597-020-0407-9",
+      "domain_id": "D07",
+      "domain": "铁电与压电",
+      "direction_id": "D07.02",
+      "direction": "结构对与 Berry 相位",
+      "title": "An automatically curated first-principles database of ferroelectrics",
+      "journal": "Scientific Data",
+      "first_author": "Tess Smidt",
+      "first_published": "2020-03-03",
+      "year": 2020,
+      "study_type": "结构对 DFT 筛选",
+      "tools": [
+        "VASP",
+        "pymatgen",
+        "spglib",
+        "Bilbao Structure Relations",
+        "FireWorks",
+        "atomate",
+        "Materials Project"
+      ],
+      "tool_evidence": "来源已列出具名工具或数据资源",
+      "screening_workflow": "从 Materials Project 构建同组成极性和非极性结构对。验证连续路径并弛豫端点。对端点与 8 个线性插值点检查绝缘性、极化分支和能量曲线。带隙低于 10 meV 的路径中止。",
+      "reported_results": "约 67,000 个结构得到 413 条连续路径。255 条完成，200 条通过质量检查，包括 126 个新候选。",
+      "benchmark_summary": "BaTiO₃、PbTiO₃、LiNbO₃ 可验极化。BiFeO₃ #90 可验金属路径拦截。",
+      "evidence_level": "本地全文及作者数据",
+      "source_location": "表 1、Methods、Technical Validation",
+      "evidence_url": "https://www.nature.com/articles/s41597-020-0407-9",
+      "bibliography_record": "https://openalex.org/W3010383729",
+      "journal_scope": "领域方法与数据补充",
+      "crossref_url": "https://api.crossref.org/works/10.1038/s41597-020-0407-9",
+      "issue_publication": null,
+      "data_resources": [
+        {
+          "label": "作者结构对和 VASP 工作流归档",
+          "url": "https://doi.org/10.6084/m9.figshare.6025634.v4"
+        }
+      ],
+      "context_sources": [],
+      "local_files": [
+        "hts-literature/papers/Smidt-2020-ferroelectric-database.pdf",
+        "hts-literature/data/smidt2020_reference_cases.json",
+        "hts-literature/data/smidt2020_endpoints/"
+      ],
+      "sentinel_ids": [
+        "S024",
+        "S025",
+        "S026",
+        "S027"
+      ]
+    },
+    {
+      "id": "D07-03",
+      "doi": "10.1038/s41524-023-00999-5",
+      "doi_url": "https://doi.org/10.1038/s41524-023-00999-5",
+      "domain_id": "D07",
+      "domain": "铁电与压电",
+      "direction_id": "D07.03",
+      "direction": "二维铁电",
+      "title": "Two-dimensional ferroelectrics from high throughput computational screening",
+      "journal": "npj Computational Materials",
+      "first_author": "Mads Kruse",
+      "first_published": "2023-03-29",
+      "year": 2023,
+      "study_type": "二维铁电 DFT 筛选",
+      "tools": [
+        "GPAW",
+        "C2DB"
+      ],
+      "tool_evidence": "来源已列出具名工具或数据资源",
+      "screening_workflow": "从 C2DB 热释电候选寻找对称相关的可翻转结构，计算极化与结构路径性质。",
+      "reported_results": "252 个候选中识别 63 个二维铁电体，其中面内 49 个、面外 8 个、耦合 6 个。",
+      "benchmark_summary": "SnSe 属已知二维铁电对照。VAgP₂Se₆ 是论文分析的磁电耦合候选。",
+      "evidence_level": "作者稿",
+      "source_location": "摘要、Results、Methods",
+      "evidence_url": "https://arxiv.org/abs/2209.13911",
+      "bibliography_record": "https://openalex.org/W4361294960",
+      "journal_scope": "领域方法与数据补充",
+      "crossref_url": "https://api.crossref.org/works/10.1038/s41524-023-00999-5",
+      "issue_publication": null,
+      "data_resources": [],
+      "context_sources": [],
+      "local_files": [],
+      "sentinel_ids": [
+        "S028",
+        "S029"
+      ]
+    },
+    {
+      "id": "D08-01",
+      "doi": "10.1038/s41586-019-0944-6",
+      "doi_url": "https://doi.org/10.1038/s41586-019-0944-6",
+      "domain_id": "D08",
+      "domain": "超导与拓扑量子材料",
+      "direction_id": "D08.01",
+      "direction": "拓扑量子化学目录",
+      "title": "Catalogue of topological electronic materials",
+      "journal": "Nature",
+      "first_author": "Tiantian Zhang",
+      "first_published": "2019-02-27",
+      "year": 2019,
+      "study_type": "拓扑材料目录",
+      "tools": [
+        "VASP",
+        "ICSD",
+        "Materials Project"
+      ],
+      "tool_evidence": "来源已列出具名工具或数据资源",
+      "screening_workflow": "对非磁性无机晶体进行含 SOC 能带计算，提取高对称点表象，按对称指标和能带判据分类。",
+      "reported_results": "论文识别 8,056 个具有拓扑特征的材料条目。不同版本或重复结构的统计应跟原目录口径。",
+      "benchmark_summary": "NaCuO 是论文给出的非中心对称拓扑绝缘体计算例。",
+      "evidence_level": "作者稿",
+      "source_location": "摘要、方法",
+      "evidence_url": "https://arxiv.org/abs/1807.08756",
+      "bibliography_record": "https://openalex.org/W2884871106",
+      "journal_scope": "综合与领域旗舰选集",
+      "crossref_url": "https://api.crossref.org/works/10.1038/s41586-019-0944-6",
+      "issue_publication": "2019-02",
+      "data_resources": [
+        {
+          "label": "作者 Materiae 目录",
+          "url": "http://materiae.iphy.ac.cn/"
+        }
+      ],
+      "context_sources": [],
+      "local_files": [],
+      "sentinel_ids": [
+        "S055"
+      ]
+    },
+    {
+      "id": "D08-02",
+      "doi": "10.1038/s41586-019-0954-4",
+      "doi_url": "https://doi.org/10.1038/s41586-019-0954-4",
+      "domain_id": "D08",
+      "domain": "超导与拓扑量子材料",
+      "direction_id": "D08.02",
+      "direction": "高质量拓扑材料",
+      "title": "A complete catalogue of high-quality topological materials",
+      "journal": "Nature",
+      "first_author": "Maia G. Vergniory",
+      "first_published": "2019-02-27",
+      "year": 2019,
+      "study_type": "拓扑量子化学筛选",
+      "tools": [
+        "VASP",
+        "VASP2Trace",
+        "Bilbao Crystallographic Server",
+        "ICSD"
+      ],
+      "tool_evidence": "来源已列出具名工具或数据资源",
+      "screening_workflow": "对化学计量明确的结构算能带与高对称点字符，求基本能带表象分解，筛拓扑绝缘体与半金属。",
+      "reported_results": "26,938 个化学计量条目中报告 3,307 个拓扑绝缘体、4,078 个拓扑半金属。",
+      "benchmark_summary": "Bi₂Se₃ 是作者编目的已知拓扑绝缘体。ICSD 20385 可用于验证归类。",
+      "evidence_level": "作者稿",
+      "source_location": "摘要、Methods",
+      "evidence_url": "https://arxiv.org/abs/1807.10271",
+      "bibliography_record": "https://openalex.org/W2916332658",
+      "journal_scope": "综合与领域旗舰选集",
+      "crossref_url": "https://api.crossref.org/works/10.1038/s41586-019-0954-4",
+      "issue_publication": "2019-02",
+      "data_resources": [
+        {
+          "label": "Bilbao 拓扑材料查询",
+          "url": "https://www.cryst.ehu.es/cryst/checktopologicalmat"
+        }
+      ],
+      "context_sources": [],
+      "local_files": [],
+      "sentinel_ids": [
+        "S056"
+      ]
+    },
+    {
+      "id": "D08-03",
+      "doi": "10.1002/adma.202307085",
+      "doi_url": "https://doi.org/10.1002/adma.202307085",
+      "domain_id": "D08",
+      "domain": "超导与拓扑量子材料",
+      "direction_id": "D08.03",
+      "direction": "常压常规超导",
+      "title": "Sampling the Materials Space for Conventional Superconducting Compounds",
+      "journal": "Advanced Materials",
+      "first_author": "Tiago F. T. Cerqueira",
+      "first_published": "2023-12-02",
+      "year": 2024,
+      "study_type": "机器学习与 DFPT 筛选",
+      "tools": [
+        "Quantum ESPRESSO",
+        "MODNet",
+        "ALIGNN",
+        "PseudoDojo"
+      ],
+      "tool_evidence": "来源已列出具名工具或数据资源",
+      "screening_workflow": "约 7,000 组电子–声子计算建训练集。用模型筛约 20 万个金属，再对预测 T꜀ 超过 5 K 的候选做 DFPT。",
+      "reported_results": "找出 541 个计算 T꜀ 超过 10 K 的候选。三方 LiMoN₂ 的预测 T꜀ 高于 38 K。",
+      "benchmark_summary": "MgB₂ 是已知常规超导参照。LiMoN₂ 是预测例。",
+      "evidence_level": "作者稿",
+      "source_location": "摘要、计算方法、模型比较",
+      "evidence_url": "https://arxiv.org/abs/2307.10728",
+      "bibliography_record": "https://openalex.org/W4388845378",
+      "journal_scope": "综合与领域旗舰选集",
+      "crossref_url": "https://api.crossref.org/works/10.1002/adma.202307085",
+      "issue_publication": "2024-01",
+      "data_resources": [],
+      "context_sources": [],
+      "local_files": [],
+      "sentinel_ids": [
+        "S030",
+        "S031"
+      ]
+    },
+    {
+      "id": "D09-01",
+      "doi": "10.1039/c6ee02697d",
+      "doi_url": "https://doi.org/10.1039/c6ee02697d",
+      "domain_id": "D09",
+      "domain": "电池与离子输运",
+      "direction_id": "D09.01",
+      "direction": "锂离子导体初筛",
+      "title": "Holistic computational structure screening of more than 12 000 candidates for solid lithium-ion conductor materials",
+      "journal": "Energy & Environmental Science",
+      "first_author": "Austin D. Sendek",
+      "first_published": "2017",
+      "year": 2017,
+      "study_type": "结构描述符初筛",
+      "tools": [
+        "Materials Project"
+      ],
+      "tool_evidence": "来源已列出具名工具或数据资源",
+      "screening_workflow": "从超过 12,000 个含锂候选做带隙、稳定性与组成筛选，再用锂局部环境的结构描述符和逻辑回归初选。",
+      "reported_results": "后续论文记录 317 个预筛条目、21 个预测快导体。",
+      "benchmark_summary": "LiCl 是关联论文明确记录的低电导假阳性。",
+      "evidence_level": "摘要及关联论文",
+      "source_location": "原论文题名及摘要。初筛数量见 Sendek 2019 引述。",
+      "evidence_url": "https://doi.org/10.1039/c6ee02697d",
+      "bibliography_record": "https://openalex.org/W2559612475",
+      "journal_scope": "综合与领域旗舰选集",
+      "crossref_url": "https://api.crossref.org/works/10.1039/c6ee02697d",
+      "issue_publication": null,
+      "data_resources": [],
+      "context_sources": [
+        {
+          "label": "后续论文与 LiCl 转引基准",
+          "url": "https://arxiv.org/abs/1808.02470"
+        }
+      ],
+      "local_files": [],
+      "sentinel_ids": [
+        "S032"
+      ]
+    },
+    {
+      "id": "D09-02",
+      "doi": "10.1021/acs.chemmater.8b03272",
+      "doi_url": "https://doi.org/10.1021/acs.chemmater.8b03272",
+      "domain_id": "D09",
+      "domain": "电池与离子输运",
+      "direction_id": "D09.02",
+      "direction": "室温离子电导率",
+      "title": "Machine Learning-Assisted Discovery of Solid Li-Ion Conducting Materials",
+      "journal": "Chemistry of Materials",
+      "first_author": "Austin D. Sendek",
+      "first_published": "2018-11-21",
+      "year": 2019,
+      "study_type": "机器学习与 AIMD 筛选",
+      "tools": [
+        "Materials Project",
+        "VASP",
+        "pymatgen"
+      ],
+      "tool_evidence": "来源已列出具名工具或数据资源",
+      "screening_workflow": "从合格母池做模型和随机选样。给超胞引入 Li 空位并做多温 AIMD，检查熔化及 MSD，外推 293 K 电导。",
+      "reported_results": "论文报告机器学习选样命中快导体的概率是随机选样的 2.7 倍。Li₅B₇S₁₃ 的预测室温电导为 120 mS/cm。",
+      "benchmark_summary": "Li₅B₇S₁₃、Li₂B₂S₅ 为预测正例。BaLiBS₃ 为初筛假阳性。",
+      "evidence_level": "本地作者稿及补充材料",
+      "source_location": "作者稿表 1、Methods、补充表 S1",
+      "evidence_url": "https://arxiv.org/abs/1808.02470",
+      "bibliography_record": "https://openalex.org/W2901005646",
+      "journal_scope": "领域方法与数据补充",
+      "crossref_url": "https://api.crossref.org/works/10.1021/acs.chemmater.8b03272",
+      "issue_publication": "2019-01-22",
+      "data_resources": [],
+      "context_sources": [],
+      "local_files": [
+        "hts-literature/papers/Sendek-2019-lithium-ion-screening-arXiv.pdf",
+        "hts-literature/papers/Sendek-2019-supporting-information.pdf"
+      ],
+      "sentinel_ids": [
+        "S033",
+        "S034",
+        "S035",
+        "S036"
+      ]
+    },
+    {
+      "id": "D09-03",
+      "doi": "10.1039/c9ee02457c",
+      "doi_url": "https://doi.org/10.1039/c9ee02457c",
+      "domain_id": "D09",
+      "domain": "电池与离子输运",
+      "direction_id": "D09.03",
+      "direction": "离子迁移与势垒",
+      "title": "High-throughput computational screening for solid-state Li-ion conductors",
+      "journal": "Energy & Environmental Science",
+      "first_author": "Leonid Kahle",
+      "first_published": "2020",
+      "year": 2020,
+      "study_type": "分层离子输运筛选",
+      "tools": [
+        "Quantum ESPRESSO",
+        "pymatgen",
+        "AiiDA",
+        "ICSD",
+        "COD"
+      ],
+      "tool_evidence": "来源已列出具名工具或数据资源",
+      "screening_workflow": "约 1,400 个含锂结构去重和电子绝缘筛选，以从第一性原理力拟合的 pinball 模型做低成本扩散筛，选优后做第一性原理 MD。",
+      "reported_results": "约 900 个在 DFT 下绝缘，约 130 个用于第一性原理复核，最优 78 个扩展计算。",
+      "benchmark_summary": "Li₁₀GeP₂S₁₂ 是已知快离子导体。论文图 5 提供 750 K 的 MSD 对照。",
+      "evidence_level": "作者稿",
+      "source_location": "摘要、Methods、图 5",
+      "evidence_url": "https://arxiv.org/abs/1909.00623",
+      "bibliography_record": "https://openalex.org/W2971885271",
+      "journal_scope": "综合与领域旗舰选集",
+      "crossref_url": "https://api.crossref.org/works/10.1039/c9ee02457c",
+      "issue_publication": null,
+      "data_resources": [],
+      "context_sources": [],
+      "local_files": [],
+      "sentinel_ids": [
+        "S037"
+      ]
+    },
+    {
+      "id": "D10-01",
+      "doi": "10.1021/acscatal.5c02247",
+      "doi_url": "https://doi.org/10.1021/acscatal.5c02247",
+      "domain_id": "D10",
+      "domain": "催化与电催化",
+      "direction_id": "D10.01",
+      "direction": "酸性析氧",
+      "title": "A General Machine-Learning Framework for High-Throughput Screening for Stable and Efficient RuO2-Based Acidic Oxygen Evolution Reaction Catalysts",
+      "journal": "ACS Catalysis",
+      "first_author": "Zhe Shang",
+      "first_published": "2025-07-14",
+      "year": 2025,
+      "study_type": "酸性 OER 候选筛选",
+      "tools": [
+        "VASP",
+        "scikit-learn"
+      ],
+      "tool_evidence": "来源已列出具名工具或数据资源",
+      "screening_workflow": "构造 RuO₂ 单掺至三掺结构，训练吸附能与稳定性代理。按活性及稳定性筛选，复核重点结构。",
+      "reported_results": "期刊摘要报告 OH、O、OOH 吸附能 MAE 为 0.074、0.142、0.082 eV，给出三个优选掺杂结构。",
+      "benchmark_summary": "RuO₂ 为基底。Ru₄₁Zn₇O₉₆ 是论文预测优选，实验未在该摘要证实。",
+      "evidence_level": "作者预印本及期刊摘要",
+      "source_location": "期刊摘要、预印本计算方法",
+      "evidence_url": "https://www.researchsquare.com/article/rs-5347326",
+      "bibliography_record": "https://openalex.org/W4412403632",
+      "journal_scope": "综合与领域旗舰选集",
+      "crossref_url": "https://api.crossref.org/works/10.1021/acscatal.5c02247",
+      "issue_publication": "2025-08-01",
+      "data_resources": [],
+      "context_sources": [],
+      "local_files": [],
+      "sentinel_ids": [
+        "S038",
+        "S039"
+      ]
+    },
+    {
+      "id": "D10-02",
+      "doi": "10.1038/s41467-023-37929-4",
+      "doi_url": "https://doi.org/10.1038/s41467-023-37929-4",
+      "domain_id": "D10",
+      "domain": "催化与电催化",
+      "direction_id": "D10.02",
+      "direction": "CO₂ 电还原",
+      "title": "The importance of a charge transfer descriptor for screening potential CO2 reduction electrocatalysts",
+      "journal": "Nature Communications",
+      "first_author": "Stefan Ringe",
+      "first_published": "2023-05-05",
+      "year": 2023,
+      "study_type": "筛选描述符研究",
+      "tools": [
+        "Quantum ESPRESSO",
+        "ASE",
+        "CatKit",
+        "pymatgen",
+        "Environ"
+      ],
+      "tool_evidence": "来源已列出具名工具或数据资源",
+      "screening_workflow": "生成金属表面，计算吸附和溶剂环境下反应能，加入零电荷电势作为描述符，比较 CO₂ 还原选择性。",
+      "reported_results": "发现零电荷电势可解释单纯吸附能标度遗漏的选择性变化。属于筛选方法参考。",
+      "benchmark_summary": "Cu 单晶晶面选择性用于对照。作者用零电荷电势解释乙烯相对甲烷的产物趋势。",
+      "evidence_level": "全文",
+      "source_location": "摘要、Methods",
+      "evidence_url": "https://pmc.ncbi.nlm.nih.gov/articles/PMC10162986/",
+      "bibliography_record": "https://openalex.org/W4372335604",
+      "journal_scope": "综合与领域旗舰选集",
+      "crossref_url": "https://api.crossref.org/works/10.1038/s41467-023-37929-4",
+      "issue_publication": null,
+      "data_resources": [
+        {
+          "label": "论文 Source Data 与补充材料",
+          "url": "https://www.nature.com/articles/s41467-023-37929-4"
+        }
+      ],
+      "context_sources": [],
+      "local_files": [],
+      "sentinel_ids": [
+        "S061"
+      ]
+    },
+    {
+      "id": "D10-03",
+      "doi": "10.1038/s41524-021-00514-8",
+      "doi_url": "https://doi.org/10.1038/s41524-021-00514-8",
+      "domain_id": "D10",
+      "domain": "催化与电催化",
+      "direction_id": "D10.03",
+      "direction": "析氢",
+      "title": "Computational high-throughput screening of alloy nanoclusters for electrocatalytic hydrogen evolution",
+      "journal": "npj Computational Materials",
+      "first_author": "Xinnan Mao",
+      "first_published": "2021-04-06",
+      "year": 2021,
+      "study_type": "团簇 DFT 筛选",
+      "tools": [
+        "VASP",
+        "TensorFlow"
+      ],
+      "tool_evidence": "来源已列出具名工具或数据资源",
+      "screening_workflow": "枚举并优化 55 原子的 Cu–Co、Cu–Ni、Cu–Ru 和 Cu–Rh 团簇。用 VASP 的 PBE/PAW 与 D3 评估结构和吸附。以表面位点配位数及邻近原子的 Bader 电荷训练 TensorFlow 模型，以氢吸附自由能比较析氢活性。",
+      "reported_results": "筛选 7,924 个候选。核壳 Cu–Ni 团簇是作者的优选计算候选。",
+      "benchmark_summary": "核壳 Cu–Ni 为计算优选。补充表 S1 给出 Cu₃₃Ni₂₂ 的比较结构，也可用纯 Cu₅₅ 检查位点分析。",
+      "evidence_level": "全文及补充材料",
+      "source_location": "摘要、Results、Methods、补充图 S2、表 S1",
+      "evidence_url": "https://www.nature.com/articles/s41524-021-00514-8",
+      "bibliography_record": "https://openalex.org/W3151914700",
+      "journal_scope": "领域方法与数据补充",
+      "crossref_url": "https://api.crossref.org/works/10.1038/s41524-021-00514-8",
+      "issue_publication": null,
+      "data_resources": [
+        {
+          "label": "团簇结构与能量补充材料",
+          "url": "https://static-content.springer.com/esm/art%3A10.1038%2Fs41524-021-00514-8/MediaObjects/41524_2021_514_MOESM1_ESM.pdf"
+        }
+      ],
+      "context_sources": [],
+      "local_files": [],
+      "sentinel_ids": [
+        "S040",
+        "S060"
+      ]
+    },
+    {
+      "id": "D11-01",
+      "doi": "10.1038/s41586-019-1798-7",
+      "doi_url": "https://doi.org/10.1038/s41586-019-1798-7",
+      "domain_id": "D11",
+      "domain": "多孔材料与分离",
+      "direction_id": "D11.01",
+      "direction": "湿烟气 CO₂ 捕集",
+      "title": "Data-driven design of metal–organic frameworks for wet flue gas CO2 capture",
+      "journal": "Nature",
+      "first_author": "Peter G. Boyd",
+      "first_published": "2019-12-11",
+      "year": 2019,
+      "study_type": "孔材料模拟与验证",
+      "tools": [
+        "FA3PS",
+        "ABSL",
+        "mcqd_api",
+        "Materials Cloud",
+        "ToBaCCo",
+        "adsorbaphore"
+      ],
+      "tool_evidence": "来源已列出具名工具或数据资源",
+      "screening_workflow": "组合构筑单元构建假想 MOF，做 CO₂ 竞争吸附模拟与位点比较，再对入选材料做湿气穿透等实验。",
+      "reported_results": "筛选 325,000 个假想 MOF。论文合成并测试 Al-PMOF、Al-PyrMOF。",
+      "benchmark_summary": "Al-PMOF 与 Al-PyrMOF 为论文原始验证材料。工况需保留水分压。",
+      "evidence_level": "作者稿",
+      "source_location": "Results、Methods、Code availability",
+      "evidence_url": "https://doi.org/10.1038/s41586-019-1798-7",
+      "bibliography_record": "https://openalex.org/W2992843173",
+      "journal_scope": "综合与领域旗舰选集",
+      "crossref_url": "https://api.crossref.org/works/10.1038/s41586-019-1798-7",
+      "issue_publication": "2019-12-12",
+      "data_resources": [
+        {
+          "label": "模拟结构和吸附数据",
+          "url": "https://doi.org/10.24435/materialscloud:2018.0016/v1"
+        },
+        {
+          "label": "作者结构生成器",
+          "url": "https://github.com/peteboyd/tobascco"
+        }
+      ],
+      "context_sources": [],
+      "local_files": [],
+      "sentinel_ids": [
+        "S041",
+        "S042"
+      ]
+    },
+    {
+      "id": "D11-02",
+      "doi": "10.1038/s41467-019-09365-w",
+      "doi_url": "https://doi.org/10.1038/s41467-019-09365-w",
+      "domain_id": "D11",
+      "domain": "多孔材料与分离",
+      "direction_id": "D11.02",
+      "direction": "储氢",
+      "title": "Exceptional hydrogen storage achieved by screening nearly half a million metal-organic frameworks",
+      "journal": "Nature Communications",
+      "first_author": "Alauddin Ahmed",
+      "first_published": "2019-04-05",
+      "year": 2019,
+      "study_type": "吸附模拟与实验筛选",
+      "tools": [
+        "Zeo++",
+        "Cambridge Structural Database",
+        "CoRE MOF"
+      ],
+      "tool_evidence": "来源已列出具名工具或数据资源",
+      "screening_workflow": "汇集真实及假想 MOF 库。以 Zeo++ 计算孔几何并进行预筛，再用 GCMC 比较 77 K、100→5 bar 的可用体积及质量储氢容量，最后实验验证。",
+      "reported_results": "筛选 493,458 个结构，其中 43,777 个进入 GCMC。实验验证 SNU-70、UMCM-9、PCN-610/NU-100 的容量超过 IRMOF-20。",
+      "benchmark_summary": "IRMOF-20、MOF-5 是作者对比基准。",
+      "evidence_level": "全文",
+      "source_location": "摘要、图 1、Methods",
+      "evidence_url": "https://pmc.ncbi.nlm.nih.gov/articles/PMC6450936/",
+      "bibliography_record": "https://openalex.org/W2925882525",
+      "journal_scope": "综合与领域旗舰选集",
+      "crossref_url": "https://api.crossref.org/works/10.1038/s41467-019-09365-w",
+      "issue_publication": null,
+      "data_resources": [],
+      "context_sources": [],
+      "local_files": [],
+      "sentinel_ids": [
+        "S043",
+        "S044",
+        "S045"
+      ]
+    },
+    {
+      "id": "D11-03",
+      "doi": "10.1038/nchem.1192",
+      "doi_url": "https://doi.org/10.1038/nchem.1192",
+      "domain_id": "D11",
+      "domain": "多孔材料与分离",
+      "direction_id": "D11.03",
+      "direction": "甲烷储存",
+      "title": "Large-scale screening of hypothetical metal–organic frameworks",
+      "journal": "Nature Chemistry",
+      "first_author": "Christopher E. Wilmer",
+      "first_published": "2011-11-06",
+      "year": 2012,
+      "study_type": "假想 MOF 高通量筛选",
+      "tools": [],
+      "tool_evidence": "作者自编结构生成算法及 GCMC 实现。补充材料未定位到可复用的软件名称或版本。",
+      "screening_workflow": "从 102 个来自已知 MOF 的构筑单元生成假想框架。计算孔径分布和表面积，以 GCMC 分级评价甲烷储量，再合成并测试入选结构。",
+      "reported_results": "生成 137,953 个假想 MOF。超过 300 个在当时的比较口径下预测优于已知材料。作者合成甲基化的 NOTT-107 并测量甲烷吸附。",
+      "benchmark_summary": "NOTT-107 为作者实测例。PCN-14 为已知对照，模拟和实验要对齐温度与绝对／过量吸附口径。",
+      "evidence_level": "期刊摘要、图及补充材料",
+      "source_location": "摘要、图 1/4/6、补充材料 S3–S8",
+      "evidence_url": "https://www.nature.com/articles/nchem.1192",
+      "bibliography_record": "https://openalex.org/W2100716186",
+      "journal_scope": "综合与领域旗舰选集",
+      "crossref_url": "https://api.crossref.org/works/10.1038/nchem.1192",
+      "issue_publication": "2012-02",
+      "data_resources": [
+        {
+          "label": "作者补充材料及模拟细节",
+          "url": "https://static-content.springer.com/esm/art%3A10.1038%2Fnchem.1192/MediaObjects/41557_2012_BFnchem1192_MOESM229_ESM.pdf"
+        }
+      ],
+      "context_sources": [],
+      "local_files": [],
+      "sentinel_ids": [
+        "S057",
+        "S058"
+      ]
+    },
+    {
+      "id": "D12-01",
+      "doi": "10.1038/s41560-024-01670-z",
+      "doi_url": "https://doi.org/10.1038/s41560-024-01670-z",
+      "domain_id": "D12",
+      "domain": "聚合物与软材料",
+      "direction_id": "D12.01",
+      "direction": "耐热聚合物介电",
+      "title": "Machine learning-accelerated discovery of heat-resistant polysulfates for electrostatic energy storage",
+      "journal": "Nature Energy",
+      "first_author": "He Li",
+      "first_published": "2024-12-05",
+      "year": 2024,
+      "study_type": "聚合物机器学习与实验筛选",
+      "tools": [
+        "Keras",
+        "RDKit",
+        "SHAP"
+      ],
+      "tool_evidence": "来源已列出具名工具或数据资源",
+      "screening_workflow": "生成聚硫酸酯库。用机器学习预测 Tᵍ、带隙和介电代理并按合成可及性筛选，合成、制膜并测储能性能。",
+      "reported_results": "枚举 49,731 种聚硫酸酯。P6 薄膜在 200 °C、效率至少 90% 时放电能量密度为 6.37 J/cm³。",
+      "benchmark_summary": "传统 PEI 和新材料 P6 是论文性能对照。",
+      "evidence_level": "作者稿",
+      "source_location": "摘要、图 4、Methods",
+      "evidence_url": "https://escholarship.org/content/qt7g36m28k/qt7g36m28k.pdf",
+      "bibliography_record": "https://openalex.org/W4405079708",
+      "journal_scope": "综合与领域旗舰选集",
+      "crossref_url": "https://api.crossref.org/works/10.1038/s41560-024-01670-z",
+      "issue_publication": null,
+      "data_resources": [
+        {
+          "label": "期刊论文与补充材料",
+          "url": "https://www.nature.com/articles/s41560-024-01670-z"
+        }
+      ],
+      "context_sources": [],
+      "local_files": [],
+      "sentinel_ids": [
+        "S046",
+        "S047"
+      ]
+    },
+    {
+      "id": "D12-02",
+      "doi": "10.1038/s41467-024-50413-x",
+      "doi_url": "https://doi.org/10.1038/s41467-024-50413-x",
+      "domain_id": "D12",
+      "domain": "聚合物与软材料",
+      "direction_id": "D12.02",
+      "direction": "聚合物介电储能",
+      "title": "AI-assisted discovery of high-temperature dielectrics for energy storage",
+      "journal": "Nature Communications",
+      "first_author": "Rishi Gurnani",
+      "first_published": "2024-07-19",
+      "year": 2024,
+      "study_type": "聚合物机器学习与实验筛选",
+      "tools": [
+        "polyVERSE",
+        "Polymer Genome",
+        "polyGNN"
+      ],
+      "tool_evidence": "来源已列出具名工具或数据资源",
+      "screening_workflow": "用 AI 生成和筛聚降冰片烯及聚酰亚胺候选，按热稳定和储能指标选优，合成后测高温性能。",
+      "reported_results": "PONB-2Me5Cl 在 200 °C 达 8.3 J/cm³。文中报告在该温度约为商业对照的 11 倍。",
+      "benchmark_summary": "PONB-2Me5Cl 是测试正例，商业聚酰亚胺和 PEI 是上下文对照。",
+      "evidence_level": "全文",
+      "source_location": "摘要、图 2、Results",
+      "evidence_url": "https://pmc.ncbi.nlm.nih.gov/articles/PMC11271506/",
+      "bibliography_record": "https://openalex.org/W4400805295",
+      "journal_scope": "综合与领域旗舰选集",
+      "crossref_url": "https://api.crossref.org/works/10.1038/s41467-024-50413-x",
+      "issue_publication": null,
+      "data_resources": [
+        {
+          "label": "作者生成的聚合物结构库",
+          "url": "https://doi.org/10.5281/zenodo.12570926"
+        },
+        {
+          "label": "模型代码和权重",
+          "url": "https://github.com/Ramprasad-Group/polygnn"
+        }
+      ],
+      "context_sources": [],
+      "local_files": [],
+      "sentinel_ids": [
+        "S048"
+      ]
+    },
+    {
+      "id": "D12-03",
+      "doi": "10.1038/ncomms5845",
+      "doi_url": "https://doi.org/10.1038/ncomms5845",
+      "domain_id": "D12",
+      "domain": "聚合物与软材料",
+      "direction_id": "D12.03",
+      "direction": "全有机聚合物介电",
+      "title": "Rational design of all organic polymer dielectrics",
+      "journal": "Nature Communications",
+      "first_author": "Vinit Sharma",
+      "first_published": "2014-09-17",
+      "year": 2014,
+      "study_type": "聚合物多目标筛选",
+      "tools": [
+        "VASP",
+        "USPEX",
+        "LAMMPS",
+        "Phonopy",
+        "FullProf"
+      ],
+      "tool_evidence": "来源已列出具名工具或数据资源",
+      "screening_workflow": "枚举四单元重复序列。计算一维链的带隙与总介电常数，选出可合成候选。用改造的 USPEX 做三维结构预测，并对聚脲基准做 LAMMPS 熔融淬火建模，随后合成、测光学带隙和介电响应。",
+      "reported_results": "筛选 267 个对称不等价的一维链，合成并测试 3 种聚合物，实测带隙分别为 3.9、4.0、3.1 eV。",
+      "benchmark_summary": "[-NH-CO-NH-C₆H₄-]ₙ 为作者实测基准。压片光学带隙为 3.9 eV，测得相对介电常数约 5.4–5.8。",
+      "evidence_level": "全文",
+      "source_location": "图 1–6、表 1、Methods",
+      "evidence_url": "https://www.nature.com/articles/ncomms5845",
+      "bibliography_record": "https://openalex.org/W2115096312",
+      "journal_scope": "综合与领域旗舰选集",
+      "crossref_url": "https://api.crossref.org/works/10.1038/ncomms5845",
+      "issue_publication": null,
+      "data_resources": [
+        {
+          "label": "作者补充材料",
+          "url": "https://static-content.springer.com/esm/art%3A10.1038%2Fncomms5845/MediaObjects/41467_2014_BFncomms5845_MOESM962_ESM.pdf"
+        }
+      ],
+      "context_sources": [],
+      "local_files": [],
+      "sentinel_ids": [
+        "S059"
+      ]
+    }
+  ],
+  "sentinels": [
+    {
+      "id": "S001",
+      "paper_id": "D01-03",
+      "doi": "10.1038/s41565-017-0035-5",
+      "doi_url": "https://doi.org/10.1038/s41565-017-0035-5",
+      "measurement_doi": "10.1038/s41565-017-0035-5",
+      "domain": "晶体结构与稳定性",
+      "direction_id": "D01.03",
+      "direction": "二维材料可剥离性",
+      "material": "MoS₂",
+      "structure": "二维单层 / 层状母相",
+      "role": "文献中的已知对照",
+      "observable": "可剥离性",
+      "relation": null,
+      "value": null,
+      "unit": null,
+      "conditions": "从体相提取单层",
+      "source_location": "Methods、材料组合示例",
+      "evidence_url": "https://arxiv.org/abs/1611.05234"
+    },
+    {
+      "id": "S002",
+      "paper_id": "D01-03",
+      "doi": "10.1038/s41565-017-0035-5",
+      "doi_url": "https://doi.org/10.1038/s41565-017-0035-5",
+      "measurement_doi": "10.1038/s41565-017-0035-5",
+      "domain": "晶体结构与稳定性",
+      "direction_id": "D01.03",
+      "direction": "二维材料可剥离性",
+      "material": "石墨 → 石墨烯",
+      "structure": "层状体相与单层",
+      "role": "经典对照（建议）",
+      "observable": "可剥离性",
+      "relation": null,
+      "value": null,
+      "unit": null,
+      "conditions": "需对齐母相 ID 和 vdW 泛函",
+      "source_location": "Methods、剥离能定义",
+      "evidence_url": "https://arxiv.org/abs/1611.05234"
+    },
+    {
+      "id": "S003",
+      "paper_id": "D02-01",
+      "doi": "10.1126/sciadv.aaq1566",
+      "doi_url": "https://doi.org/10.1126/sciadv.aaq1566",
+      "measurement_doi": "10.1126/sciadv.aaq1566",
+      "domain": "合金与力学",
+      "direction_id": "D02.01",
+      "direction": "金属玻璃形成能力",
+      "material": "Co–V–Zr",
+      "structure": "三元成分空间",
+      "role": "作者实验验证",
+      "observable": "玻璃形成能力",
+      "relation": null,
+      "value": null,
+      "unit": null,
+      "conditions": "按组合薄膜和快淬工艺分别记录",
+      "source_location": "图 1、Results",
+      "evidence_url": "https://pmc.ncbi.nlm.nih.gov/articles/PMC5898831/"
+    },
+    {
+      "id": "S004",
+      "paper_id": "D02-03",
+      "doi": "10.1038/s41467-021-24523-9",
+      "doi_url": "https://doi.org/10.1038/s41467-021-24523-9",
+      "measurement_doi": "10.1038/s41467-021-24523-9",
+      "domain": "合金与力学",
+      "direction_id": "D02.03",
+      "direction": "高熵合金力学",
+      "material": "Al₂₀Cr₅Fe₅₀Mn₂₀Ti₅",
+      "structure": "Alloy 1，at.%",
+      "role": "作者实验验证",
+      "observable": "析出强化组织",
+      "relation": null,
+      "value": null,
+      "unit": null,
+      "conditions": "测试组织和强度前需复现热处理",
+      "source_location": "图 2–3",
+      "evidence_url": "https://pmc.ncbi.nlm.nih.gov/articles/PMC8282813/"
+    },
+    {
+      "id": "S005",
+      "paper_id": "D03-01",
+      "doi": "10.1038/ncomms3292",
+      "doi_url": "https://doi.org/10.1038/ncomms3292",
+      "measurement_doi": "10.1038/ncomms3292",
+      "domain": "半导体与电子材料",
+      "direction_id": "D03.01",
+      "direction": "透明导电氧化物",
+      "material": "CuAlO₂",
+      "structure": "p 型铜铁矿结构",
+      "role": "文献中的已知对照",
+      "observable": "透明性与空穴有效质量",
+      "relation": null,
+      "value": null,
+      "unit": null,
+      "conditions": "不同泛函的带隙分开对照",
+      "source_location": "引言、Results",
+      "evidence_url": "https://arxiv.org/abs/1304.6054"
+    },
+    {
+      "id": "S006",
+      "paper_id": "D03-01",
+      "doi": "10.1038/ncomms3292",
+      "doi_url": "https://doi.org/10.1038/ncomms3292",
+      "measurement_doi": "10.1038/ncomms3292",
+      "domain": "半导体与电子材料",
+      "direction_id": "D03.01",
+      "direction": "透明导电氧化物",
+      "material": "K₂Sn₂O₃",
+      "structure": "按原文区分多晶型",
+      "role": "作者计算候选",
+      "observable": "透明性与空穴有效质量",
+      "relation": null,
+      "value": null,
+      "unit": null,
+      "conditions": "不要跨多晶型合并",
+      "source_location": "Results",
+      "evidence_url": "https://arxiv.org/abs/1304.6054"
+    },
+    {
+      "id": "S007",
+      "paper_id": "D03-02",
+      "doi": "10.1038/s41467-024-53864-4",
+      "doi_url": "https://doi.org/10.1038/s41467-024-53864-4",
+      "measurement_doi": "10.1038/s41467-024-53864-4",
+      "domain": "半导体与电子材料",
+      "direction_id": "D03.02",
+      "direction": "二维栅介电材料",
+      "material": "MoS₂",
+      "structure": "二维 FET 沟道",
+      "role": "作者建模基准",
+      "observable": "介电层带边匹配",
+      "relation": null,
+      "value": null,
+      "unit": null,
+      "conditions": "沟道为基线，介电层为候选",
+      "source_location": "摘要、Methods",
+      "evidence_url": "https://pmc.ncbi.nlm.nih.gov/articles/PMC11535525/"
+    },
+    {
+      "id": "S008",
+      "paper_id": "D04-02",
+      "doi": "10.1021/jacs.7b02120",
+      "doi_url": "https://doi.org/10.1021/jacs.7b02120",
+      "measurement_doi": "10.1021/jacs.7b02120",
+      "domain": "光电与光伏",
+      "direction_id": "D04.02",
+      "direction": "卤化物光伏吸收体",
+      "material": "Rb₂CuInCl₆",
+      "structure": "无铅双钙钛矿",
+      "role": "作者计算候选",
+      "observable": "直接带隙",
+      "relation": "=",
+      "value": 1.36,
+      "unit": "eV",
+      "conditions": "作者稿计算条件",
+      "source_location": "摘要",
+      "evidence_url": "https://arxiv.org/abs/1611.10036"
+    },
+    {
+      "id": "S009",
+      "paper_id": "D04-02",
+      "doi": "10.1021/jacs.7b02120",
+      "doi_url": "https://doi.org/10.1021/jacs.7b02120",
+      "measurement_doi": "10.1021/jacs.7b02120",
+      "domain": "光电与光伏",
+      "direction_id": "D04.02",
+      "direction": "卤化物光伏吸收体",
+      "material": "Rb₂AgInBr₆",
+      "structure": "无铅双钙钛矿",
+      "role": "作者计算候选",
+      "observable": "直接带隙",
+      "relation": "=",
+      "value": 1.46,
+      "unit": "eV",
+      "conditions": "作者稿计算条件",
+      "source_location": "摘要",
+      "evidence_url": "https://arxiv.org/abs/1611.10036"
+    },
+    {
+      "id": "S010",
+      "paper_id": "D04-02",
+      "doi": "10.1021/jacs.7b02120",
+      "doi_url": "https://doi.org/10.1021/jacs.7b02120",
+      "measurement_doi": "10.1021/jacs.7b02120",
+      "domain": "光电与光伏",
+      "direction_id": "D04.02",
+      "direction": "卤化物光伏吸收体",
+      "material": "Cs₂AgInBr₆",
+      "structure": "无铅双钙钛矿",
+      "role": "作者计算候选",
+      "observable": "直接带隙",
+      "relation": "=",
+      "value": 1.5,
+      "unit": "eV",
+      "conditions": "作者稿计算条件",
+      "source_location": "摘要",
+      "evidence_url": "https://arxiv.org/abs/1611.10036"
+    },
+    {
+      "id": "S011",
+      "paper_id": "D04-03",
+      "doi": "10.1016/j.joule.2017.10.006",
+      "doi_url": "https://doi.org/10.1016/j.joule.2017.10.006",
+      "measurement_doi": "10.1016/j.joule.2017.10.006",
+      "domain": "光电与光伏",
+      "direction_id": "D04.03",
+      "direction": "非富勒烯受体",
+      "material": "PCDTBT",
+      "structure": "参考电子供体聚合物",
+      "role": "作者建模基准",
+      "observable": "受体相对能级偏移",
+      "relation": null,
+      "value": null,
+      "unit": null,
+      "conditions": "按论文计算供受体能级对齐",
+      "source_location": "摘要",
+      "evidence_url": "https://doi.org/10.1016/j.joule.2017.10.006"
+    },
+    {
+      "id": "S012",
+      "paper_id": "D05-01",
+      "doi": "10.1103/physrevlett.115.205901",
+      "doi_url": "https://doi.org/10.1103/physrevlett.115.205901",
+      "measurement_doi": "10.1103/physrevlett.115.205901",
+      "domain": "热输运与热电",
+      "direction_id": "D05.01",
+      "direction": "低晶格热导率",
+      "material": "PbSe",
+      "structure": "岩盐结构",
+      "role": "文献中的已知对照",
+      "observable": "晶格热导率",
+      "relation": null,
+      "value": null,
+      "unit": null,
+      "conditions": "论文用于评价搜索找回能力",
+      "source_location": "贝叶斯优化评估",
+      "evidence_url": "https://arxiv.org/abs/1506.06439"
+    },
+    {
+      "id": "S013",
+      "paper_id": "D05-01",
+      "doi": "10.1103/physrevlett.115.205901",
+      "doi_url": "https://doi.org/10.1103/physrevlett.115.205901",
+      "measurement_doi": "10.1103/physrevlett.115.205901",
+      "domain": "热输运与热电",
+      "direction_id": "D05.01",
+      "direction": "低晶格热导率",
+      "material": "PbTe",
+      "structure": "岩盐结构",
+      "role": "文献中的已知对照",
+      "observable": "晶格热导率",
+      "relation": null,
+      "value": null,
+      "unit": null,
+      "conditions": "论文用于评价搜索找回能力",
+      "source_location": "贝叶斯优化评估",
+      "evidence_url": "https://arxiv.org/abs/1506.06439"
+    },
+    {
+      "id": "S014",
+      "paper_id": "D06-01",
+      "doi": "10.1126/sciadv.1602241",
+      "doi_url": "https://doi.org/10.1126/sciadv.1602241",
+      "measurement_doi": "10.1126/sciadv.1602241",
+      "domain": "磁性与自旋电子",
+      "direction_id": "D06.01",
+      "direction": "Heusler 磁体",
+      "material": "Co₂MnTi",
+      "structure": "Heusler 铁磁体",
+      "role": "作者实验验证",
+      "observable": "居里温度",
+      "relation": "≈",
+      "value": 900,
+      "unit": "K",
+      "conditions": "由作者实测磁化曲线外推",
+      "source_location": "图 5",
+      "evidence_url": "https://pmc.ncbi.nlm.nih.gov/articles/PMC5392031/"
+    },
+    {
+      "id": "S015",
+      "paper_id": "D06-01",
+      "doi": "10.1126/sciadv.1602241",
+      "doi_url": "https://doi.org/10.1126/sciadv.1602241",
+      "measurement_doi": "10.1126/sciadv.1602241",
+      "domain": "磁性与自旋电子",
+      "direction_id": "D06.01",
+      "direction": "Heusler 磁体",
+      "material": "Mn₂PtPd",
+      "structure": "Heusler 反铁磁体",
+      "role": "作者实验验证",
+      "observable": "反铁磁转变温度",
+      "relation": "≈",
+      "value": 320,
+      "unit": "K",
+      "conditions": "作者实测磁化转变。I4/mmm，四方畸变",
+      "source_location": "图 6",
+      "evidence_url": "https://pmc.ncbi.nlm.nih.gov/articles/PMC5392031/"
+    },
+    {
+      "id": "S016",
+      "paper_id": "D06-02",
+      "doi": "10.1038/s41524-020-00428-x",
+      "doi_url": "https://doi.org/10.1038/s41524-020-00428-x",
+      "measurement_doi": "10.1038/s41524-020-00428-x",
+      "domain": "磁性与自旋电子",
+      "direction_id": "D06.02",
+      "direction": "二维磁有序",
+      "material": "CrI₃",
+      "structure": "ICSD 251655 母相 → 单层",
+      "role": "作者计算基准",
+      "observable": "居里温度",
+      "relation": "=",
+      "value": 28,
+      "unit": "K",
+      "conditions": "GPAW/PBE 自旋模型。理论值",
+      "source_location": "表 I、V",
+      "evidence_url": "https://arxiv.org/abs/2004.14460"
+    },
+    {
+      "id": "S017",
+      "paper_id": "D06-02",
+      "doi": "10.1038/s41524-020-00428-x",
+      "doi_url": "https://doi.org/10.1038/s41524-020-00428-x",
+      "measurement_doi": "10.1038/s41524-020-00428-x",
+      "domain": "磁性与自旋电子",
+      "direction_id": "D06.02",
+      "direction": "二维磁有序",
+      "material": "CrI₃",
+      "structure": "ICSD 251655 母相 → 单层",
+      "role": "论文转引实验值",
+      "observable": "居里温度",
+      "relation": "≈",
+      "value": 45,
+      "unit": "K",
+      "conditions": "单层实验。与理论值分别记录",
+      "source_location": "引言，参考文献 1",
+      "evidence_url": "https://arxiv.org/abs/2004.14460"
+    },
+    {
+      "id": "S018",
+      "paper_id": "D06-02",
+      "doi": "10.1038/s41524-020-00428-x",
+      "doi_url": "https://doi.org/10.1038/s41524-020-00428-x",
+      "measurement_doi": "10.1038/s41524-020-00428-x",
+      "domain": "磁性与自旋电子",
+      "direction_id": "D06.02",
+      "direction": "二维磁有序",
+      "material": "CrBr₃",
+      "structure": "COD 1010151 母相 → 单层",
+      "role": "作者计算基准",
+      "observable": "居里温度",
+      "relation": "=",
+      "value": 19,
+      "unit": "K",
+      "conditions": "面外易轴铁磁体",
+      "source_location": "表 I、V",
+      "evidence_url": "https://arxiv.org/abs/2004.14460"
+    },
+    {
+      "id": "S019",
+      "paper_id": "D06-02",
+      "doi": "10.1038/s41524-020-00428-x",
+      "doi_url": "https://doi.org/10.1038/s41524-020-00428-x",
+      "measurement_doi": "10.1038/s41524-020-00428-x",
+      "domain": "磁性与自旋电子",
+      "direction_id": "D06.02",
+      "direction": "二维磁有序",
+      "material": "CrGeTe₃",
+      "structure": "COD 1543733 母相 → 单层",
+      "role": "作者计算负对照",
+      "observable": "自旋波隙",
+      "relation": "=",
+      "value": -0.37,
+      "unit": "meV",
+      "conditions": "作者模型下无面外易轴",
+      "source_location": "表 VI",
+      "evidence_url": "https://arxiv.org/abs/2004.14460"
+    },
+    {
+      "id": "S020",
+      "paper_id": "D06-02",
+      "doi": "10.1038/s41524-020-00428-x",
+      "doi_url": "https://doi.org/10.1038/s41524-020-00428-x",
+      "measurement_doi": "10.1038/s41524-020-00428-x",
+      "domain": "磁性与自旋电子",
+      "direction_id": "D06.02",
+      "direction": "二维磁有序",
+      "material": "MnPS₃",
+      "structure": "ICSD 61391 母相 → 单层",
+      "role": "作者计算分支对照",
+      "observable": "最近邻交换 J",
+      "relation": "=",
+      "value": -3.32,
+      "unit": "meV",
+      "conditions": "反铁磁分支",
+      "source_location": "表 VII",
+      "evidence_url": "https://arxiv.org/abs/2004.14460"
+    },
+    {
+      "id": "S021",
+      "paper_id": "D07-01",
+      "doi": "10.1103/physrevb.97.024115",
+      "doi_url": "https://doi.org/10.1103/physrevb.97.024115",
+      "measurement_doi": "10.1103/physrevb.97.024115",
+      "domain": "铁电与压电",
+      "direction_id": "D07.01",
+      "direction": "体相软模与极性畸变",
+      "material": "BaBi₂Ta₂O₉",
+      "structure": "I4/mmm → Cmc2₁",
+      "role": "已知铁电的计算重发现",
+      "observable": "自发极化",
+      "relation": "=",
+      "value": 37,
+      "unit": "μC/cm²",
+      "conditions": "QE/PBEsol",
+      "source_location": "表 I",
+      "evidence_url": "https://arxiv.org/abs/1610.04279"
+    },
+    {
+      "id": "S022",
+      "paper_id": "D07-01",
+      "doi": "10.1103/physrevb.97.024115",
+      "doi_url": "https://doi.org/10.1103/physrevb.97.024115",
+      "measurement_doi": "10.1103/physrevb.97.024115",
+      "domain": "铁电与压电",
+      "direction_id": "D07.01",
+      "direction": "体相软模与极性畸变",
+      "material": "SrNb₆O₁₆",
+      "structure": "Amm2 → Cm",
+      "role": "作者计算候选",
+      "observable": "可翻转极化分量",
+      "relation": "=",
+      "value": 7,
+      "unit": "μC/cm²",
+      "conditions": "可翻转的面外分量",
+      "source_location": "表 I、图 1",
+      "evidence_url": "https://arxiv.org/abs/1610.04279"
+    },
+    {
+      "id": "S023",
+      "paper_id": "D07-01",
+      "doi": "10.1103/physrevb.97.024115",
+      "doi_url": "https://doi.org/10.1103/physrevb.97.024115",
+      "measurement_doi": "10.1103/physrevb.97.024115",
+      "domain": "铁电与压电",
+      "direction_id": "D07.01",
+      "direction": "体相软模与极性畸变",
+      "material": "AlAgO₂",
+      "structure": "Pnma → Pna2₁",
+      "role": "作者计算边界例",
+      "observable": "极化",
+      "relation": "=",
+      "value": 0.2,
+      "unit": "μC/cm²",
+      "conditions": "小信号复核",
+      "source_location": "表 I",
+      "evidence_url": "https://arxiv.org/abs/1610.04279"
+    },
+    {
+      "id": "S024",
+      "paper_id": "D07-02",
+      "doi": "10.1038/s41597-020-0407-9",
+      "doi_url": "https://doi.org/10.1038/s41597-020-0407-9",
+      "measurement_doi": "10.1038/s41597-020-0407-9",
+      "domain": "铁电与压电",
+      "direction_id": "D07.02",
+      "direction": "结构对与 Berry 相位",
+      "material": "BaTiO₃",
+      "structure": "#70，mp-2998 → mp-5986",
+      "role": "作者公开数据",
+      "observable": "同分支极化变化幅值",
+      "relation": "=",
+      "value": 45.9020675,
+      "unit": "μC/cm²",
+      "conditions": "VASP 路径，10 个点",
+      "source_location": "workflow_data.json，search_id 70",
+      "evidence_url": "https://doi.org/10.6084/m9.figshare.6025634.v4"
+    },
+    {
+      "id": "S025",
+      "paper_id": "D07-02",
+      "doi": "10.1038/s41597-020-0407-9",
+      "doi_url": "https://doi.org/10.1038/s41597-020-0407-9",
+      "measurement_doi": "10.1038/s41597-020-0407-9",
+      "domain": "铁电与压电",
+      "direction_id": "D07.02",
+      "direction": "结构对与 Berry 相位",
+      "material": "PbTiO₃",
+      "structure": "#389，mp-19845 → mp-20459",
+      "role": "作者公开数据",
+      "observable": "同分支极化变化幅值",
+      "relation": "=",
+      "value": 116.7633353,
+      "unit": "μC/cm²",
+      "conditions": "VASP 路径，10 个点",
+      "source_location": "workflow_data.json，search_id 389",
+      "evidence_url": "https://doi.org/10.6084/m9.figshare.6025634.v4"
+    },
+    {
+      "id": "S026",
+      "paper_id": "D07-02",
+      "doi": "10.1038/s41597-020-0407-9",
+      "doi_url": "https://doi.org/10.1038/s41597-020-0407-9",
+      "measurement_doi": "10.1038/s41597-020-0407-9",
+      "domain": "铁电与压电",
+      "direction_id": "D07.02",
+      "direction": "结构对与 Berry 相位",
+      "material": "LiNbO₃",
+      "structure": "#331，mp-552588 → mp-3731",
+      "role": "作者公开数据",
+      "observable": "同分支极化变化幅值",
+      "relation": "=",
+      "value": 84.5299762,
+      "unit": "μC/cm²",
+      "conditions": "VASP 路径。按原晶格基底处理",
+      "source_location": "workflow_data.json，search_id 331",
+      "evidence_url": "https://doi.org/10.6084/m9.figshare.6025634.v4"
+    },
+    {
+      "id": "S027",
+      "paper_id": "D07-02",
+      "doi": "10.1038/s41597-020-0407-9",
+      "doi_url": "https://doi.org/10.1038/s41597-020-0407-9",
+      "measurement_doi": "10.1038/s41597-020-0407-9",
+      "domain": "铁电与压电",
+      "direction_id": "D07.02",
+      "direction": "结构对与 Berry 相位",
+      "material": "BiFeO₃",
+      "structure": "#90，mp-561388 → mp-24932",
+      "role": "作者公开数据中的失败样本",
+      "observable": "路径最低带隙",
+      "relation": "=",
+      "value": 0,
+      "unit": "eV",
+      "conditions": "金属插值点中止极化工作流。极化值为空。",
+      "source_location": "workflow_data.json，search_id 90",
+      "evidence_url": "https://doi.org/10.6084/m9.figshare.6025634.v4"
+    },
+    {
+      "id": "S028",
+      "paper_id": "D07-03",
+      "doi": "10.1038/s41524-023-00999-5",
+      "doi_url": "https://doi.org/10.1038/s41524-023-00999-5",
+      "measurement_doi": "10.1038/s41524-023-00999-5",
+      "domain": "铁电与压电",
+      "direction_id": "D07.03",
+      "direction": "二维铁电",
+      "material": "SnSe",
+      "structure": "二维层",
+      "role": "文献中的已知对照",
+      "observable": "面内铁电极化",
+      "relation": null,
+      "value": null,
+      "unit": null,
+      "conditions": "应按单层和指定晶向比对",
+      "source_location": "引言、Results",
+      "evidence_url": "https://arxiv.org/abs/2209.13911"
+    },
+    {
+      "id": "S029",
+      "paper_id": "D07-03",
+      "doi": "10.1038/s41524-023-00999-5",
+      "doi_url": "https://doi.org/10.1038/s41524-023-00999-5",
+      "measurement_doi": "10.1038/s41524-023-00999-5",
+      "domain": "铁电与压电",
+      "direction_id": "D07.03",
+      "direction": "二维铁电",
+      "material": "VAgP₂Se₆",
+      "structure": "二维层",
+      "role": "作者计算候选",
+      "observable": "三态可翻转极化",
+      "relation": null,
+      "value": null,
+      "unit": null,
+      "conditions": "须同时跟踪磁构型",
+      "source_location": "摘要、Results",
+      "evidence_url": "https://arxiv.org/abs/2209.13911"
+    },
+    {
+      "id": "S030",
+      "paper_id": "D08-03",
+      "doi": "10.1002/adma.202307085",
+      "doi_url": "https://doi.org/10.1002/adma.202307085",
+      "measurement_doi": "10.1002/adma.202307085",
+      "domain": "超导与拓扑量子材料",
+      "direction_id": "D08.03",
+      "direction": "常压常规超导",
+      "material": "MgB₂",
+      "structure": "已知常规超导相",
+      "role": "文献中的已知对照",
+      "observable": "电子–声子超导",
+      "relation": null,
+      "value": null,
+      "unit": null,
+      "conditions": "比对与原文相同的结构和压力",
+      "source_location": "正文中的已知化合物对照",
+      "evidence_url": "https://arxiv.org/abs/2307.10728"
+    },
+    {
+      "id": "S031",
+      "paper_id": "D08-03",
+      "doi": "10.1002/adma.202307085",
+      "doi_url": "https://doi.org/10.1002/adma.202307085",
+      "measurement_doi": "10.1002/adma.202307085",
+      "domain": "超导与拓扑量子材料",
+      "direction_id": "D08.03",
+      "direction": "常压常规超导",
+      "material": "LiMoN₂",
+      "structure": "三方化学计量相",
+      "role": "作者计算候选",
+      "observable": "超导临界温度",
+      "relation": ">",
+      "value": 38,
+      "unit": "K",
+      "conditions": "理论 DFPT 与电子–声子耦合",
+      "source_location": "摘要",
+      "evidence_url": "https://arxiv.org/abs/2307.10728"
+    },
+    {
+      "id": "S032",
+      "paper_id": "D09-01",
+      "doi": "10.1039/c6ee02697d",
+      "doi_url": "https://doi.org/10.1039/c6ee02697d",
+      "measurement_doi": "10.1021/acs.chemmater.8b03272",
+      "domain": "电池与离子输运",
+      "direction_id": "D09.01",
+      "direction": "锂离子导体初筛",
+      "material": "LiCl",
+      "structure": "mp-22905",
+      "role": "关联论文转引的假阳性",
+      "observable": "室温离子电导率",
+      "relation": "≈",
+      "value": 1e-06,
+      "unit": "mS/cm",
+      "conditions": "低导体，未做原文 DFT-MD",
+      "source_location": "Sendek 2019 表 1",
+      "evidence_url": "https://arxiv.org/abs/1808.02470"
+    },
+    {
+      "id": "S033",
+      "paper_id": "D09-02",
+      "doi": "10.1021/acs.chemmater.8b03272",
+      "doi_url": "https://doi.org/10.1021/acs.chemmater.8b03272",
+      "measurement_doi": "10.1021/acs.chemmater.8b03272",
+      "domain": "电池与离子输运",
+      "direction_id": "D09.02",
+      "direction": "室温离子电导率",
+      "material": "Li₅B₇S₁₃",
+      "structure": "mp-532413，99 原子",
+      "role": "作者计算候选",
+      "observable": "293 K 离子电导率",
+      "relation": "=",
+      "value": 120,
+      "unit": "mS/cm",
+      "conditions": "5% Li 空位，900/700/400 K，Arrhenius 外推",
+      "source_location": "表 1、S1",
+      "evidence_url": "https://arxiv.org/abs/1808.02470"
+    },
+    {
+      "id": "S034",
+      "paper_id": "D09-02",
+      "doi": "10.1021/acs.chemmater.8b03272",
+      "doi_url": "https://doi.org/10.1021/acs.chemmater.8b03272",
+      "measurement_doi": "10.1021/acs.chemmater.8b03272",
+      "domain": "电池与离子输运",
+      "direction_id": "D09.02",
+      "direction": "室温离子电导率",
+      "material": "Li₂B₂S₅",
+      "structure": "mp-29410，71 原子",
+      "role": "作者计算候选",
+      "observable": "293 K 离子电导率",
+      "relation": "=",
+      "value": 9.7,
+      "unit": "mS/cm",
+      "conditions": "6.3% Li 空位，900/700/400 K",
+      "source_location": "表 1、S1",
+      "evidence_url": "https://arxiv.org/abs/1808.02470"
+    },
+    {
+      "id": "S035",
+      "paper_id": "D09-02",
+      "doi": "10.1021/acs.chemmater.8b03272",
+      "doi_url": "https://doi.org/10.1021/acs.chemmater.8b03272",
+      "measurement_doi": "10.1021/acs.chemmater.8b03272",
+      "domain": "电池与离子输运",
+      "direction_id": "D09.02",
+      "direction": "室温离子电导率",
+      "material": "Li₃ErCl₆",
+      "structure": "mp-676361，59 原子",
+      "role": "作者计算候选",
+      "observable": "293 K 离子电导率",
+      "relation": "=",
+      "value": 3,
+      "unit": "mS/cm",
+      "conditions": "5.6% Li 空位，900/700 K",
+      "source_location": "表 1、S1",
+      "evidence_url": "https://arxiv.org/abs/1808.02470"
+    },
+    {
+      "id": "S036",
+      "paper_id": "D09-02",
+      "doi": "10.1021/acs.chemmater.8b03272",
+      "doi_url": "https://doi.org/10.1021/acs.chemmater.8b03272",
+      "measurement_doi": "10.1021/acs.chemmater.8b03272",
+      "domain": "电池与离子输运",
+      "direction_id": "D09.02",
+      "direction": "室温离子电导率",
+      "material": "BaLiBS₃",
+      "structure": "mp-554076，95 原子",
+      "role": "作者计算负对照",
+      "observable": "293 K 离子电导率",
+      "relation": "<",
+      "value": 1e-06,
+      "unit": "mS/cm",
+      "conditions": "6.3% Li 空位。900 K 未观察到可分辨扩散。",
+      "source_location": "表 1、S1",
+      "evidence_url": "https://arxiv.org/abs/1808.02470"
+    },
+    {
+      "id": "S037",
+      "paper_id": "D09-03",
+      "doi": "10.1039/c9ee02457c",
+      "doi_url": "https://doi.org/10.1039/c9ee02457c",
+      "measurement_doi": "10.1039/c9ee02457c",
+      "domain": "电池与离子输运",
+      "direction_id": "D09.03",
+      "direction": "离子迁移与势垒",
+      "material": "Li₁₀GeP₂S₁₂",
+      "structure": "模拟胞 Li₂₀Ge₂P₄S₂₄",
+      "role": "已知快离子导体",
+      "observable": "Li 扩散 MSD",
+      "relation": null,
+      "value": null,
+      "unit": null,
+      "conditions": "750 K。比较锂与框架原子 MSD。",
+      "source_location": "图 5",
+      "evidence_url": "https://arxiv.org/abs/1909.00623"
+    },
+    {
+      "id": "S038",
+      "paper_id": "D10-01",
+      "doi": "10.1021/acscatal.5c02247",
+      "doi_url": "https://doi.org/10.1021/acscatal.5c02247",
+      "measurement_doi": "10.1021/acscatal.5c02247",
+      "domain": "催化与电催化",
+      "direction_id": "D10.01",
+      "direction": "酸性析氧",
+      "material": "RuO₂",
+      "structure": "酸性 OER 基底",
+      "role": "作者计算基准",
+      "observable": "吸附能与稳定性",
+      "relation": null,
+      "value": null,
+      "unit": null,
+      "conditions": "需统一晶面与中间体",
+      "source_location": "期刊摘要、预印本方法",
+      "evidence_url": "https://www.researchsquare.com/article/rs-5347326"
+    },
+    {
+      "id": "S039",
+      "paper_id": "D10-01",
+      "doi": "10.1021/acscatal.5c02247",
+      "doi_url": "https://doi.org/10.1021/acscatal.5c02247",
+      "measurement_doi": "10.1021/acscatal.5c02247",
+      "domain": "催化与电催化",
+      "direction_id": "D10.01",
+      "direction": "酸性析氧",
+      "material": "Ru₄₁Zn₇O₉₆",
+      "structure": "掺杂 RuO₂",
+      "role": "作者计算候选",
+      "observable": "稳定性及活性",
+      "relation": null,
+      "value": null,
+      "unit": null,
+      "conditions": "三种优选之一",
+      "source_location": "期刊摘要",
+      "evidence_url": "https://www.researchsquare.com/article/rs-5347326"
+    },
+    {
+      "id": "S040",
+      "paper_id": "D10-03",
+      "doi": "10.1038/s41524-021-00514-8",
+      "doi_url": "https://doi.org/10.1038/s41524-021-00514-8",
+      "measurement_doi": "10.1038/s41524-021-00514-8",
+      "domain": "催化与电催化",
+      "direction_id": "D10.03",
+      "direction": "析氢",
+      "material": "Cu–Ni",
+      "structure": "Cu 外壳、Ni 核，55 原子",
+      "role": "作者计算候选",
+      "observable": "HER 稳定性与活性",
+      "relation": null,
+      "value": null,
+      "unit": null,
+      "conditions": "在 55 原子模型下对照稳定构型和 ΔG(H*)。",
+      "source_location": "摘要",
+      "evidence_url": "https://www.nature.com/articles/s41524-021-00514-8"
+    },
+    {
+      "id": "S041",
+      "paper_id": "D11-01",
+      "doi": "10.1038/s41586-019-1798-7",
+      "doi_url": "https://doi.org/10.1038/s41586-019-1798-7",
+      "measurement_doi": "10.1038/s41586-019-1798-7",
+      "domain": "多孔材料与分离",
+      "direction_id": "D11.01",
+      "direction": "湿烟气 CO₂ 捕集",
+      "material": "Al-PMOF",
+      "structure": "论文合成样品",
+      "role": "作者实验验证",
+      "observable": "湿烟气 CO₂ 捕集",
+      "relation": null,
+      "value": null,
+      "unit": null,
+      "conditions": "固定气体配比和水活度再比较",
+      "source_location": "图 3–4",
+      "evidence_url": "https://doi.org/10.1038/s41586-019-1798-7"
+    },
+    {
+      "id": "S042",
+      "paper_id": "D11-01",
+      "doi": "10.1038/s41586-019-1798-7",
+      "doi_url": "https://doi.org/10.1038/s41586-019-1798-7",
+      "measurement_doi": "10.1038/s41586-019-1798-7",
+      "domain": "多孔材料与分离",
+      "direction_id": "D11.01",
+      "direction": "湿烟气 CO₂ 捕集",
+      "material": "Al-PyrMOF",
+      "structure": "论文合成样品",
+      "role": "作者实验验证",
+      "observable": "湿烟气 CO₂ 捕集",
+      "relation": null,
+      "value": null,
+      "unit": null,
+      "conditions": "同一穿透实验工况",
+      "source_location": "图 3–4",
+      "evidence_url": "https://doi.org/10.1038/s41586-019-1798-7"
+    },
+    {
+      "id": "S043",
+      "paper_id": "D11-02",
+      "doi": "10.1038/s41467-019-09365-w",
+      "doi_url": "https://doi.org/10.1038/s41467-019-09365-w",
+      "measurement_doi": "10.1038/s41467-019-09365-w",
+      "domain": "多孔材料与分离",
+      "direction_id": "D11.02",
+      "direction": "储氢",
+      "material": "IRMOF-20",
+      "structure": "已知 MOF",
+      "role": "作者实验基准",
+      "observable": "可用体积储氢容量",
+      "relation": "=",
+      "value": 33.4,
+      "unit": "g H₂/L",
+      "conditions": "77 K，5–100 bar 压力摆动",
+      "source_location": "Results、Methods",
+      "evidence_url": "https://pmc.ncbi.nlm.nih.gov/articles/PMC6450936/"
+    },
+    {
+      "id": "S044",
+      "paper_id": "D11-02",
+      "doi": "10.1038/s41467-019-09365-w",
+      "doi_url": "https://doi.org/10.1038/s41467-019-09365-w",
+      "measurement_doi": "10.1038/s41467-019-09365-w",
+      "domain": "多孔材料与分离",
+      "direction_id": "D11.02",
+      "direction": "储氢",
+      "material": "MOF-5",
+      "structure": "已知 MOF",
+      "role": "作者实验基准",
+      "observable": "可用体积储氢容量",
+      "relation": "=",
+      "value": 31.1,
+      "unit": "g H₂/L",
+      "conditions": "77 K，5–100 bar 压力摆动",
+      "source_location": "Results、Methods",
+      "evidence_url": "https://pmc.ncbi.nlm.nih.gov/articles/PMC6450936/"
+    },
+    {
+      "id": "S045",
+      "paper_id": "D11-02",
+      "doi": "10.1038/s41467-019-09365-w",
+      "doi_url": "https://doi.org/10.1038/s41467-019-09365-w",
+      "measurement_doi": "10.1038/s41467-019-09365-w",
+      "domain": "多孔材料与分离",
+      "direction_id": "D11.02",
+      "direction": "储氢",
+      "material": "SNU-70",
+      "structure": "作者合成/实验样品",
+      "role": "作者实验验证",
+      "observable": "压力摆动储氢容量",
+      "relation": null,
+      "value": null,
+      "unit": null,
+      "conditions": "超过 IRMOF-20，固定同一工况",
+      "source_location": "图 2、表格",
+      "evidence_url": "https://pmc.ncbi.nlm.nih.gov/articles/PMC6450936/"
+    },
+    {
+      "id": "S046",
+      "paper_id": "D12-01",
+      "doi": "10.1038/s41560-024-01670-z",
+      "doi_url": "https://doi.org/10.1038/s41560-024-01670-z",
+      "measurement_doi": "10.1038/s41560-024-01670-z",
+      "domain": "聚合物与软材料",
+      "direction_id": "D12.01",
+      "direction": "耐热聚合物介电",
+      "material": "P6",
+      "structure": "纯聚硫酸酯薄膜",
+      "role": "作者实验验证",
+      "observable": "放电能量密度",
+      "relation": "=",
+      "value": 6.37,
+      "unit": "J/cm³",
+      "conditions": "200 °C，效率至少 90%",
+      "source_location": "图 4",
+      "evidence_url": "https://escholarship.org/content/qt7g36m28k/qt7g36m28k.pdf"
+    },
+    {
+      "id": "S047",
+      "paper_id": "D12-01",
+      "doi": "10.1038/s41560-024-01670-z",
+      "doi_url": "https://doi.org/10.1038/s41560-024-01670-z",
+      "measurement_doi": "10.1038/s41560-024-01670-z",
+      "domain": "聚合物与软材料",
+      "direction_id": "D12.01",
+      "direction": "耐热聚合物介电",
+      "material": "PEI",
+      "structure": "商用聚醚酰亚胺",
+      "role": "论文转引实验基准",
+      "observable": "放电能量密度",
+      "relation": "≈",
+      "value": 1.3,
+      "unit": "J/cm³",
+      "conditions": "200 °C，按原引用工况",
+      "source_location": "正文、参考文献 57",
+      "evidence_url": "https://escholarship.org/content/qt7g36m28k/qt7g36m28k.pdf"
+    },
+    {
+      "id": "S048",
+      "paper_id": "D12-02",
+      "doi": "10.1038/s41467-024-50413-x",
+      "doi_url": "https://doi.org/10.1038/s41467-024-50413-x",
+      "measurement_doi": "10.1038/s41467-024-50413-x",
+      "domain": "聚合物与软材料",
+      "direction_id": "D12.02",
+      "direction": "聚合物介电储能",
+      "material": "PONB-2Me5Cl",
+      "structure": "聚降冰片烯薄膜",
+      "role": "作者实验验证",
+      "observable": "放电能量密度",
+      "relation": "=",
+      "value": 8.3,
+      "unit": "J/cm³",
+      "conditions": "200 °C，试验电场见图 2",
+      "source_location": "摘要、图 2",
+      "evidence_url": "https://pmc.ncbi.nlm.nih.gov/articles/PMC11271506/"
+    },
+    {
+      "id": "S049",
+      "paper_id": "D01-01",
+      "doi": "10.1038/s41586-023-06735-9",
+      "doi_url": "https://doi.org/10.1038/s41586-023-06735-9",
+      "measurement_doi": "10.1038/s41586-023-06735-9",
+      "domain": "晶体结构与稳定性",
+      "direction_id": "D01.01",
+      "direction": "晶体结构预测",
+      "material": "BaLi₂Se₄Si",
+      "structure": "AIMD 超胞 Ba₈Li₁₆Se₃₂Si₈",
+      "role": "作者计算基准",
+      "observable": "机器学习势的力预测",
+      "relation": null,
+      "value": null,
+      "unit": null,
+      "conditions": "400 K训练，400 K与 1,000 K 轨迹检验",
+      "source_location": "Methods / Robustness of machine-learned interatomic potentials",
+      "evidence_url": "https://pmc.ncbi.nlm.nih.gov/articles/PMC10700131/"
+    },
+    {
+      "id": "S050",
+      "paper_id": "D01-02",
+      "doi": "10.1038/s41563-019-0396-2",
+      "doi_url": "https://doi.org/10.1038/s41563-019-0396-2",
+      "measurement_doi": "10.1038/s41563-019-0396-2",
+      "domain": "晶体结构与稳定性",
+      "direction_id": "D01.02",
+      "direction": "热力学稳定性",
+      "material": "Zn₃WN₄",
+      "structure": "预测 Pmn2₁ (#31)",
+      "role": "作者计算值及实验验证体系",
+      "observable": "形成焓",
+      "relation": "=",
+      "value": -0.437,
+      "unit": "eV/atom",
+      "conditions": "该数值为理论值，薄膜实验用于验证新材料",
+      "source_location": "图 4",
+      "evidence_url": "https://arxiv.org/abs/1809.09202"
+    },
+    {
+      "id": "S051",
+      "paper_id": "D02-02",
+      "doi": "10.1039/c9sc01682a",
+      "doi_url": "https://doi.org/10.1039/c9sc01682a",
+      "measurement_doi": "10.1039/c9sc01682a",
+      "domain": "合金与力学",
+      "direction_id": "D02.02",
+      "direction": "弹性与刚度",
+      "material": "金刚石",
+      "structure": "立方金刚石",
+      "role": "论文中的量级参照",
+      "observable": "剪切模量",
+      "relation": "≈",
+      "value": 440,
+      "unit": "GPa",
+      "conditions": "作者用于解释异常刚度的过滤",
+      "source_location": "The elastic tensor",
+      "evidence_url": "https://pmc.ncbi.nlm.nih.gov/articles/PMC6844276/"
+    },
+    {
+      "id": "S052",
+      "paper_id": "D05-02",
+      "doi": "10.1103/physrevx.4.011019",
+      "doi_url": "https://doi.org/10.1103/physrevx.4.011019",
+      "measurement_doi": "10.1103/physrevx.4.011019",
+      "domain": "热输运与热电",
+      "direction_id": "D05.02",
+      "direction": "半霍斯勒热电",
+      "material": "CoSbZr",
+      "structure": "半霍斯勒晶体",
+      "role": "作者计算基准",
+      "observable": "晶格热导率",
+      "relation": "=",
+      "value": 25,
+      "unit": "W/(m·K)",
+      "conditions": "第一性原理非谐晶格动力学",
+      "source_location": "§ II A",
+      "evidence_url": "https://link.aps.org/doi/10.1103/PhysRevX.4.011019"
+    },
+    {
+      "id": "S053",
+      "paper_id": "D05-03",
+      "doi": "10.1103/physrevb.91.094306",
+      "doi_url": "https://doi.org/10.1103/physrevb.91.094306",
+      "measurement_doi": "10.1103/physrevb.91.094306",
+      "domain": "热输运与热电",
+      "direction_id": "D05.03",
+      "direction": "声子寿命与散射",
+      "material": "GaN",
+      "structure": "闪锌矿与纤锌矿",
+      "role": "作者计算基准",
+      "observable": "晶格热导率",
+      "relation": null,
+      "value": null,
+      "unit": null,
+      "conditions": "相同组成比较不同堆垛，需要分别保存方向与晶型",
+      "source_location": "图 1",
+      "evidence_url": "https://arxiv.org/abs/1501.00691"
+    },
+    {
+      "id": "S054",
+      "paper_id": "D06-03",
+      "doi": "10.1038/s41524-019-0199-7",
+      "doi_url": "https://doi.org/10.1038/s41524-019-0199-7",
+      "measurement_doi": "10.1038/s41524-019-0199-7",
+      "domain": "磁性与自旋电子",
+      "direction_id": "D06.03",
+      "direction": "体相共线磁序",
+      "material": "NiO",
+      "structure": "岩盐型",
+      "role": "作者使用的已知实验基准",
+      "observable": "共线反铁磁序",
+      "relation": null,
+      "value": null,
+      "unit": null,
+      "conditions": "与 MAGNDATA 实验磁序比较",
+      "source_location": "Results / Benchmark data set、表 1",
+      "evidence_url": "https://www.nature.com/articles/s41524-019-0199-7"
+    },
+    {
+      "id": "S055",
+      "paper_id": "D08-01",
+      "doi": "10.1038/s41586-019-0944-6",
+      "doi_url": "https://doi.org/10.1038/s41586-019-0944-6",
+      "measurement_doi": "10.1038/s41586-019-0944-6",
+      "domain": "超导与拓扑量子材料",
+      "direction_id": "D08.01",
+      "direction": "拓扑量子化学目录",
+      "material": "NaCuO",
+      "structure": "非中心对称结构",
+      "role": "作者计算候选",
+      "observable": "拓扑非平庸带隙",
+      "relation": "≈",
+      "value": 0.1,
+      "unit": "eV",
+      "conditions": "理论能带，Γ 点附近存在反转",
+      "source_location": "图 2d、Results",
+      "evidence_url": "https://arxiv.org/abs/1807.08756"
+    },
+    {
+      "id": "S056",
+      "paper_id": "D08-02",
+      "doi": "10.1038/s41586-019-0954-4",
+      "doi_url": "https://doi.org/10.1038/s41586-019-0954-4",
+      "measurement_doi": "10.1038/s41586-019-0954-4",
+      "domain": "超导与拓扑量子材料",
+      "direction_id": "D08.02",
+      "direction": "高质量拓扑材料",
+      "material": "Bi₂Se₃",
+      "structure": "ICSD 20385",
+      "role": "作者编目的已知对照",
+      "observable": "拓扑绝缘体分类",
+      "relation": null,
+      "value": null,
+      "unit": null,
+      "conditions": "固定 ICSD 编号对照拓扑量子化学标签",
+      "source_location": "补充材料的 ICSD 20385 条目",
+      "evidence_url": "https://arxiv.org/abs/1807.10271"
+    },
+    {
+      "id": "S057",
+      "paper_id": "D11-03",
+      "doi": "10.1038/nchem.1192",
+      "doi_url": "https://doi.org/10.1038/nchem.1192",
+      "measurement_doi": "10.1038/nchem.1192",
+      "domain": "多孔材料与分离",
+      "direction_id": "D11.03",
+      "direction": "甲烷储存",
+      "material": "NOTT-107",
+      "structure": "甲基化金属有机框架",
+      "role": "作者实验验证",
+      "observable": "甲烷吸附等温线",
+      "relation": null,
+      "value": null,
+      "unit": null,
+      "conditions": "配合绝对／过量吸附口径及温度比对曲线",
+      "source_location": "图 6，补充 S8",
+      "evidence_url": "https://www.nature.com/articles/nchem.1192"
+    },
+    {
+      "id": "S058",
+      "paper_id": "D11-03",
+      "doi": "10.1038/nchem.1192",
+      "doi_url": "https://doi.org/10.1038/nchem.1192",
+      "measurement_doi": "10.1038/nchem.1192",
+      "domain": "多孔材料与分离",
+      "direction_id": "D11.03",
+      "direction": "甲烷储存",
+      "material": "PCN-14",
+      "structure": "已知甲烷储存 MOF",
+      "role": "作者使用的已知实验基准",
+      "observable": "甲烷吸附等温线",
+      "relation": null,
+      "value": null,
+      "unit": null,
+      "conditions": "补充图 S10 单列 290 K 模拟与实验",
+      "source_location": "图 6、补充图 S10",
+      "evidence_url": "https://www.nature.com/articles/nchem.1192"
+    },
+    {
+      "id": "S059",
+      "paper_id": "D12-03",
+      "doi": "10.1038/ncomms5845",
+      "doi_url": "https://doi.org/10.1038/ncomms5845",
+      "measurement_doi": "10.1038/ncomms5845",
+      "domain": "聚合物与软材料",
+      "direction_id": "D12.03",
+      "direction": "全有机聚合物介电",
+      "material": "[-NH-CO-NH-C₆H₄-]ₙ",
+      "structure": "聚脲压片",
+      "role": "作者实验验证",
+      "observable": "光学带隙",
+      "relation": "=",
+      "value": 3.9,
+      "unit": "eV",
+      "conditions": "实测压片，和理论晶体带隙逐项比较",
+      "source_location": "Validation through synthesis and testing、图 4",
+      "evidence_url": "https://www.nature.com/articles/ncomms5845"
+    },
+    {
+      "id": "S060",
+      "paper_id": "D10-03",
+      "doi": "10.1038/s41524-021-00514-8",
+      "doi_url": "https://doi.org/10.1038/s41524-021-00514-8",
+      "measurement_doi": "10.1038/s41524-021-00514-8",
+      "domain": "催化与电催化",
+      "direction_id": "D10.03",
+      "direction": "析氢",
+      "material": "Cu₃₃Ni₂₂",
+      "structure": "55 原子团簇",
+      "role": "作者计算基准",
+      "observable": "稳定结构相对能量",
+      "relation": null,
+      "value": null,
+      "unit": null,
+      "conditions": "按作者补充表给出的相同化学计量比较候选结构",
+      "source_location": "补充表 S1",
+      "evidence_url": "https://www.nature.com/articles/s41524-021-00514-8"
+    },
+    {
+      "id": "S061",
+      "paper_id": "D10-02",
+      "doi": "10.1038/s41467-023-37929-4",
+      "doi_url": "https://doi.org/10.1038/s41467-023-37929-4",
+      "measurement_doi": "10.1038/s41467-023-37929-4",
+      "domain": "催化与电催化",
+      "direction_id": "D10.02",
+      "direction": "CO₂ 电还原",
+      "material": "Cu",
+      "structure": "不同 Cu 单晶晶面",
+      "role": "论文转引实验基准",
+      "observable": "乙烯／甲烷选择性",
+      "relation": null,
+      "value": null,
+      "unit": null,
+      "conditions": "比较论文图 4b 的恒电流实验点和理论零电荷电势",
+      "source_location": "图 4b",
+      "evidence_url": "https://pmc.ncbi.nlm.nih.gov/articles/PMC10162986/"
+    },
+    {
+      "id": "S062",
+      "paper_id": "D03-03",
+      "doi": "10.1038/s41524-023-01015-6",
+      "doi_url": "https://doi.org/10.1038/s41524-023-01015-6",
+      "measurement_doi": "10.1038/s41524-023-01015-6",
+      "domain": "半导体与电子材料",
+      "direction_id": "D03.03",
+      "direction": "点缺陷与掺杂",
+      "material": "TiO₂",
+      "structure": "+2 氧空位",
+      "role": "作者计算边界例",
+      "observable": "归一化费米能级误差",
+      "relation": "=",
+      "value": -21,
+      "unit": "%",
+      "conditions": "no_bes 相对混合泛函。用相同缺陷电荷态复核",
+      "source_location": "Results / Fermi levels",
+      "evidence_url": "https://escholarship.org/content/qt6dp0x3q2/qt6dp0x3q2.pdf"
+    }
+  ],
+  "tools": [
+    {
+      "name": "ABSL",
+      "type": "结构、性质或后处理",
+      "count_as_tool": true,
+      "paper_count": 1,
+      "paper_ids": [
+        "D11-01"
+      ],
+      "first_source_doi": "10.1038/s41586-019-1798-7",
+      "evidence_url": "https://doi.org/10.1038/s41586-019-1798-7"
+    },
+    {
+      "name": "adsorbaphore",
+      "type": "结构、性质或后处理",
+      "count_as_tool": true,
+      "paper_count": 1,
+      "paper_ids": [
+        "D11-01"
+      ],
+      "first_source_doi": "10.1038/s41586-019-1798-7",
+      "evidence_url": "https://doi.org/10.1038/s41586-019-1798-7"
+    },
+    {
+      "name": "AFLOW",
+      "type": "工作流",
+      "count_as_tool": true,
+      "paper_count": 2,
+      "paper_ids": [
+        "D03-01",
+        "D05-02"
+      ],
+      "first_source_doi": "10.1038/ncomms3292",
+      "evidence_url": "https://arxiv.org/abs/1304.6054"
+    },
+    {
+      "name": "AFLOWLIB",
+      "type": "数据库或数据平台",
+      "count_as_tool": false,
+      "paper_count": 2,
+      "paper_ids": [
+        "D05-01",
+        "D05-02"
+      ],
+      "first_source_doi": "10.1103/physrevlett.115.205901",
+      "evidence_url": "https://arxiv.org/abs/1506.06439"
+    },
+    {
+      "name": "AiiDA",
+      "type": "工作流",
+      "count_as_tool": true,
+      "paper_count": 1,
+      "paper_ids": [
+        "D09-03"
+      ],
+      "first_source_doi": "10.1039/c9ee02457c",
+      "evidence_url": "https://arxiv.org/abs/1909.00623"
+    },
+    {
+      "name": "ALIGNN",
+      "type": "机器学习与材料信息",
+      "count_as_tool": true,
+      "paper_count": 1,
+      "paper_ids": [
+        "D08-03"
+      ],
+      "first_source_doi": "10.1002/adma.202307085",
+      "evidence_url": "https://arxiv.org/abs/2307.10728"
+    },
+    {
+      "name": "ASE",
+      "type": "结构、性质或后处理",
+      "count_as_tool": true,
+      "paper_count": 1,
+      "paper_ids": [
+        "D10-02"
+      ],
+      "first_source_doi": "10.1038/s41467-023-37929-4",
+      "evidence_url": "https://pmc.ncbi.nlm.nih.gov/articles/PMC10162986/"
+    },
+    {
+      "name": "atomate",
+      "type": "工作流",
+      "count_as_tool": true,
+      "paper_count": 4,
+      "paper_ids": [
+        "D01-01",
+        "D03-03",
+        "D06-03",
+        "D07-02"
+      ],
+      "first_source_doi": "10.1038/s41586-023-06735-9",
+      "evidence_url": "https://pmc.ncbi.nlm.nih.gov/articles/PMC10700131/"
+    },
+    {
+      "name": "Bilbao Crystallographic Server",
+      "type": "数据库或数据平台",
+      "count_as_tool": false,
+      "paper_count": 1,
+      "paper_ids": [
+        "D08-02"
+      ],
+      "first_source_doi": "10.1038/s41586-019-0954-4",
+      "evidence_url": "https://arxiv.org/abs/1807.10271"
+    },
+    {
+      "name": "Bilbao Structure Relations",
+      "type": "结构、性质或后处理",
+      "count_as_tool": true,
+      "paper_count": 1,
+      "paper_ids": [
+        "D07-02"
+      ],
+      "first_source_doi": "10.1038/s41597-020-0407-9",
+      "evidence_url": "https://www.nature.com/articles/s41597-020-0407-9"
+    },
+    {
+      "name": "BoltzTraP",
+      "type": "结构、性质或后处理",
+      "count_as_tool": true,
+      "paper_count": 1,
+      "paper_ids": [
+        "D03-01"
+      ],
+      "first_source_doi": "10.1038/ncomms3292",
+      "evidence_url": "https://arxiv.org/abs/1304.6054"
+    },
+    {
+      "name": "C2DB",
+      "type": "数据库或数据平台",
+      "count_as_tool": false,
+      "paper_count": 1,
+      "paper_ids": [
+        "D07-03"
+      ],
+      "first_source_doi": "10.1038/s41524-023-00999-5",
+      "evidence_url": "https://arxiv.org/abs/2209.13911"
+    },
+    {
+      "name": "Cambridge Structural Database",
+      "type": "数据库或数据平台",
+      "count_as_tool": false,
+      "paper_count": 1,
+      "paper_ids": [
+        "D11-02"
+      ],
+      "first_source_doi": "10.1038/s41467-019-09365-w",
+      "evidence_url": "https://pmc.ncbi.nlm.nih.gov/articles/PMC6450936/"
+    },
+    {
+      "name": "CatKit",
+      "type": "结构、性质或后处理",
+      "count_as_tool": true,
+      "paper_count": 1,
+      "paper_ids": [
+        "D10-02"
+      ],
+      "first_source_doi": "10.1038/s41467-023-37929-4",
+      "evidence_url": "https://pmc.ncbi.nlm.nih.gov/articles/PMC10162986/"
+    },
+    {
+      "name": "COD",
+      "type": "数据库或数据平台",
+      "count_as_tool": false,
+      "paper_count": 3,
+      "paper_ids": [
+        "D01-03",
+        "D06-02",
+        "D09-03"
+      ],
+      "first_source_doi": "10.1038/s41565-017-0035-5",
+      "evidence_url": "https://arxiv.org/abs/1611.05234"
+    },
+    {
+      "name": "cod-tools",
+      "type": "结构、性质或后处理",
+      "count_as_tool": true,
+      "paper_count": 1,
+      "paper_ids": [
+        "D01-03"
+      ],
+      "first_source_doi": "10.1038/s41565-017-0035-5",
+      "evidence_url": "https://arxiv.org/abs/1611.05234"
+    },
+    {
+      "name": "CoRE MOF",
+      "type": "数据库或数据平台",
+      "count_as_tool": false,
+      "paper_count": 1,
+      "paper_ids": [
+        "D11-02"
+      ],
+      "first_source_doi": "10.1038/s41467-019-09365-w",
+      "evidence_url": "https://pmc.ncbi.nlm.nih.gov/articles/PMC6450936/"
+    },
+    {
+      "name": "ELATE",
+      "type": "结构、性质或后处理",
+      "count_as_tool": true,
+      "paper_count": 1,
+      "paper_ids": [
+        "D02-02"
+      ],
+      "first_source_doi": "10.1039/c9sc01682a",
+      "evidence_url": "https://pmc.ncbi.nlm.nih.gov/articles/PMC6844276/"
+    },
+    {
+      "name": "Environ",
+      "type": "结构、性质或后处理",
+      "count_as_tool": true,
+      "paper_count": 1,
+      "paper_ids": [
+        "D10-02"
+      ],
+      "first_source_doi": "10.1038/s41467-023-37929-4",
+      "evidence_url": "https://pmc.ncbi.nlm.nih.gov/articles/PMC10162986/"
+    },
+    {
+      "name": "FA3PS",
+      "type": "工作流",
+      "count_as_tool": true,
+      "paper_count": 1,
+      "paper_ids": [
+        "D11-01"
+      ],
+      "first_source_doi": "10.1038/s41586-019-1798-7",
+      "evidence_url": "https://doi.org/10.1038/s41586-019-1798-7"
+    },
+    {
+      "name": "FireWorks",
+      "type": "工作流",
+      "count_as_tool": true,
+      "paper_count": 1,
+      "paper_ids": [
+        "D07-02"
+      ],
+      "first_source_doi": "10.1038/s41597-020-0407-9",
+      "evidence_url": "https://www.nature.com/articles/s41597-020-0407-9"
+    },
+    {
+      "name": "FullProf",
+      "type": "结构、性质或后处理",
+      "count_as_tool": true,
+      "paper_count": 1,
+      "paper_ids": [
+        "D12-03"
+      ],
+      "first_source_doi": "10.1038/ncomms5845",
+      "evidence_url": "https://www.nature.com/articles/ncomms5845"
+    },
+    {
+      "name": "GBRV",
+      "type": "赝势库",
+      "count_as_tool": false,
+      "paper_count": 1,
+      "paper_ids": [
+        "D07-01"
+      ],
+      "first_source_doi": "10.1103/physrevb.97.024115",
+      "evidence_url": "https://arxiv.org/abs/1610.04279"
+    },
+    {
+      "name": "GNoME",
+      "type": "机器学习与材料信息",
+      "count_as_tool": true,
+      "paper_count": 1,
+      "paper_ids": [
+        "D01-01"
+      ],
+      "first_source_doi": "10.1038/s41586-023-06735-9",
+      "evidence_url": "https://pmc.ncbi.nlm.nih.gov/articles/PMC10700131/"
+    },
+    {
+      "name": "GPAW",
+      "type": "电子结构",
+      "count_as_tool": true,
+      "paper_count": 2,
+      "paper_ids": [
+        "D06-02",
+        "D07-03"
+      ],
+      "first_source_doi": "10.1038/s41524-020-00428-x",
+      "evidence_url": "https://arxiv.org/abs/2004.14460"
+    },
+    {
+      "name": "Harvard Clean Energy Project",
+      "type": "计算设施或项目",
+      "count_as_tool": false,
+      "paper_count": 1,
+      "paper_ids": [
+        "D04-03"
+      ],
+      "first_source_doi": "10.1016/j.joule.2017.10.006",
+      "evidence_url": "https://doi.org/10.1016/j.joule.2017.10.006"
+    },
+    {
+      "name": "ICSD",
+      "type": "数据库或数据平台",
+      "count_as_tool": false,
+      "paper_count": 7,
+      "paper_ids": [
+        "D01-01",
+        "D01-03",
+        "D05-02",
+        "D06-02",
+        "D08-01",
+        "D08-02",
+        "D09-03"
+      ],
+      "first_source_doi": "10.1038/s41586-023-06735-9",
+      "evidence_url": "https://pmc.ncbi.nlm.nih.gov/articles/PMC10700131/"
+    },
+    {
+      "name": "JUMP2",
+      "type": "结构、性质或后处理",
+      "count_as_tool": true,
+      "paper_count": 1,
+      "paper_ids": [
+        "D04-02"
+      ],
+      "first_source_doi": "10.1021/jacs.7b02120",
+      "evidence_url": "https://arxiv.org/abs/1611.10036"
+    },
+    {
+      "name": "Keras",
+      "type": "机器学习与材料信息",
+      "count_as_tool": true,
+      "paper_count": 1,
+      "paper_ids": [
+        "D12-01"
+      ],
+      "first_source_doi": "10.1038/s41560-024-01670-z",
+      "evidence_url": "https://escholarship.org/content/qt7g36m28k/qt7g36m28k.pdf"
+    },
+    {
+      "name": "LAMMPS",
+      "type": "结构、性质或后处理",
+      "count_as_tool": true,
+      "paper_count": 1,
+      "paper_ids": [
+        "D12-03"
+      ],
+      "first_source_doi": "10.1038/ncomms5845",
+      "evidence_url": "https://www.nature.com/articles/ncomms5845"
+    },
+    {
+      "name": "maggma",
+      "type": "工作流",
+      "count_as_tool": true,
+      "paper_count": 1,
+      "paper_ids": [
+        "D03-03"
+      ],
+      "first_source_doi": "10.1038/s41524-023-01015-6",
+      "evidence_url": "https://escholarship.org/content/qt6dp0x3q2/qt6dp0x3q2.pdf"
+    },
+    {
+      "name": "MAGNDATA",
+      "type": "数据库或数据平台",
+      "count_as_tool": false,
+      "paper_count": 1,
+      "paper_ids": [
+        "D06-03"
+      ],
+      "first_source_doi": "10.1038/s41524-019-0199-7",
+      "evidence_url": "https://www.nature.com/articles/s41524-019-0199-7"
+    },
+    {
+      "name": "Magpie",
+      "type": "机器学习与材料信息",
+      "count_as_tool": true,
+      "paper_count": 1,
+      "paper_ids": [
+        "D02-01"
+      ],
+      "first_source_doi": "10.1126/sciadv.aaq1566",
+      "evidence_url": "https://pmc.ncbi.nlm.nih.gov/articles/PMC5898831/"
+    },
+    {
+      "name": "Materials Cloud",
+      "type": "数据库或数据平台",
+      "count_as_tool": false,
+      "paper_count": 2,
+      "paper_ids": [
+        "D01-03",
+        "D11-01"
+      ],
+      "first_source_doi": "10.1038/s41565-017-0035-5",
+      "evidence_url": "https://arxiv.org/abs/1611.05234"
+    },
+    {
+      "name": "Materials Project",
+      "type": "数据库或数据平台",
+      "count_as_tool": false,
+      "paper_count": 10,
+      "paper_ids": [
+        "D01-01",
+        "D01-02",
+        "D02-02",
+        "D03-02",
+        "D05-01",
+        "D06-03",
+        "D07-02",
+        "D08-01",
+        "D09-01",
+        "D09-02"
+      ],
+      "first_source_doi": "10.1038/s41586-023-06735-9",
+      "evidence_url": "https://pmc.ncbi.nlm.nih.gov/articles/PMC10700131/"
+    },
+    {
+      "name": "mcqd_api",
+      "type": "结构、性质或后处理",
+      "count_as_tool": true,
+      "paper_count": 1,
+      "paper_ids": [
+        "D11-01"
+      ],
+      "first_source_doi": "10.1038/s41586-019-1798-7",
+      "evidence_url": "https://doi.org/10.1038/s41586-019-1798-7"
+    },
+    {
+      "name": "MODNet",
+      "type": "机器学习与材料信息",
+      "count_as_tool": true,
+      "paper_count": 1,
+      "paper_ids": [
+        "D08-03"
+      ],
+      "first_source_doi": "10.1002/adma.202307085",
+      "evidence_url": "https://arxiv.org/abs/2307.10728"
+    },
+    {
+      "name": "NequIP",
+      "type": "机器学习与材料信息",
+      "count_as_tool": true,
+      "paper_count": 1,
+      "paper_ids": [
+        "D01-01"
+      ],
+      "first_source_doi": "10.1038/s41586-023-06735-9",
+      "evidence_url": "https://pmc.ncbi.nlm.nih.gov/articles/PMC10700131/"
+    },
+    {
+      "name": "OQMD",
+      "type": "数据库或数据平台",
+      "count_as_tool": false,
+      "paper_count": 1,
+      "paper_ids": [
+        "D01-01"
+      ],
+      "first_source_doi": "10.1038/s41586-023-06735-9",
+      "evidence_url": "https://pmc.ncbi.nlm.nih.gov/articles/PMC10700131/"
+    },
+    {
+      "name": "Phono3py",
+      "type": "结构、性质或后处理",
+      "count_as_tool": true,
+      "paper_count": 1,
+      "paper_ids": [
+        "D05-03"
+      ],
+      "first_source_doi": "10.1103/physrevb.91.094306",
+      "evidence_url": "https://arxiv.org/abs/1501.00691"
+    },
+    {
+      "name": "Phonopy",
+      "type": "结构、性质或后处理",
+      "count_as_tool": true,
+      "paper_count": 1,
+      "paper_ids": [
+        "D12-03"
+      ],
+      "first_source_doi": "10.1038/ncomms5845",
+      "evidence_url": "https://www.nature.com/articles/ncomms5845"
+    },
+    {
+      "name": "polyGNN",
+      "type": "机器学习与材料信息",
+      "count_as_tool": true,
+      "paper_count": 1,
+      "paper_ids": [
+        "D12-02"
+      ],
+      "first_source_doi": "10.1038/s41467-024-50413-x",
+      "evidence_url": "https://pmc.ncbi.nlm.nih.gov/articles/PMC11271506/"
+    },
+    {
+      "name": "Polymer Genome",
+      "type": "数据库或数据平台",
+      "count_as_tool": false,
+      "paper_count": 1,
+      "paper_ids": [
+        "D12-02"
+      ],
+      "first_source_doi": "10.1038/s41467-024-50413-x",
+      "evidence_url": "https://pmc.ncbi.nlm.nih.gov/articles/PMC11271506/"
+    },
+    {
+      "name": "polyVERSE",
+      "type": "数据库或数据平台",
+      "count_as_tool": false,
+      "paper_count": 1,
+      "paper_ids": [
+        "D12-02"
+      ],
+      "first_source_doi": "10.1038/s41467-024-50413-x",
+      "evidence_url": "https://pmc.ncbi.nlm.nih.gov/articles/PMC11271506/"
+    },
+    {
+      "name": "PseudoDojo",
+      "type": "赝势库",
+      "count_as_tool": false,
+      "paper_count": 1,
+      "paper_ids": [
+        "D08-03"
+      ],
+      "first_source_doi": "10.1002/adma.202307085",
+      "evidence_url": "https://arxiv.org/abs/2307.10728"
+    },
+    {
+      "name": "pymatgen",
+      "type": "结构、性质或后处理",
+      "count_as_tool": true,
+      "paper_count": 11,
+      "paper_ids": [
+        "D01-01",
+        "D01-02",
+        "D01-03",
+        "D03-01",
+        "D03-03",
+        "D06-03",
+        "D07-01",
+        "D07-02",
+        "D09-02",
+        "D09-03",
+        "D10-02"
+      ],
+      "first_source_doi": "10.1038/s41586-023-06735-9",
+      "evidence_url": "https://pmc.ncbi.nlm.nih.gov/articles/PMC10700131/"
+    },
+    {
+      "name": "Quantum ESPRESSO",
+      "type": "电子结构",
+      "count_as_tool": true,
+      "paper_count": 5,
+      "paper_ids": [
+        "D01-03",
+        "D07-01",
+        "D08-03",
+        "D09-03",
+        "D10-02"
+      ],
+      "first_source_doi": "10.1038/s41565-017-0035-5",
+      "evidence_url": "https://arxiv.org/abs/1611.05234"
+    },
+    {
+      "name": "RDKit",
+      "type": "结构、性质或后处理",
+      "count_as_tool": true,
+      "paper_count": 1,
+      "paper_ids": [
+        "D12-01"
+      ],
+      "first_source_doi": "10.1038/s41560-024-01670-z",
+      "evidence_url": "https://escholarship.org/content/qt7g36m28k/qt7g36m28k.pdf"
+    },
+    {
+      "name": "scikit-learn",
+      "type": "机器学习与材料信息",
+      "count_as_tool": true,
+      "paper_count": 1,
+      "paper_ids": [
+        "D10-01"
+      ],
+      "first_source_doi": "10.1021/acscatal.5c02247",
+      "evidence_url": "https://www.researchsquare.com/article/rs-5347326"
+    },
+    {
+      "name": "SHAP",
+      "type": "机器学习与材料信息",
+      "count_as_tool": true,
+      "paper_count": 1,
+      "paper_ids": [
+        "D12-01"
+      ],
+      "first_source_doi": "10.1038/s41560-024-01670-z",
+      "evidence_url": "https://escholarship.org/content/qt7g36m28k/qt7g36m28k.pdf"
+    },
+    {
+      "name": "spglib",
+      "type": "结构、性质或后处理",
+      "count_as_tool": true,
+      "paper_count": 2,
+      "paper_ids": [
+        "D01-03",
+        "D07-02"
+      ],
+      "first_source_doi": "10.1038/s41565-017-0035-5",
+      "evidence_url": "https://arxiv.org/abs/1611.05234"
+    },
+    {
+      "name": "TensorFlow",
+      "type": "机器学习与材料信息",
+      "count_as_tool": true,
+      "paper_count": 1,
+      "paper_ids": [
+        "D10-03"
+      ],
+      "first_source_doi": "10.1038/s41524-021-00514-8",
+      "evidence_url": "https://www.nature.com/articles/s41524-021-00514-8"
+    },
+    {
+      "name": "Thermo-Calc",
+      "type": "结构、性质或后处理",
+      "count_as_tool": true,
+      "paper_count": 1,
+      "paper_ids": [
+        "D02-03"
+      ],
+      "first_source_doi": "10.1038/s41467-021-24523-9",
+      "evidence_url": "https://pmc.ncbi.nlm.nih.gov/articles/PMC8282813/"
+    },
+    {
+      "name": "ToBaCCo",
+      "type": "结构、性质或后处理",
+      "count_as_tool": true,
+      "paper_count": 1,
+      "paper_ids": [
+        "D11-01"
+      ],
+      "first_source_doi": "10.1038/s41586-019-1798-7",
+      "evidence_url": "https://doi.org/10.1038/s41586-019-1798-7"
+    },
+    {
+      "name": "USPEX",
+      "type": "结构、性质或后处理",
+      "count_as_tool": true,
+      "paper_count": 1,
+      "paper_ids": [
+        "D12-03"
+      ],
+      "first_source_doi": "10.1038/ncomms5845",
+      "evidence_url": "https://www.nature.com/articles/ncomms5845"
+    },
+    {
+      "name": "VASP",
+      "type": "电子结构",
+      "count_as_tool": true,
+      "paper_count": 19,
+      "paper_ids": [
+        "D01-01",
+        "D01-02",
+        "D02-03",
+        "D03-01",
+        "D03-02",
+        "D03-03",
+        "D04-02",
+        "D05-01",
+        "D05-02",
+        "D05-03",
+        "D06-01",
+        "D06-03",
+        "D07-02",
+        "D08-01",
+        "D08-02",
+        "D09-02",
+        "D10-01",
+        "D10-03",
+        "D12-03"
+      ],
+      "first_source_doi": "10.1038/s41586-023-06735-9",
+      "evidence_url": "https://pmc.ncbi.nlm.nih.gov/articles/PMC10700131/"
+    },
+    {
+      "name": "VASP2Trace",
+      "type": "结构、性质或后处理",
+      "count_as_tool": true,
+      "paper_count": 1,
+      "paper_ids": [
+        "D08-02"
+      ],
+      "first_source_doi": "10.1038/s41586-019-0954-4",
+      "evidence_url": "https://arxiv.org/abs/1807.10271"
+    },
+    {
+      "name": "World Community Grid",
+      "type": "计算设施或项目",
+      "count_as_tool": false,
+      "paper_count": 2,
+      "paper_ids": [
+        "D04-01",
+        "D04-03"
+      ],
+      "first_source_doi": "10.1039/c3ee42756k",
+      "evidence_url": "https://doi.org/10.1039/c3ee42756k"
+    },
+    {
+      "name": "XGBoost",
+      "type": "机器学习与材料信息",
+      "count_as_tool": true,
+      "paper_count": 1,
+      "paper_ids": [
+        "D03-02"
+      ],
+      "first_source_doi": "10.1038/s41467-024-53864-4",
+      "evidence_url": "https://pmc.ncbi.nlm.nih.gov/articles/PMC11535525/"
+    },
+    {
+      "name": "Zeo++",
+      "type": "结构、性质或后处理",
+      "count_as_tool": true,
+      "paper_count": 1,
+      "paper_ids": [
+        "D11-02"
+      ],
+      "first_source_doi": "10.1038/s41467-019-09365-w",
+      "evidence_url": "https://pmc.ncbi.nlm.nih.gov/articles/PMC6450936/"
+    }
+  ]
+}

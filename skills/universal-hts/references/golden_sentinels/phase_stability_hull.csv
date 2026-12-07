@@ -1,0 +1,7 @@
+material_id,formula,spacegroup,expected_label,reference_value,ref_unit,cif_path,notes
+mp-1245967,Zn3WN4,Pmn2_1,positive,0.0,meV/atom,cifs/mp-1245967_Zn3WN4.cif,Synthesized ternary nitride ground state (D01 sentinel)
+mp-661,AlN,P6_3mc,positive,0.0,meV/atom,cifs/mp-661_AlN.cif,Ground-state wurtzite nitride
+mp-2657,TiO2,P4_2/mnm,positive,9.5,meV/atom,cifs/mp-2657_TiO2_rutile.cif,Rutile TiO2 reference phase
+mp-1265,MgO,Fm-3m,positive,0.0,meV/atom,cifs/mp-1265_MgO.cif,Rock-salt oxide ground state
+mp-66,C,Fd-3m,negative,112.3,meV/atom,cifs/mp-66_Diamond_C.cif,Metastable diamond carbon above graphite hull (112.3 meV/atom in MP)
+mp-22377,ZrCoSb,F-43m,negative,609.3,meV/atom,cifs/mp-22377_CoSbZr.cif,High-energy competing phase above hull (negative control)

@@ -10,12 +10,12 @@ description: >-
   rendering are delegated to external specialist skills (e.g., matphys-skills).
 ---
 
-# `universal-hts` — Universal High-Throughput Materials Screening Framework (`v2.6.0`)
+# `universal-hts` — Universal High-Throughput Materials Screening Framework (`v2.7.0`)
 
-A full-stack, domain-agnostic high-throughput screening (HTS) framework (**Stages -1 through 6 standalone**) verified across **4 distinct physical morphologies** (3D anharmonic bulk phonons, catalytic surface slabs, high-temperature solid-electrolyte MD, and finite-T electronic structures), enforcing **zero-key public structure fetching (OPTIMADE/MP/JARVIS)**, **offline 6-domain golden sentinel benchmarks**, **recipe-driven 3-tier safe dependency bootstrapping**, **physical-metric integrity**, **multi-order sentinel calibration + bias audit**, **vacuum-aware 2D/slab + bulk deduplication**, **fingerprint-validated atomic checkpoints**, **`G0–G8` hard QA gates**, **leak-free `chemsys` Nested Group-CV descriptors**, and **APS/PRL triple-format vector figures**.
+A full-stack, domain-agnostic high-throughput screening (HTS) framework (**Stages -1 through 6 standalone**) backed by a distilled **800-paper / 12-domain HTS literature knowledge index** (`references/literature_knowledge_index.yaml`, queryable via `run_hts.py knowledge`) and verified across **5 distinct physical morphologies** (3D anharmonic bulk phonons, 2D catalytic surface slabs, high-temperature solid-electrolyte MD, paired nonpolar/polar ferroelectric switching paths, and 2D multi-spin-configuration magnetic monolayers).
 
 > **Honest Scope Boundary**:
-> - **Delivered standalone by this repository (Full Stages -1 to 6)**: Step 0 recipe-driven 3-tier dependency probe & safe isolated venv bootstrap (`check_env.py`), Stage -1 unified public structure fetcher (`run_hts.py fetch --source optimade|mp|jarvis`), offline 6-domain golden sentinel mini-DB (`references/golden_sentinels/`, 29 canonical MP CIFs), Stage 0 crystal pool cleaning & vacuum-aware stoichiometry+geometry deduplication, Stage 1 mandatory sentinel calibration (linear MAE, multi-order `log10_mae`, Spearman $\rho$, signed `mean_bias`, and external `reference_value` checks), Stage 2 sharded resumable funnel + atomic `merge`, Stage 3 hard QA gatekeeper (`G0–G8`), **Stage 5 leak-free 0 K descriptors (periodic-image CN) + Nested `StratifiedGroupKFold(chemsys)` reporting both `ROC-AUC` & `PR-AUC` (`run_hts.py descriptors`)**, **Stage 6 APS/PRL publication figure renderer exporting 600 dpi PNG + Type-42 PDF + editable SVG (`run_hts.py plot`)**, **3 verified end-to-end distilled literature cases** (`seko_2015_prl_kappa_l`, `norskov_2005_her_volcano`, `kahle_2020_solid_electrolyte_md`), Slurm script generation, reviewer `qa/audit_log.md`, and live/offline HTML dashboard.
+> - **Delivered standalone by this repository (Full Stages -1 to 6)**: Step 0 recipe-driven 3-tier dependency probe & safe isolated venv bootstrap (`check_env.py`), **instant 800-paper / 12-domain / 36-curated-workflow lookup (`run_hts.py knowledge`)**, Stage -1 unified public structure fetcher (`run_hts.py fetch --source optimade|mp|jarvis`), **offline 10-domain golden sentinel mini-DB (`references/golden_sentinels/`, 67 canonical CIFs including Smidt 2020 polar/nonpolar endpoint pairs)**, Stage 0 crystal pool cleaning & vacuum-aware stoichiometry+geometry deduplication, Stage 1 mandatory sentinel calibration (linear MAE, multi-order `log10_mae`, Spearman $\rho$, signed `mean_bias`, and external `reference_value` checks), Stage 2 sharded resumable funnel + **multi-configuration branch evaluation (`FM`/`AFM`/`polar`/`nonpolar`)** + atomic `merge`, **pymatgen convex-hull $E_{\text{hull}}$ engine (`run_hts.py hull`)**, Stage 3 hard QA gatekeeper (**`G0–G10`** including `G9_POLAR_BRANCH_CONTINUITY` & `G10_THERMODYNAMIC_STABILITY`), **Stage 5 leak-free 0 K descriptors + Nested `StratifiedGroupKFold(chemsys)` (`ROC-AUC` & `PR-AUC`) + SHAP/permutation feature attribution (`run_hts.py descriptors`)**, **Stage 6 APS/PRL publication figure renderer exporting 600 dpi PNG + Type-42 PDF + editable SVG (`run_hts.py plot`)**, **5 verified end-to-end distilled literature cases** (`seko_2015_prl_kappa_l`, `norskov_2005_her_volcano`, `kahle_2020_solid_electrolyte_md`, `smidt_2020_ferroelectric_pairs`, `torelli_2020_2d_magnetic_tc`), Slurm script generation, reviewer `qa/audit_log.md`, and live/offline HTML dashboard.
 > - **Optional deep specialist extensions**: Deep Wannier90/LOBSTER microscopic tight-binding 4-term closure and finite-T VASP deep-core workflows remain available in companion specialist skills ([`matphys-skills`](https://github.com/jiec575757-lab/matphys-skills)). For new custom domains, scaffolded `evaluator.py` skeletons safely raise `NotImplementedError` until wired.
 
 ---
@@ -24,12 +24,12 @@ A full-stack, domain-agnostic high-throughput screening (HTS) framework (**Stage
 
 | Mode | When to Use | What the Agent Does |
 | :--- | :--- | :--- |
-| **Mode A: Run a Domain Recipe** | User specifies a target material property & crystal pool | Pick/adapt a recipe from `references/recipes/INDEX.md` or a verified case from `references/literature_cases/INDEX.md`, run Step 0 3-tier dependency probe & safe bootstrap, optionally fetch MP/OPTIMADE/JARVIS structures via `run_hts.py fetch`, scaffold with `ingest_recipe.py`, wire domain calculator, run Stages 0–6 |
+| **Mode A: Run a Domain Recipe** | User specifies a target material property & crystal pool | Query `run_hts.py knowledge` for literature paradigms, pick/adapt one of **10 domain recipes** (`references/recipes/INDEX.md`) or **5 verified cases** (`references/literature_cases/INDEX.md`), run Step 0 3-tier dependency probe, fetch CIFs via `run_hts.py fetch`, scaffold with `ingest_recipe.py`, wire domain calculator, run Stages 0–6 |
 | **Mode B: Ingest Paper / Project → Recipe** | User drops an HTS paper or existing lab codebase | Read [references/ingest-paper-to-recipe.md](./references/ingest-paper-to-recipe.md), extract the 7-stage contract + `dependencies` block into `recipe.yaml` + `BaseHTSEvaluator` declaring `SUPPORTED_METRICS` + golden sentinel CIFs + `pytest` tests |
 
 ---
 
-## Mandatory Engineering Safety Contracts (`v2.5.0`)
+## Mandatory Engineering Safety Contracts (`v2.7.0`)
 
 1. **Recipe-Driven 3-Tier Safe Dependency Bootstrap (Never Break the User's Machine)**: Every recipe declares `dependencies` across 3 safety tiers. Before Stage 0, ALWAYS run `check_env.py --recipe <yaml>`:
    - **Tier 1 (Lightweight Open-Source Python)**: Auto-installable into an isolated `<project_slug>/.venv` via `--install-python --venv <project_slug>/.venv` (never pollute global Python silently).
@@ -38,8 +38,8 @@ A full-stack, domain-agnostic high-throughput screening (HTS) framework (**Stage
 2. **Strict Physical-Metric Contract (`MetricContractError`)**: Every evaluator MUST declare `SUPPORTED_METRICS` (exact observable names it physically computes). Passing a static `vasp_hpc` (`band_gap_eV`/`total_energy_eV`) plugin to a ferroelectric (`spontaneous_polarization_uC_cm2`) recipe **immediately aborts** rather than mislabeling a band gap as polarization. Demo stubs (`IS_DEMO_ONLY=True`) are blocked unless `--allow-demo` is explicitly passed.
 3. **Non-Vacuous, Multi-Order & Bias-Audited Sentinel Gate**: `sentinel_bench.py` requires $\ge 1$ labeled positive AND $\ge 1$ labeled negative benchmark. Reports linear MAE, signed `mean_bias` (catches gas-phase/functional reference shifts like PBE vs RPBE!), multi-order `log10_mae` / Spearman $\rho$, and external `reference_value` validation. `run_hts.py funnel` checks `sentinel/sentinel_scoreboard.json` before starting unless `--skip-sentinel-gate` is explicitly passed.
 4. **Vacuum-Aware 2D/Slab & Bulk Stoichiometry + Geometry Deduplication**: Stage 0 deduplicates on `(exact_stoichiometry, spacegroup, nprim)` **plus** rotation/translation-invariant lattice & periodic pair-distance signatures — preserving `Si2O3` vs `Si3O2` and same-spacegroup polymorphs, while automatically detecting vacuum axes ($\ge 6\text{ \AA}$) so identical 2D/slab structures with different vacuum thicknesses (e.g., 15 Å vs 22 Å) deduplicate cleanly without destructive 3D cell collapse.
-5. **Fingerprint-Validated Atomic Checkpoints & Lock-Free Sharding**: Every `per_material/*.json` binds a SHA-256 `run_fingerprint` of `(recipe funnel/QA, evaluator class/version/source, CIF bytes, force_tier2)` and writes via `os.replace()`. Relative `cif_path` entries resolve cleanly against the CSV's directory. Multi-shard (`--num-shards > 1`) runs never concurrently overwrite `funnel_master.csv`; run `run_hts.py merge` once all shards complete.
-6. **Missing-Field-Strict & Morphology-Aware QA (`G0–G8`)**: Missing/NaN `min_dmin_ratio` or `max_strain_pct` ALWAYS fails `G3/G4`. Optional recipe gates activate `G6_DYNAMIC_STABILITY` (`min_phonon_freq_THz`), `G7_ADSORBATE_INTEGRITY` (`require_no_desorption`, `max_surface_rms_A`), and `G8_HOST_FRAMEWORK_STABILITY` (`max_host_rmsd_A` — prevents melted MD liquids from masquerading as superionic conductors!). Gray-zone warnings measure distance to `funnel.positive_threshold`.
+5. **Fingerprint-Validated Atomic Checkpoints, Multi-Configuration Branches & Lock-Free Sharding**: Every `per_material/*.json` binds a SHA-256 `run_fingerprint` of `(recipe funnel/QA, evaluator class/version/source, CIF bytes, force_tier2)`, writes via `os.replace()`, and supports standardized multi-configuration branch summaries (`BaseHTSEvaluator.build_configuration_summary` for `FM`/`AFM`/`polar`/`nonpolar` states). Multi-shard (`--num-shards > 1`) runs never concurrently overwrite `funnel_master.csv`; run `run_hts.py merge` once all shards complete.
+6. **Missing-Field-Strict & Morphology-Aware QA (`G0–G10`)**: Missing/NaN `min_dmin_ratio` or `max_strain_pct` ALWAYS fails `G3/G4`. Optional recipe gates activate `G6_DYNAMIC_STABILITY` (`min_phonon_freq_THz`), `G7_ADSORBATE_INTEGRITY` (`require_no_desorption`, `max_surface_rms_A`), `G8_HOST_FRAMEWORK_STABILITY` (`max_host_rmsd_A` — prevents melted MD liquids from masquerading as superionic conductors!), `G9_POLAR_BRANCH_CONTINUITY` (intercepts metallic switching paths `path_min_gap_eV < 0.01 eV` and branch quantum jumps), and `G10_THERMODYNAMIC_STABILITY` (`max_e_hull_meV_atom`). Gray-zone warnings measure distance to `funnel.positive_threshold`.
 
 ---
 
@@ -154,6 +154,7 @@ python3 <skill>/scripts/run_hts.py dashboard --project <project_slug> --port 876
 | :--- | :--- |
 | Setup & self-tests | `sh $S/setup.sh` · `python3 $S/check_env.py` · `pytest $S/tests -v` |
 | Step 0: Recipe 3-tier env probe | `python3 $S/check_env.py --recipe <yaml> [--json \| --install-python --venv <dir> \| --write-env-template <sh>]` |
+| Literature KB lookup (800 papers) | `python3 $S/run_hts.py knowledge [--domain D01..D12 \| --query <kw> \| --tool <name>]` |
 | Stage -1: Fetch public CIFs | `python3 $S/run_hts.py fetch --source optimade\|mp\|jarvis [--provider mp\|oqmd\|cod] --elements Si,O --out-dir <dir>` |
 | List & validate recipes | `python3 $S/list_recipes.py` |
 | Scaffold campaign + golden sentinels | `python3 $S/ingest_recipe.py --recipe <yaml> --out-dir <slug>` |
@@ -161,9 +162,10 @@ python3 <skill>/scripts/run_hts.py dashboard --project <project_slug> --port 876
 | Stage 1: Sentinel calibration | `python3 $S/run_hts.py sentinel --recipe <yaml> --sentinel-csv <csv> --evaluator <plugin\|py> --out-dir <dir>` |
 | Stage 2: Sharded funnel | `python3 $S/run_hts.py funnel --recipe <yaml> --pool <csv> --evaluator <plugin\|py> --out-dir <dir>` |
 | Stage 2b: Atomic multi-shard merge | `python3 $S/run_hts.py merge --out-dir <slug>/funnel` |
+| Stage 2c: Convex-hull $E_{\text{hull}}$ | `python3 $S/run_hts.py hull --candidates <csv> [--references <json\|csv>] --out <csv>` |
 | Stage 2 (HPC): Slurm array script | `python3 $S/run_hts.py submit --project <slug> --evaluator <plugin\|py> --num-shards 16` |
-| Stage 3: Hard QA gatekeeper | `python3 $S/run_hts.py qa --recipe <yaml> --results-csv <csv> --out-dir <dir>` |
-| Stage 5: Leak-free Group-CV | `python3 $S/run_hts.py descriptors --project <slug> [--provenance strict_0K_static]` |
+| Stage 3: Hard QA gatekeeper (`G0–G10`) | `python3 $S/run_hts.py qa --recipe <yaml> --results-csv <csv> --out-dir <dir>` |
+| Stage 5: Leak-free Group-CV + SHAP | `python3 $S/run_hts.py descriptors --project <slug> [--provenance strict_0K_static]` |
 | Stage 6: APS/PRL vector figures | `python3 $S/run_hts.py plot --project <slug> [--stem Fig1_hts_summary]` |
 | Stages 4–6: Audit report & HTML | `python3 $S/run_hts.py report --project <slug> --export-dashboard` |
 | Live Web / Offline dashboard | `python3 $S/run_hts.py dashboard --project <slug> [--port 8765 \| --export-html <file>]` |
@@ -172,10 +174,11 @@ python3 <skill>/scripts/run_hts.py dashboard --project <project_slug> --port 876
 
 | Reference File | When to Read |
 | :--- | :--- |
-| [references/recipes/INDEX.md](./references/recipes/INDEX.md) | Step 1: Browse all 6 built-in domain recipes + `_template.yaml` |
-| [references/golden_sentinels/INDEX.md](./references/golden_sentinels/INDEX.md) | Step 1 / Stage 1: Offline 6-domain golden sentinel CIFs & literature ground truth (~40 KB) |
-| [references/literature_cases/INDEX.md](./references/literature_cases/INDEX.md) | Step 1 / Benchmarking: Verified end-to-end distilled literature cases with golden MP sentinel CIFs |
+| [references/literature_knowledge_index.yaml](./references/literature_knowledge_index.yaml) | Step 0/1: Distilled 51 KB index of 800 top-tier HTS papers (12 domains, 36 curated workflows, 62 sentinels) |
+| [references/recipes/INDEX.md](./references/recipes/INDEX.md) | Step 1: Browse all 10 built-in domain recipes + `_template.yaml` |
+| [references/golden_sentinels/INDEX.md](./references/golden_sentinels/INDEX.md) | Step 1 / Stage 1: Offline 10-domain golden sentinel CIFs (67 crystals incl. Smidt 2020 pairs) |
+| [references/literature_cases/INDEX.md](./references/literature_cases/INDEX.md) | Step 1 / Benchmarking: 5 verified cross-morphology distilled literature cases |
 | [references/universal-paradigm.md](./references/universal-paradigm.md) | Step 1 & 5: 7-stage methodology and cross-domain reviewer defense checklist |
 | [references/ingest-paper-to-recipe.md](./references/ingest-paper-to-recipe.md) | Mode B: Convert any published HTS paper or codebase into a reusable recipe + plugin |
-| [references/hpc-engine-contract.md](./references/hpc-engine-contract.md) | Step 1–3: `BaseHTSEvaluator` contract, `SUPPORTED_METRICS`, Slurm sharding, and scratch hygiene |
+| [references/hpc-engine-contract.md](./references/hpc-engine-contract.md) | Step 1–3: `BaseHTSEvaluator` contract, `SUPPORTED_METRICS`, multi-config branches, Slurm sharding |
 | [references/dashboard-and-audit.md](./references/dashboard-and-audit.md) | Step 5: Live Web dashboard, offline HTML export, and automated scientific audit |

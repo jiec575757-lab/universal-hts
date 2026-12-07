@@ -1,0 +1,6 @@
+material_id,formula,spacegroup,expected_label,reference_value,ref_unit,cif_path,notes
+mp-763,MgB2,P6/mmm,positive,39.0,K,cifs/mp-763_MgB2.cif,Classic phonon-mediated superconductor benchmark (Tc ~39 K)
+mp-1211056,LiMoN2,R3m,positive,38.0,K,cifs/mp-1211056_LiMoN2.cif,High-Tc conventional superconductor candidate (Adv. Mater. 2024, D08 sentinel)
+mp-1326,Nb3Sn,Pm-3n,positive,18.3,K,cifs/mp-1326_Nb3Sn.cif,A15 conventional superconductor benchmark (Tc ~18.3 K)
+mp-30,Cu,Fm-3m,negative,0.0,K,cifs/mp-30_Cu.cif,Non-superconducting noble metal control
+mp-1265,MgO,Fm-3m,negative,0.0,K,cifs/mp-1265_MgO.cif,Wide-gap insulator negative control

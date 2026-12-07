@@ -1,0 +1,49 @@
+{
+  "overall": "PASS",
+  "recipe": "torelli_2020_2d_magnetic_tc",
+  "n_materials": 6,
+  "n_tier1_filtered": 0,
+  "n_tier2_evaluated": 6,
+  "gates": {
+    "G0_NONEMPTY_TIER2": {
+      "status": "PASS",
+      "n_failed": 0,
+      "examples": []
+    },
+    "G1_CONVERGENCE": {
+      "status": "PASS",
+      "n_failed": 0,
+      "examples": []
+    },
+    "G2_FINITE_TARGET": {
+      "status": "PASS",
+      "n_failed": 0,
+      "examples": []
+    },
+    "G3_NO_COLLISION": {
+      "status": "PASS",
+      "n_failed": 0,
+      "examples": []
+    },
+    "G4_SAME_PHASE": {
+      "status": "PASS",
+      "n_failed": 0,
+      "examples": []
+    },
+    "G5_RECIPE_BOUNDS": {
+      "status": "PASS",
+      "n_failed": 0,
+      "examples": []
+    }
+  },
+  "scientific_audit_notices": {
+    "GRAY_ZONE_SMALL_RESPONSE": {
+      "count": 0,
+      "examples": []
+    },
+    "TIER1_REJECTED_SAFETY": {
+      "count": 0,
+      "examples": []
+    }
+  }
+}

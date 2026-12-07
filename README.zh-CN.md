@@ -67,33 +67,38 @@ cp -r /path/to/universal-hts/skills/universal-hts .agents/skills/
 
 ---
 
-## 内置 6 大领域配方（+ 通用模板）
+## 内置 10 大领域配方（+ 800 篇顶刊文献知识库与思维导图）
 
-| 配方文件 | 适用领域 | Tier-1 快速初筛 | Tier-2 第一性原理终审 | 核心目标指标 |
+| 配方文件 | 适用领域（知识库编号） | Tier-1 快速初筛 | Tier-2 第一性原理终审 | 核心目标指标 |
 | :--- | :--- | :--- | :--- | :--- |
-| [`finite_temp_bandgap.yaml`](./skills/universal-hts/references/recipes/finite_temp_bandgap.yaml) | 有限温半导体带隙 | `MatterSim NPT+TDEP+A-SDM` + `Uni-HamGNN` | `VASP PAW (ICORELEVEL=1, LORBIT=11)` | $\Delta E_g(100\to 500\text{ K})$ |
-| [`thermoelectric_zt.yaml`](./skills/universal-hts/references/recipes/thermoelectric_zt.yaml) | 热电材料 | `MLIP` 德拜/格林艾森 Slack 代理 | `VASP + Phono3py / ShengBTE` | 晶格热导 $\kappa_L$ 与 $ZT$ |
-| [`solid_electrolyte.yaml`](./skills/universal-hts/references/recipes/solid_electrolyte.yaml) | 固态电解质 | `BVSE` + `MLIP` NVT-MD 扩散 | `VASP AIMD / CI-NEB` | 迁移势垒 $E_a$ (eV) |
-| [`ferroelectric_polar.yaml`](./skills/universal-hts/references/recipes/ferroelectric_polar.yaml) | 铁电与极化翻转 | 极性点群过滤 + `MLIP` 双势阱 | `VASP Berry Phase (LCALCPOL)` | 自发极化 $P_s$ ($\mu\text{C/cm}^2$) |
-| [`2d_magnetism.yaml`](./skills/universal-hts/references/recipes/2d_magnetism.yaml) | 二维本征磁性 | 剥离能 + 共线自旋分裂 | `VASP +U + SOC` MAE + 蒙特卡洛 | 居里温度 $T_C$ (K) |
-| [`catalysis_adsorption.yaml`](./skills/universal-hts/references/recipes/catalysis_adsorption.yaml) | 多相电催化 | `MLIP` 表面弛豫 | `VASP (ISPIN, vdW-D3, ZPE)` | $|\Delta G_{\text{ads}} - \Delta G_{\text{opt}}|$ |
-| [`_template.yaml`](./skills/universal-hts/references/recipes/_template.yaml) | 任意新性质 / 文献蒸馏 | 自定义 | 自定义 | 自定义 |
+| [`phase_stability_hull.yaml`](./skills/universal-hts/references/recipes/phase_stability_hull.yaml) | 晶体相稳定性与凸包（`D01`） | `MLIP` 弛豫 + `pymatgen` 凸包 | `VASP PBE/r2SCAN` 凸包 $E_{\text{hull}}$ | $E_{\text{hull}} < 50$ meV/atom |
+| [`alloy_mechanics.yaml`](./skills/universal-hts/references/recipes/alloy_mechanics.yaml) | 合金与力学性能（`D02`） | `MLIP` 有限应变 $C_{ij}$ | `VASP IBRION=6` 弹性张量 | 剪切模量 $G_{\text{VRH}}$ (GPa) |
+| [`finite_temp_bandgap.yaml`](./skills/universal-hts/references/recipes/finite_temp_bandgap.yaml) | 有限温半导体带隙（`D03`） | `MatterSim NPT+TDEP+A-SDM` + `Uni-HamGNN` | `VASP PAW (ICORELEVEL=1, LORBIT=11)` | $\Delta E_g(100\to 500\text{ K})$ |
+| [`photovoltaic_bandgap.yaml`](./skills/universal-hts/references/recipes/photovoltaic_bandgap.yaml) | 光电与无铅双钙钛矿（`D04`） | `PBE` 带隙与跃迁宇称初筛 | `VASP HSE06+SOC` 与 SLME | 直接带隙 $E_g \in [1.0, 1.8]$ eV |
+| [`thermoelectric_zt.yaml`](./skills/universal-hts/references/recipes/thermoelectric_zt.yaml) | 热电材料（`D05`） | `MLIP` 德拜/格林艾森 Slack 代理 | `VASP + Phono3py / ShengBTE` | 晶格热导 $\kappa_L$ 与 $ZT$ |
+| [`2d_magnetism.yaml`](./skills/universal-hts/references/recipes/2d_magnetism.yaml) | 二维本征磁性（`D06`） | 2D 剥离 + 多磁序 `FM/AFM` 分支 | `GPAW/VASP +U + SOC` MAE 与 $J$ | 居里温度 $T_C$ (K) |
+| [`ferroelectric_polar.yaml`](./skills/universal-hts/references/recipes/ferroelectric_polar.yaml) | 铁电与极化翻转（`D07`） | 非极性/极性配对 `MLIP` + Born $Z^*$ | `VASP Berry Phase (LCALCPOL)`（`G9`） | 自发极化 $P_s$ ($\mu\text{C/cm}^2$) |
+| [`superconductor_topological.yaml`](./skills/universal-hts/references/recipes/superconductor_topological.yaml) | 常规超导与量子材料（`D08`） | $N(E_F)$ + `MLIP` 德拜温度 $\omega_D$ | `QE DFPT` Eliashberg / Allen-Dynes | 超导临界温度 $T_C$ (K) |
+| [`solid_electrolyte.yaml`](./skills/universal-hts/references/recipes/solid_electrolyte.yaml) | 固态电解质（`D09`） | `BVSE` + `MLIP` NVT-MD（`G8` 防融化） | `VASP AIMD / CI-NEB` | 迁移势垒 $E_a$ (eV) |
+| [`catalysis_adsorption.yaml`](./skills/universal-hts/references/recipes/catalysis_adsorption.yaml) | 多相电催化（`D10`） | `MLIP` 表面弛豫 + 谐振 ZPE（`G7`） | `VASP (ISPIN, vdW-D3, ZPE)` | $|\Delta G_{\text{ads}} - \Delta G_{\text{opt}}|$ |
+| [`_template.yaml`](./skills/universal-hts/references/recipes/_template.yaml) | 任意新性质 / 文献蒸馏（`D11/D12`） | 自定义 | 自定义 | 自定义 |
 
-> **配套专项 Skill**：阶段 4–6 可无缝联动 [`matphys-skills`](https://github.com/jiec575757-lab/matphys-skills) 中的 `ftbg-hts`、`tb-mechanism-decomp`、`phys-descriptor-audit` 与 `prl-figure-studio`。
+> **配套专项 Skill**：深度 Wannier90/LOBSTER 微观紧束缚分解可无缝联动 [`matphys-skills`](https://github.com/jiec575757-lab/matphys-skills)。
 
 ---
 
-## 工程级安全与核心特性（`v2.6.0` — 全栈 Stages -1 到 6 独立闭环）
+## 工程级安全与核心特性（`v2.7.0` — 800 篇文献知识库 + 5 大形态真机实测）
 
-- **内置 Stage 5 防泄漏 `chemsys` Group-CV（`run_hts.py descriptors`）& Stage 6 APS/PRL 矢量出图引擎（`run_hts.py plot`）**：采用全周期镜像配位数（`ase.neighborlist.neighbor_list`，杜绝原胞 `CN=1` 漏洞）提取纯 0 K 静态描述符，执行零泄漏硬校验的 Nested `StratifiedGroupKFold(groups=chemsys)`，强制同时输出 `ROC-AUC` 与 `PR-AUC (AP)` 以及严格多晶型排序审计（`min(Pos) > max(Neg)`），并同步导出 600 dpi PNG + Type-42 PDF + 可编辑 SVG 顶刊三格式矢量图与图件 QA。
-- **3 篇跨维度/跨物理形态真机实测通过的顶刊案例（[`references/literature_cases/`](./skills/universal-hts/references/literature_cases/INDEX.md)）**：
-  1. **3D 非谐声子热输运**（[`seko_2015_prl_kappa_l`](./skills/universal-hts/references/literature_cases/seko_2015_prl_kappa_l/README.md)，*PRL* 2015）：10 个 MP 哨兵（`0.8–285 W/mK`），`MatterSim + Phonopy Slack + Phono3py BTE`（**Recall 1.00、Spec 1.00**，`log10MAE = 0.29`，`G0–G6` 全绿）。
-  2. **多相催化表面 Slab**（[`norskov_2005_her_volcano`](./skills/universal-hts/references/literature_cases/norskov_2005_her_volcano/README.md)，*JES* 2005 / *Nature Mater.* 2006）：6 个 MP 金属，`MatterSim fcc(111) + 多位点搜索 + 谐振声子 ZPE`（**Recall 1.00、Spec 1.00**，`MAE = 0.042 eV`、$\rho = 1.00$，`G0–G5, G7` 全绿）。
-  3. **高温固态电解质 MD**（[`kahle_2020_solid_electrolyte_md`](./skills/universal-hts/references/literature_cases/kahle_2020_solid_electrolyte_md/README.md)，*EES* 2020 / 2017）：5 个 MP 锂化合物，`MatterSim 多温 NVT-MD + 滑窗 MSD Arrhenius`（**Recall 1.00、Spec 1.00**，`MAE = 0.122 eV`、$\rho = 0.92$，`G0–G5, G8` 全绿）。
-- **Stage -1 统一公开晶体数据库拉取器（`run_hts.py fetch`）**：一键对接 **OPTIMADE**（零 API Key、零额外依赖，内置 `mp/oqmd/cod/aflow/mcloud/jarvis` 预设）、**Materials Project**（环境变量 `MP_API_KEY`）与 **JARVIS-DFT**（支持自动回退 OPTIMADE）。
-- **全 6 大领域离线黄金哨兵微库（[`references/golden_sentinels/`](./skills/universal-hts/references/golden_sentinels/INDEX.md)）**：内置 29 个经典 MP 晶体 CIF + 文献参考真值表（仅 ~40 KB），`ingest_recipe.py` 自动拷入，离线开箱即跑 Stage 1 标定。
-- **按配方三层安全依赖探测（`check_env.py --recipe`）**：第 1 层轻量包 `--install-python --venv` 隔离装齐；第 2 层重型 MLIP 须 `--confirm-heavy`；第 3 层 VASP/POTCAR/QE 输出环境模板或切 HPC 模式。
-- **真空层感知 2D/Slab 去重、偏差审计哨兵与 `G0–G8` 全景硬 QA 门**：自动识别真空轴（不同真空层厚度的相同 Slab 准确去重）；哨兵新增带符号 `mean_bias`（当场捕获催化 PBE/RPBE 参考态偏移）与跨数量级 `log10_mae` / Spearman $\rho$；Stage 3 硬 QA 覆盖 `G6` 声子虚频、`G7` 吸附脱附与表面重构、`G8` 高温 MD 骨架防融化守卫。*(深度 Wannier90/LOBSTER 微观四项紧束缚分解由 [`matphys-skills`](https://github.com/jiec575757-lab/matphys-skills) 承担。)*
+- **800 篇高通量文献数据库 & 交互式思维导图（[`knowledge_base/`](./knowledge_base/README.md)）**：完整收录 2010–2025 顶刊结构化 SQLite 目录（`HTS_literature_800.sqlite`，覆盖 12 领域 × 107 方向 × 36 精读工作流 × 62 哨兵）与浏览器双击即开的交互式思维导图（`HTS_literature_mindmap.html`），并蒸馏出仅 51 KB 的轻量 Agent 知识索引（[`literature_knowledge_index.yaml`](./skills/universal-hts/references/literature_knowledge_index.yaml)），通过 `run_hts.py knowledge --domain D07` 1 秒检索顶刊范式与工具链。
+- **5 篇跨物理形态真机实测通过的顶刊案例（[`references/literature_cases/`](./skills/universal-hts/references/literature_cases/INDEX.md)）**：
+  1. **3D 非谐声子热输运**（[`seko_2015_prl_kappa_l`](./skills/universal-hts/references/literature_cases/seko_2015_prl_kappa_l/README.md)，*PRL* 2015）：10 个 MP 哨兵，`MatterSim + Phonopy Slack + Phono3py BTE`（**Recall 1.00、Spec 1.00**，`log10MAE = 0.29`，`G0–G6` 全绿）。
+  2. **多相催化表面 Slab**（[`norskov_2005_her_volcano`](./skills/universal-hts/references/literature_cases/norskov_2005_her_volcano/README.md)，*JES* 2005 / *Nature Mater.* 2006）：6 个 MP 金属，`MatterSim fcc(111) + 多位点搜索 + 谐振 ZPE`（**Recall 1.00、Spec 1.00**，`MAE = 0.042 eV`、$\rho = 1.00$，`G0–G5, G7` 全绿）。
+  3. **高温固态电解质 MD**（[`kahle_2020_solid_electrolyte_md`](./skills/universal-hts/references/literature_cases/kahle_2020_solid_electrolyte_md/README.md)，*EES* 2020 / 2017）：5 个 MP 锂化合物，`MatterSim 多温 NVT-MD + MSD Arrhenius`（**Recall 1.00、Spec 1.00**，`MAE = 0.122 eV`、$\rho = 0.92$，`G0–G5, G8` 全绿）。
+  4. **双结构配对铁电极化**（[`smidt_2020_ferroelectric_pairs`](./skills/universal-hts/references/literature_cases/smidt_2020_ferroelectric_pairs/README.md)，*Sci. Data* 2020 / *PRB* 2018）：非极性↔极性配对端点（`BaTiO3`, `PbTiO3`, `LiNbO3`, `BiFeO3`）+ MatterSim-5M 10 点绝热路径与 Born $Z^*$ 积分（**Recall 1.00、Spec 1.00**，`log10MAE = 0.042`、$\rho = 0.94$，`G0–G5, G9` 全绿，且在 Tier-1 精准拦截 `BiFeO3 #90` 金属插值路径）。
+  5. **二维多磁序居里温度**（[`torelli_2020_2d_magnetic_tc`](./skills/universal-hts/references/literature_cases/torelli_2020_2d_magnetic_tc/README.md)，*npj Comput. Mater.* 2020）：键图 BFS 最小像 2D 单层剥离 + MatterSim-5M 弛豫 + 标准化多构型分支（`FM_z`/`FM_x`/`AFM_z`/`NM`）+ Torelli-Olsen Mermin-Wagner $T_C$（**Recall 1.00、Spec 1.00**，`log10MAE = 0.057`、$\rho = 1.00$，`G0–G5` 全绿）。
+- **10 大领域离线黄金哨兵库（[`references/golden_sentinels/`](./skills/universal-hts/references/golden_sentinels/INDEX.md)）**：内置 **67 个真实晶体 CIF**（57 个 MP 结构 + 10 个 Smidt 2020 铁电端点对）与文献参考真值，`ingest_recipe.py` 自动拷入，离线开箱即跑 Stage 1 标定。
+- **热力学凸包 CLI（`run_hts.py hull`）、多构型分支评估与 `G0–G10` 全景硬 QA 门**：基于 `pymatgen.analysis.phase_diagram` 计算 $E_{\text{hull}}$ 与分解相并对接 `G10_THERMODYNAMIC_STABILITY`；新增 `G9_POLAR_BRANCH_CONTINUITY`（金属路径/分支跳变拦截）与 `BaseHTSEvaluator.build_configuration_summary` 多构型分支接口。
+- **Stage 5 防泄漏 `chemsys` Group-CV + SHAP 归因（`run_hts.py descriptors`）& Stage 6 APS/PRL 矢量出图（`run_hts.py plot`）**：全周期镜像配位数提取纯 0 K 静态特征，Nested `StratifiedGroupKFold(groups=chemsys)` 强制同时报告 `ROC-AUC` 与 `PR-AUC` 并自动导出 SHAP / 置换特征归因 `feature_attributions.csv`，一键输出 600 dpi PNG + Type-42 PDF + 可编辑 SVG 顶刊三格式图件。
 
 ---
 

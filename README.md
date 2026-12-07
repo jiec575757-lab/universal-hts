@@ -6,8 +6,9 @@
 
 [![License: MIT](https://img.shields.io/badge/License-MIT-blue.svg?style=flat-square)](./LICENSE)
 [![Spec: SKILL.md](https://img.shields.io/badge/spec-SKILL.md-black?style=flat-square)](https://agentskills.io)
-[![Recipes: 6](https://img.shields.io/badge/domain%20recipes-6-orange.svg?style=flat-square)](#built-in-domain-recipes)
-[![Verified Cases: 3](https://img.shields.io/badge/verified%20PRL%2FEES%20cases-3-teal.svg?style=flat-square)](#engineering-highlights-v260--full-stack-stages--1-to-6)
+[![Recipes: 10](https://img.shields.io/badge/domain%20recipes-10-orange.svg?style=flat-square)](#built-in-domain-recipes-10-domains--800-paper-knowledge-base)
+[![Verified Cases: 5](https://img.shields.io/badge/verified%20cases-5-teal.svg?style=flat-square)](#engineering-highlights-v270--800-paper-knowledge-base--5-cross-morphology-benchmarks)
+[![Literature KB: 800 Papers](https://img.shields.io/badge/literature%20KB-800%20papers-purple.svg?style=flat-square)](./knowledge_base/README.md)
 
 [English](./README.md) · [简体中文](./README.zh-CN.md)
 
@@ -89,33 +90,39 @@ Stage 6  Audit & Delivery ───── Approximation sensitivity (ISPIN/SOC/v
 
 ---
 
-## Built-In Domain Recipes
+## Built-In Domain Recipes (10 Domains + 800-Paper Knowledge Base)
 
-| Recipe | Domain | Tier-1 Fast Proxy | Tier-2 First-Principles | Target Metric |
+| Recipe | Domain (KB ID) | Tier-1 Fast Proxy | Tier-2 First-Principles | Target Metric |
 | :--- | :--- | :--- | :--- | :--- |
-| [`finite_temp_bandgap.yaml`](./skills/universal-hts/references/recipes/finite_temp_bandgap.yaml) | Finite-T Semiconductor Band Gaps | `MatterSim NPT+TDEP+A-SDM` + `Uni-HamGNN` | `VASP PAW (ICORELEVEL=1, LORBIT=11)` | $\Delta E_g(100\to 500\text{ K})$ |
-| [`thermoelectric_zt.yaml`](./skills/universal-hts/references/recipes/thermoelectric_zt.yaml) | Thermoelectrics | `MLIP` Debye/Grüneisen Slack proxy | `VASP + Phono3py / ShengBTE` | $\kappa_L$ (W/mK) & $ZT$ |
-| [`solid_electrolyte.yaml`](./skills/universal-hts/references/recipes/solid_electrolyte.yaml) | Solid-State Electrolytes | `BVSE` + `MLIP` NVT-MD diffusivity | `VASP AIMD / CI-NEB` | Migration barrier $E_a$ (eV) |
-| [`ferroelectric_polar.yaml`](./skills/universal-hts/references/recipes/ferroelectric_polar.yaml) | Ferroelectrics | Polar point-group + `MLIP` switching barrier | `VASP Berry Phase (LCALCPOL)` | Polarization $P_s$ ($\mu\text{C/cm}^2$) |
-| [`2d_magnetism.yaml`](./skills/universal-hts/references/recipes/2d_magnetism.yaml) | 2D Magnetic Monolayers | Exfoliation + collinear spin splitting | `VASP +U + SOC` MAE & Heisenberg MC | Curie $T_C$ (K) |
-| [`catalysis_adsorption.yaml`](./skills/universal-hts/references/recipes/catalysis_adsorption.yaml) | Heterogeneous Catalysis | `MLIP` slab relaxation | `VASP (ISPIN, vdW-D3, ZPE)` | $|\Delta G_{\text{ads}} - \Delta G_{\text{opt}}|$ (eV) |
-| [`_template.yaml`](./skills/universal-hts/references/recipes/_template.yaml) | Any New Property | Custom | Custom | User-defined |
+| [`phase_stability_hull.yaml`](./skills/universal-hts/references/recipes/phase_stability_hull.yaml) | Phase Stability & Convex Hull (`D01`) | `MLIP` relax + `pymatgen` hull | `VASP PBE/r2SCAN` convex hull | $E_{\text{hull}} < 50$ meV/atom |
+| [`alloy_mechanics.yaml`](./skills/universal-hts/references/recipes/alloy_mechanics.yaml) | Alloys & Mechanics (`D02`) | `MLIP` finite-strain $C_{ij}$ | `VASP IBRION=6` elastic tensor | Shear modulus $G_{\text{VRH}}$ (GPa) |
+| [`finite_temp_bandgap.yaml`](./skills/universal-hts/references/recipes/finite_temp_bandgap.yaml) | Finite-T Semiconductor Band Gaps (`D03`) | `MatterSim NPT+TDEP+A-SDM` + `Uni-HamGNN` | `VASP PAW (ICORELEVEL=1, LORBIT=11)` | $\Delta E_g(100\to 500\text{ K})$ |
+| [`photovoltaic_bandgap.yaml`](./skills/universal-hts/references/recipes/photovoltaic_bandgap.yaml) | Photovoltaics & Double Perovskites (`D04`) | `PBE` gap + parity screen | `VASP HSE06+SOC` & SLME | Direct gap $E_g \in [1.0, 1.8]$ eV |
+| [`thermoelectric_zt.yaml`](./skills/universal-hts/references/recipes/thermoelectric_zt.yaml) | Thermoelectrics (`D05`) | `MLIP` Debye/Grüneisen Slack proxy | `VASP + Phono3py / ShengBTE` | $\kappa_L$ (W/mK) & $ZT$ |
+| [`2d_magnetism.yaml`](./skills/universal-hts/references/recipes/2d_magnetism.yaml) | 2D Magnetic Monolayers (`D06`) | 2D exfoliation + multi-config `FM/AFM` | `GPAW/VASP +U + SOC` MAE & $J$ | Curie $T_C$ (K) |
+| [`ferroelectric_polar.yaml`](./skills/universal-hts/references/recipes/ferroelectric_polar.yaml) | Ferroelectrics (`D07`) | Paired nonpolar/polar `MLIP` + Born $Z^*$ | `VASP Berry Phase (LCALCPOL)` (`G9`) | Polarization $P_s$ ($\mu\text{C/cm}^2$) |
+| [`superconductor_topological.yaml`](./skills/universal-hts/references/recipes/superconductor_topological.yaml) | Superconductors & Quantum (`D08`) | $N(E_F)$ + `MLIP` Debye $\omega_D$ | `QE DFPT` Eliashberg / Allen-Dynes | Superconducting $T_C$ (K) |
+| [`solid_electrolyte.yaml`](./skills/universal-hts/references/recipes/solid_electrolyte.yaml) | Solid-State Electrolytes (`D09`) | `BVSE` + `MLIP` NVT-MD (`G8` guard) | `VASP AIMD / CI-NEB` | Migration barrier $E_a$ (eV) |
+| [`catalysis_adsorption.yaml`](./skills/universal-hts/references/recipes/catalysis_adsorption.yaml) | Heterogeneous Catalysis (`D10`) | `MLIP` slab + adsorbate ZPE (`G7`) | `VASP (ISPIN, vdW-D3, ZPE)` | $|\Delta G_{\text{ads}} - \Delta G_{\text{opt}}|$ (eV) |
+| [`_template.yaml`](./skills/universal-hts/references/recipes/_template.yaml) | Any New Property (`D11/D12/...`) | Custom | Custom | User-defined |
 
-> **Companion Specialist Skills**: Pairs seamlessly with [`matphys-skills`](https://github.com/jiec575757-lab/matphys-skills) (`ftbg-hts`, `tb-mechanism-decomp`, `phys-descriptor-audit`, `prl-figure-studio`) for Stages 4–6.
+> **Companion Specialist Skills**: Pairs seamlessly with [`matphys-skills`](https://github.com/jiec575757-lab/matphys-skills) (`ftbg-hts`, `tb-mechanism-decomp`, `phys-descriptor-audit`, `prl-figure-studio`) for deep Wannier90/LOBSTER microscopic closure.
 
 ---
 
-## Engineering Highlights (`v2.6.0` — Full-Stack Stages -1 to 6)
+## Engineering Highlights (`v2.7.0` — 800-Paper Knowledge Base & 5 Cross-Morphology Benchmarks)
 
-- **Built-In Stage 5 Leak-Free `chemsys` Group-CV (`run_hts.py descriptors`) & Stage 6 APS/PRL Vector Figure Studio (`run_hts.py plot`)**: Extracts pure 0 K crystallographic descriptors with true periodic-image coordination (`ase.neighborlist.neighbor_list`, never single-image `mic=True`), runs Nested `StratifiedGroupKFold(groups=chemsys)` with zero-leakage assertion reporting BOTH `ROC-AUC` and `PR-AUC (AP)` + strict polymorph ranking (`min(Pos) > max(Neg)`), and renders 600-dpi PNG + Type-42 PDF + editable SVG figures with automated figure QA.
-- **3 Verified Cross-Morphology Literature Cases ([`references/literature_cases/`](./skills/universal-hts/references/literature_cases/INDEX.md))**:
+- **800-Paper HTS Literature Knowledge Base & Interactive Mind Map ([`knowledge_base/`](./knowledge_base/README.md))**: Includes the curated 2010–2025 SQLite catalog (`HTS_literature_800.sqlite`, 12 domains × 107 directions × 36 curated workflows × 62 sentinels), standalone interactive HTML mind map (`HTS_literature_mindmap.html`), and a distilled 51 KB Agent index ([`literature_knowledge_index.yaml`](./skills/universal-hts/references/literature_knowledge_index.yaml)) queryable instantly via `run_hts.py knowledge --domain D07`.
+- **5 Verified Cross-Morphology Literature Cases ([`references/literature_cases/`](./skills/universal-hts/references/literature_cases/INDEX.md))**:
   1. **3D Anharmonic Phonons** ([`seko_2015_prl_kappa_l`](./skills/universal-hts/references/literature_cases/seko_2015_prl_kappa_l/README.md), *PRL* 2015): 10 MP sentinels (`0.8–285 W/mK`), `MatterSim + Phonopy Slack + Phono3py BTE` (**Recall 1.00, Spec 1.00**, `log10MAE = 0.29`, `G0–G6` PASS).
   2. **Catalytic Surface Slabs** ([`norskov_2005_her_volcano`](./skills/universal-hts/references/literature_cases/norskov_2005_her_volcano/README.md), *JES* 2005 / *Nature Mater.* 2006): 6 MP metals, `MatterSim fcc(111) + Multi-Site + Vib ZPE` (**Recall 1.00, Spec 1.00**, `MAE = 0.042 eV`, $\rho = 1.00$, `G0–G5, G7` PASS).
   3. **High-T Solid-Electrolyte MD** ([`kahle_2020_solid_electrolyte_md`](./skills/universal-hts/references/literature_cases/kahle_2020_solid_electrolyte_md/README.md), *EES* 2020 / 2017): 5 MP Li crystals, `MatterSim Multi-T NVT-MD + MSD Arrhenius` (**Recall 1.00, Spec 1.00**, `MAE = 0.122 eV`, $\rho = 0.92$, `G0–G5, G8` PASS).
-- **Stage -1 Unified Public Structure Fetcher (`run_hts.py fetch`)**: Fetch crystal CIF pools directly from **OPTIMADE** (zero API key, zero extra pip deps — presets for `mp`, `oqmd`, `cod`, `aflow`, `mcloud`, `jarvis`), **Materials Project** (`mp-api` via `MP_API_KEY` env var), or **JARVIS-DFT** (`jarvis-tools` with automatic OPTIMADE fallback).
-- **Offline 6-Domain Golden Sentinel Mini-DB ([`references/golden_sentinels/`](./skills/universal-hts/references/golden_sentinels/INDEX.md))**: 29 canonical MP crystal CIFs + literature ground truth (~40 KB total), auto-populated by `ingest_recipe.py` for offline Stage 1 calibration.
-- **Recipe-Driven 3-Tier Dependency Probe & Safe Bootstrap (`check_env.py --recipe`)**: Tier 1 lightweight Python packages (`--install-python --venv`), Tier 2 heavy MLIP/model weights (requires `--confirm-heavy`), and Tier 3 licensed DFT/HPC binaries (`--write-env-template` & Slurm HPC mode).
-- **Vacuum-Aware 2D/Slab Dedup, Bias-Audited Sentinels & `G0–G8` Hard QA Gates**: Vacuum-thickness-invariant 2D/slab deduplication, signed `mean_bias` + multi-order `log10_mae` / Spearman $\rho$ calibration, strict `MetricContractError`, atomic SHA-256 checkpoints, and morphology-aware QA (`G6` phonon stability, `G7` adsorbate desorption/surface collapse, `G8` MD host-framework melting guard). *(Deep Wannier90/LOBSTER microscopic tight-binding closure remains available in [`matphys-skills`](https://github.com/jiec575757-lab/matphys-skills).)*
+  4. **Paired Nonpolar/Polar Ferroelectrics** ([`smidt_2020_ferroelectric_pairs`](./skills/universal-hts/references/literature_cases/smidt_2020_ferroelectric_pairs/README.md), *Sci. Data* 2020 / *PRB* 2018): Paired `high_symmetry` ↔ `polar` endpoints (`BaTiO3`, `PbTiO3`, `LiNbO3`, `BiFeO3`) + 10-point MatterSim-5M paths (**Recall 1.00, Spec 1.00**, `log10MAE = 0.042`, $\rho = 0.94$, `G0–G5, G9` PASS with `BiFeO3 #90` metallic path cleanly intercepted at Tier-1).
+  5. **2D Multi-Spin Magnetic Monolayers** ([`torelli_2020_2d_magnetic_tc`](./skills/universal-hts/references/literature_cases/torelli_2020_2d_magnetic_tc/README.md), *npj Comput. Mater.* 2020): Bond-graph BFS 2D exfoliation + MatterSim-5M relaxation + standardized multi-configuration spin branches (`FM_z`/`FM_x`/`AFM_z`/`NM`) + Torelli-Olsen Mermin-Wagner $T_C$ (**Recall 1.00, Spec 1.00**, `log10MAE = 0.057`, $\rho = 1.00$, `G0–G5` PASS).
+- **10-Domain Offline Golden Sentinel Mini-DB ([`references/golden_sentinels/`](./skills/universal-hts/references/golden_sentinels/INDEX.md))**: **67 canonical CIFs** (57 MP structures + 10 Smidt 2020 paired endpoints) with literature ground truth, auto-populated by `ingest_recipe.py`.
+- **Thermodynamic Convex-Hull CLI (`run_hts.py hull`), Multi-Configuration Branches & `G0–G10` Hard QA**: `pymatgen.analysis.phase_diagram` $E_{\text{hull}}$ computation + `G10_THERMODYNAMIC_STABILITY`, `G9_POLAR_BRANCH_CONTINUITY` metallic-path/branch-jump guard, and `BaseHTSEvaluator.build_configuration_summary`.
+- **Stage 5 Leak-Free `chemsys` Group-CV + SHAP Attribution (`run_hts.py descriptors`) & Stage 6 APS/PRL Vector Figures (`run_hts.py plot`)**: Extracts pure 0 K crystallographic descriptors with true periodic-image coordination, runs zero-leakage Nested `StratifiedGroupKFold(groups=chemsys)` reporting BOTH `ROC-AUC` and `PR-AUC`, exports SHAP / permutation+linear `feature_attributions.csv`, and renders 600-dpi PNG + Type-42 PDF + editable SVG figures.
+- **Stage -1 Zero-Key Public Fetcher (`run_hts.py fetch`) & Step 0 3-Tier Safe Bootstrap (`check_env.py --recipe`)**: Fetches CIFs from OPTIMADE (zero key), Materials Project, or JARVIS; safely probes/installs Tier 1/2/3 dependencies without polluting global Python.
 
 ---
 

@@ -35,6 +35,11 @@ PACKAGE_IMPORT_MAP: dict[str, str] = {
     "phono3py": "phono3py",
     "pymatgen": "pymatgen",
     "mattersim": "mattersim",
+    "shap": "shap",
+    "matplotlib": "matplotlib",
+    "mp-api": "mp_api",
+    "jarvis-tools": "jarvis",
+    "optuna": "optuna",
 }
 
 

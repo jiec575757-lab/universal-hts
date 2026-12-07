@@ -1,0 +1,81 @@
+schema_version: "1.0"
+
+metadata:
+  name: torelli_2020_2d_magnetic_tc
+  domain: "2D Magnetic Monolayer Curie Temperature Screening (Torelli npj Comput. Mater. 2020)"
+  description: >-
+    Distilled end-to-end benchmark of Torelli et al. (npj Comput. Mater. 6, 158, 2020):
+    exfoliates layered 3D parent crystals into 2D monolayers with 18 A vacuum, verifies structural
+    stability via MatterSim-5M MLIP, evaluates multi-configuration spin branches (FM_z / FM_x / AFM_z)
+    via BaseHTSEvaluator.build_configuration_summary, and computes Mermin-Wagner anisotropy-corrected
+    2D Curie temperature Tc.
+  citation: "D. Torelli et al., npj Computational Materials 6, 158 (2020), DOI: 10.1038/s41524-020-00428-x"
+  companion_skills: ["phys-descriptor-audit", "prl-figure-studio"]
+
+pool:
+  exclude_metallic_alloys: false
+  exclude_radioactive: true
+  max_primitive_atoms: 30
+  symprec_A: 0.01
+  deduplicate_by_chemsys_sg: true
+  required_elements_any: []
+  forbidden_elements: ["Tc", "Pm", "Po", "At", "Rn", "Fr", "Ra", "Ac", "Th", "Pa", "U", "Np", "Pu"]
+
+sentinels:
+  description: >-
+    Torelli 2020 GPAW/PBE benchmarks: out-of-plane 2D ferromagnets (CrI3 Tc=28 K, CrBr3 Tc=19 K)
+    vs negative controls capturing all three 2D magnetic failure modes: negative spin-wave gap /
+    in-plane easy axis (CrGeTe3, Delta=-0.37 meV -> Tc=0 K), antiferromagnetic ground state
+    (MnPS3, J=-3.32 meV -> Tc_FM=0 K), and non-magnetic 2D TMDC/hBN controls (MoS2, BN).
+  min_recall: 1.00
+  min_specificity: 1.00
+  max_proxy_mae: 5.0
+  benchmarks:
+    - {formula: "CrI3", spacegroup: "P3_112", expected_label: "positive", reference_value: 28.0, notes: "Torelli 2020 GPAW/PBE benchmark (Tc=28 K; exp ~45 K)"}
+    - {formula: "CrBr3", spacegroup: "R-3", expected_label: "positive", reference_value: 19.0, notes: "Torelli 2020 out-of-plane 2D ferromagnet (Tc=19 K)"}
+    - {formula: "CrGeTe3", spacegroup: "R-3", expected_label: "negative", reference_value: 0.0, notes: "Torelli 2020 negative control: Delta=-0.37 meV (in-plane easy axis -> Tc=0 K)"}
+    - {formula: "MnPS3", spacegroup: "C2/m", expected_label: "negative", reference_value: 0.0, notes: "Torelli 2020 AFM branch control (J=-3.32 meV < 0 -> Tc_FM=0 K)"}
+    - {formula: "MoS2", spacegroup: "P6_3/mmc", expected_label: "negative", reference_value: 0.0, notes: "Non-magnetic 2D TMDC control"}
+    - {formula: "BN", spacegroup: "P6_3/mmc", expected_label: "negative", reference_value: 0.0, notes: "Non-magnetic 2D insulator control"}
+
+funnel:
+  target_metric: "curie_temp_K"
+  target_unit: "K"
+  classification_mode: "threshold_gt"
+  positive_threshold: 10.0
+  tier1:
+    engine: "mattersim_2d_monolayer_relax_and_moment_gate"
+    description: "Exfoliate monolayer (+18 A vacuum), relax with MatterSim-5M MLIP, verify 2D structural integrity and magnetic 3d/4f sublattice."
+    pass_rule: "converged == True AND min_dmin_ratio >= 0.80"
+  tier2:
+    engine: "multiconfig_spin_model_torelli_tc"
+    description: "Multi-configuration spin branch evaluation (FM_z, FM_x, AFM_z) -> exchange J, spin-wave gap Delta, and Torelli-Olsen 2D Curie temperature Tc."
+    require_convergence: true
+
+qa_gates:
+  require_all_converged: true
+  min_dmin_ratio: 0.80
+  max_strain_pct: 12.0
+  gray_zone_abs: 2.0
+  custom_numeric_bounds:
+    curie_temp_K: [0.0, 1200.0]
+
+mechanism:
+  decomposition_method: "Multi-configuration spin Hamiltonian (FM/AFM J, single-ion/exchange anisotropy A/lambda, Mermin-Wagner spin-wave gap)"
+  require_polymorph_or_control_pairs: true
+
+descriptor:
+  require_strict_ground_state_0k: true
+  group_cv_key: "chemsys"
+  report_both_roc_and_pr_auc: true
+  approximation_audits:
+    - "Mermin-Wagner theorem check: require positive out-of-plane spin-wave gap Delta > 0 for 2D FM order"
+    - "Multi-configuration FM vs AFM ground-state competition check"
+
+dependencies:
+  tier1_python_core: ["pyyaml", "numpy", "scipy", "ase", "spglib"]
+  tier1_python_domain: ["pymatgen", "scikit-learn", "matplotlib"]
+  tier2_mlip_and_open_tools:
+    - {name: "mattersim", pip: "mattersim", import_name: "mattersim", approx_size: "~350 MB (+ PyTorch)", notes: "MatterSim-5M MLIP for 2D monolayer exfoliation & structural relaxation"}
+  tier3_external_licensed_or_hpc:
+    - {name: "gpaw", binary: "gpaw", env_vars: ["GPAW_SETUP_PATH"], notes: "Optional GPAW/VASP spin-polarized + SOC DFT confirmation of J and anisotropy"}

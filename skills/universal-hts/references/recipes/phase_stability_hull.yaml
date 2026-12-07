@@ -1,0 +1,69 @@
+schema_version: "1.0"
+
+metadata:
+  name: phase_stability_hull
+  domain: "Crystal Phase Stability & Convex Hull Screening (D01)"
+  description: "Screen candidate inorganic crystals for thermodynamic synthesizability (energy above convex hull E_hull) and structural integrity using MLIP pre-relaxation and DFT convex-hull confirmation."
+  companion_skills: ["phys-descriptor-audit", "prl-figure-studio"]
+
+pool:
+  exclude_metallic_alloys: false
+  exclude_radioactive: true
+  max_primitive_atoms: 40
+  symprec_A: 0.01
+  deduplicate_by_chemsys_sg: true
+  required_elements_any: []
+  forbidden_elements: ["Tc", "Pm", "Po", "At", "Rn", "Fr", "Ra", "Ac", "Th", "Pa", "U", "Np", "Pu"]
+
+sentinels:
+  description: "Known ground-state/synthesizable crystals (Zn3WN4, AlN, TiO2_rutile, MgO) vs high-energy metastable polymorphs."
+  min_recall: 0.85
+  min_specificity: 0.90
+  max_proxy_mae: 35.0
+  benchmarks:
+    - {formula: "Zn3WN4", spacegroup: "Pmn21", expected_label: "positive", notes: "Synthesized ternary nitride (D01 sentinel)"}
+    - {formula: "AlN", spacegroup: "P63mc", expected_label: "positive", notes: "Ground-state wurtzite nitride"}
+    - {formula: "TiO2", spacegroup: "P42/mnm", expected_label: "positive", notes: "Rutile oxide ground state"}
+    - {formula: "MgO", spacegroup: "Fm-3m", expected_label: "positive", notes: "Rock-salt oxide ground state"}
+    - {formula: "Si", spacegroup: "Fd-3m", expected_label: "positive", notes: "Elemental diamond reference"}
+
+funnel:
+  target_metric: "e_hull_meV_atom"
+  target_unit: "meV/atom"
+  classification_mode: "threshold_lt"
+  positive_threshold: 50.0
+  tier1:
+    engine: "mlip_relax_and_convex_hull"
+    description: "MLIP structural relaxation + fast convex-hull distance estimation against competing phases."
+    pass_rule: "tier1_e_hull_meV_atom <= 100.0 AND converged == True"
+  tier2:
+    engine: "vasp_convex_hull_dft"
+    description: "VASP PBE/r2SCAN relaxation + pymatgen PhaseDiagram E_hull verification against competing MP phases."
+    require_convergence: true
+
+qa_gates:
+  require_all_converged: true
+  min_dmin_ratio: 0.80
+  max_strain_pct: 12.0
+  max_e_hull_meV_atom: 150.0
+  gray_zone_abs: 10.0
+  custom_numeric_bounds:
+    e_hull_meV_atom: [0.0, 500.0]
+
+mechanism:
+  decomposition_method: "Competing-phase decomposition reaction analysis & bond-valence strain audit"
+  require_polymorph_or_control_pairs: true
+
+descriptor:
+  require_strict_ground_state_0k: true
+  group_cv_key: "chemsys"
+  report_both_roc_and_pr_auc: true
+  approximation_audits: ["consistent DFT functional & MP compatibility corrections across all competing phases"]
+
+dependencies:
+  tier1_python_core: ["pyyaml", "numpy", "scipy", "ase", "spglib"]
+  tier1_python_domain: ["pymatgen", "scikit-learn", "matplotlib"]
+  tier2_mlip_and_open_tools:
+    - {name: "mattersim", pip: "mattersim", import_name: "mattersim", approx_size: "~350 MB (+ PyTorch)", notes: "Universal MLIP for Tier-1 relaxation and approximate hull screening"}
+  tier3_external_licensed_or_hpc:
+    - {name: "vasp_std", binary: "vasp_std", env_vars: ["VASP_CMD", "VASP_POTCAR_ROOT"], notes: "VASP PBE/r2SCAN reference energies for convex hull confirmation"}

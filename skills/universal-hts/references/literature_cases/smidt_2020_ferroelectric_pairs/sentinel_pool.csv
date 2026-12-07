@@ -1,0 +1,7 @@
+material_id,formula,chemsys,spacegroup,expected_label,reference_value,ref_unit,cif_path,nonpolar_cif_path,path_min_gap_eV,dft_dE_meV_atom,notes
+smidt-70-BaTiO3,BaTiO3,Ba-O-Ti,P4mm,positive,45.902,uC/cm^2,../../golden_sentinels/cifs/smidt2020/BaTiO3_70_polar.cif,../../golden_sentinels/cifs/smidt2020/BaTiO3_70_high_symmetry.cif,1.65,11.334,Smidt 2020 #70 (mp-2998 -> mp-5986)
+smidt-389-PbTiO3,PbTiO3,O-Pb-Ti,P4mm,positive,116.763,uC/cm^2,../../golden_sentinels/cifs/smidt2020/PbTiO3_389_polar.cif,../../golden_sentinels/cifs/smidt2020/PbTiO3_389_high_symmetry.cif,1.52,40.012,Smidt 2020 #389 (mp-19845 -> mp-20459)
+smidt-331-LiNbO3,LiNbO3,Li-Nb-O,R3c,positive,84.530,uC/cm^2,../../golden_sentinels/cifs/smidt2020/LiNbO3_331_polar.cif,../../golden_sentinels/cifs/smidt2020/LiNbO3_331_high_symmetry.cif,3.45,30.777,Smidt 2020 #331 (mp-552588 -> mp-3731)
+smidt-89-BiFeO3,BiFeO3,Bi-Fe-O,R3m,positive,124.525,uC/cm^2,../../golden_sentinels/cifs/smidt2020/BiFeO3_89_polar.cif,../../golden_sentinels/cifs/smidt2020/BiFeO3_89_high_symmetry.cif,0.85,182.316,Smidt 2020 #89 (mp-561388 -> mp-24942)
+mp-5229-SrTiO3,SrTiO3,O-Sr-Ti,Pm-3m,negative,0.000,uC/cm^2,../../golden_sentinels/cifs/mp-5229_SrTiO3.cif,../../golden_sentinels/cifs/mp-5229_SrTiO3.cif,1.80,0.000,Centrosymmetric paraelectric negative control
+mp-1265-MgO,MgO,Mg-O,Fm-3m,negative,0.000,uC/cm^2,../../golden_sentinels/cifs/mp-1265_MgO.cif,../../golden_sentinels/cifs/mp-1265_MgO.cif,4.43,0.000,Centrosymmetric oxide negative control

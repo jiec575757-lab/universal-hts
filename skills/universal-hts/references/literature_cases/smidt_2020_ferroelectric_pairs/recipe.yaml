@@ -1,0 +1,84 @@
+schema_version: "1.0"
+
+metadata:
+  name: smidt_2020_ferroelectric_pairs
+  domain: "Ferroelectric Polar/Nonpolar Pair Screening (Smidt Sci. Data 2020)"
+  description: >-
+    Distilled end-to-end benchmark of Smidt et al. (Sci. Data 7, 72, 2020) and Garrity (PRB 97, 024115, 2018):
+    evaluates paired nonpolar-to-polar crystal endpoints along a 10-point adiabatic interpolation path using
+    MatterSim-5M MLIP energy wells (Delta E = E_ref - E_polar), Born effective-charge same-branch polarization
+    integration, and strict metallic-path / branch-continuity QA gate (G9_POLAR_BRANCH_CONTINUITY).
+  citation: "T. E. Smidt et al., Scientific Data 7, 72 (2020), DOI: 10.1038/s41597-020-0407-9"
+  companion_skills: ["phys-descriptor-audit", "prl-figure-studio"]
+
+pool:
+  exclude_metallic_alloys: true
+  exclude_radioactive: true
+  max_primitive_atoms: 32
+  symprec_A: 0.01
+  deduplicate_by_chemsys_sg: true
+  required_elements_any: []
+  forbidden_elements: ["Tc", "Pm", "Po", "At", "Rn", "Fr", "Ra", "Ac", "Th", "Pa", "U", "Np", "Pu"]
+
+sentinels:
+  description: >-
+    Smidt 2020 open paired endpoints (BaTiO3 #70, PbTiO3 #389, LiNbO3 #331, BiFeO3 #89) plus
+    centrosymmetric non-polar controls (SrTiO3, MgO). BiFeO3 #90 is additionally tested in the
+    campaign pool to verify G9 metallic interpolation path interception.
+  min_recall: 1.00
+  min_specificity: 1.00
+  max_proxy_mae: 20.0
+  benchmarks:
+    - {formula: "BaTiO3", spacegroup: "P4mm", expected_label: "positive", reference_value: 45.90, notes: "Smidt #70 (mp-2998 -> mp-5986), 10-pt Berry phase"}
+    - {formula: "PbTiO3", spacegroup: "P4mm", expected_label: "positive", reference_value: 116.76, notes: "Smidt #389 (mp-19845 -> mp-20459)"}
+    - {formula: "LiNbO3", spacegroup: "R3c", expected_label: "positive", reference_value: 84.53, notes: "Smidt #331 (mp-552588 -> mp-3731)"}
+    - {formula: "BiFeO3", spacegroup: "R3m", expected_label: "positive", reference_value: 124.53, notes: "Smidt #89 (mp-561388 -> mp-24942)"}
+    - {formula: "SrTiO3", spacegroup: "Pm-3m", expected_label: "negative", reference_value: 0.0, notes: "Centrosymmetric paraelectric control"}
+    - {formula: "MgO", spacegroup: "Fm-3m", expected_label: "negative", reference_value: 0.0, notes: "Centrosymmetric oxide control"}
+
+funnel:
+  target_metric: "spontaneous_polarization_uC_cm2"
+  target_unit: "uC/cm^2"
+  classification_mode: "threshold_gt"
+  positive_threshold: 5.0
+  tier1:
+    engine: "mattersim_paired_path_and_gap_gate"
+    description: "MatterSim-5M paired endpoint energy well (Delta E_ref_polar), 10-point interpolation continuity, and insulating-path gap gate (Eg_min >= 0.01 eV)."
+    pass_rule: "path_min_gap_eV >= 0.01 AND converged == True"
+  tier2:
+    engine: "born_charge_same_branch_polarization"
+    description: "10-point adiabatic same-branch dipole integration using acoustic-sum-rule balanced Born effective charges with branch-jump QA."
+    require_convergence: true
+
+qa_gates:
+  require_all_converged: true
+  min_dmin_ratio: 0.78
+  max_strain_pct: 18.0
+  gray_zone_abs: 1.0
+  polar_branch_gate:
+    enabled: true
+    min_path_gap_eV: 0.01
+    require_same_branch_continuous: true
+    max_branch_jump_uC_cm2: 35.0
+  custom_numeric_bounds:
+    spontaneous_polarization_uC_cm2: [0.0, 200.0]
+
+mechanism:
+  decomposition_method: "Polar soft-mode cation-anion displacement decomposition & Born effective charge anomaly"
+  require_polymorph_or_control_pairs: true
+
+descriptor:
+  require_strict_ground_state_0k: true
+  group_cv_key: "chemsys"
+  report_both_roc_and_pr_auc: true
+  approximation_audits:
+    - "10-point same-branch polarization continuity (no quantum jump)"
+    - "insulating path verification (Smidt 2020: abort if path_min_gap_eV < 0.01 eV)"
+
+dependencies:
+  tier1_python_core: ["pyyaml", "numpy", "scipy", "ase", "spglib"]
+  tier1_python_domain: ["pymatgen", "scikit-learn", "matplotlib"]
+  tier2_mlip_and_open_tools:
+    - {name: "mattersim", pip: "mattersim", import_name: "mattersim", approx_size: "~350 MB (+ PyTorch)", notes: "MatterSim-5M MLIP for paired endpoint double-well energy & path verification"}
+  tier3_external_licensed_or_hpc:
+    - {name: "vasp_std", binary: "vasp_std", env_vars: ["VASP_CMD", "VASP_POTCAR_ROOT"], notes: "Optional VASP LCALCPOL Berry-phase DFT confirmation"}

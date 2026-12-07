@@ -1,0 +1,38 @@
+{
+  "n_sentinels": 6,
+  "n_labeled_positive": 2,
+  "n_labeled_negative": 4,
+  "n_unlabeled": 0,
+  "n_failed_runs": 0,
+  "confusion": {
+    "tp": 2,
+    "fp": 0,
+    "tn": 4,
+    "fn": 0
+  },
+  "recall": 1.0,
+  "specificity": 1.0,
+  "precision": 1.0,
+  "f1": 1.0,
+  "proxy_vs_dft_mae": 0.7117,
+  "proxy_vs_dft_bias": 0.7117,
+  "proxy_vs_dft_rmse": 1.2525,
+  "proxy_vs_dft_max_err": 2.52,
+  "proxy_vs_dft_log10_mae": 0.0334,
+  "proxy_vs_dft_factor_err": 1.0799,
+  "proxy_vs_dft_spearman_rho": 1.0,
+  "tier2_vs_ref_n_pairs": 6,
+  "tier2_vs_ref_mae": 1.0683,
+  "tier2_vs_ref_bias": 1.0683,
+  "tier2_vs_ref_log10_mae": 0.0566,
+  "tier2_vs_ref_factor_err": 1.1391,
+  "tier2_vs_ref_spearman_rho": 1.0,
+  "mean_elapsed_s": 0.56,
+  "projected_walltime_hours": 0.01,
+  "projection_basis": {
+    "pool_size": 1000,
+    "parallel_workers": 16
+  },
+  "calibration_passed": true,
+  "issues": []
+}

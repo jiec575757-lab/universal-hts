@@ -1,0 +1,14 @@
+feature,mean_abs_attribution,signed_direction,std_coef,perm_pr_auc_drop
+n_sym_ops,0.57431,-0.62752,-0.6275,0.0
+sg_number,0.42983,-0.52447,-0.5245,0.0
+dmin_A,0.2654,-0.32513,-0.3251,0.0
+packing_fraction,0.24903,-0.27468,-0.2747,0.0
+mean_cov_radius_A,0.22794,-0.2635,-0.2635,0.0
+std_atomic_mass,0.21202,0.2447,0.2447,0.0
+mean_cn,0.17412,-0.21467,-0.2147,0.0
+vol_per_atom_A3,0.14283,0.16489,0.1649,0.0
+n_elements,0.14035,0.1883,0.1883,0.0
+dmean_nn_A,0.13752,-0.1504,-0.1504,0.0
+mean_atomic_mass,0.11866,0.13261,0.1326,0.0
+mean_atomic_number,0.10521,0.11821,0.1182,0.0
+density_g_cm3,0.0971,0.11211,0.1121,0.0

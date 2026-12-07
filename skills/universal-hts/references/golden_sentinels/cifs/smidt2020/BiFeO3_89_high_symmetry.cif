@@ -1,0 +1,40 @@
+data_image0
+_chemical_formula_structural       Fe3Bi3O9
+_chemical_formula_sum              "Fe3 Bi3 O9"
+_cell_length_a       5.575065
+_cell_length_b       5.575064455205697
+_cell_length_c       6.827676
+_cell_angle_alpha    90.0
+_cell_angle_beta     90.0
+_cell_angle_gamma    120.00000916606203
+
+_space_group_name_H-M_alt    "P 1"
+_space_group_IT_number       1
+
+loop_
+  _space_group_symop_operation_xyz
+  'x, y, z'
+
+loop_
+  _atom_site_type_symbol
+  _atom_site_label
+  _atom_site_symmetry_multiplicity
+  _atom_site_fract_x
+  _atom_site_fract_y
+  _atom_site_fract_z
+  _atom_site_occupancy
+  Fe  Fe1       1.0  0.0  0.0  0.49420000000000003  1.0000
+  Fe  Fe2       1.0  0.666667  0.333333  0.8275330000000001  1.0000
+  Fe  Fe3       1.0  0.333333  0.666667  0.16086700000000004  1.0000
+  Bi  Bi1       1.0  0.0  0.0  0.9942  1.0000
+  Bi  Bi2       1.0  0.666667  0.333333  0.3275330000000001  1.0000
+  Bi  Bi3       1.0  0.333333  0.666667  0.6608670000000001  1.0000
+  O   O1        1.0  0.166666  0.333333  0.3275330000000001  1.0000
+  O   O2        1.0  0.833333  0.666666  0.660866  1.0000
+  O   O3        1.0  0.666667  0.833333  0.3275330000000001  1.0000
+  O   O4        1.0  0.499999  0.0  0.9942  1.0000
+  O   O5        1.0  0.333334  0.166666  0.660866  1.0000
+  O   O6        1.0  0.166667  0.833334  0.3275330000000001  1.0000
+  O   O7        1.0  0.0  0.5  0.9942  1.0000
+  O   O8        1.0  0.8333340000000001  0.166667  0.660866  1.0000
+  O   O9        1.0  0.499999  0.5  0.9942  1.0000

@@ -367,8 +367,51 @@ def main() -> int:
     p_dash.add_argument("--port", type=int, default=8765)
     p_dash.set_defaults(func=cmd_dashboard)
 
+    p_kb = sub.add_parser("knowledge", help="Query the distilled 800-paper / 12-domain HTS literature knowledge index.")
+    p_kb.add_argument("--domain", type=str, default=None, help="Domain ID such as D01..D12.")
+    p_kb.add_argument("--query", type=str, default=None, help="Keyword search across workflows, sentinels, and titles.")
+    p_kb.add_argument("--tool", type=str, default=None, help="Filter domains using a specific tool (e.g., pymatgen, Zeo++, VASP).")
+    p_kb.add_argument("--json", action="store_true", help="Output structured JSON.")
+    p_kb.set_defaults(func=cmd_knowledge)
+
+    p_hull = sub.add_parser("hull", help="Compute thermodynamic convex-hull distance E_hull (meV/atom) via pymatgen.")
+    p_hull.add_argument("--candidates", type=Path, required=True, help="CSV with formula and energy_per_atom_eV.")
+    p_hull.add_argument("--references", type=Path, default=None, help="Optional reference phases CSV/JSON (must include elemental endpoints).")
+    p_hull.add_argument("--out", type=Path, required=True, help="Output CSV enriched with e_hull_meV_atom & decomposition_products.")
+    p_hull.add_argument("--energy-col", type=str, default="energy_per_atom_eV")
+    p_hull.add_argument("--formula-col", type=str, default="formula")
+    p_hull.set_defaults(func=cmd_hull)
+
     args = parser.parse_args()
     return int(args.func(args))
+
+
+def cmd_knowledge(args: argparse.Namespace) -> int:
+    from lib.knowledge_query import format_knowledge_summary, query_knowledge
+
+    res = query_knowledge(domain=args.domain, query=args.query, tool=args.tool)
+    if args.json:
+        print(json.dumps(res, indent=2, ensure_ascii=False))
+    else:
+        print(format_knowledge_summary(res))
+    return 0
+
+
+def cmd_hull(args: argparse.Namespace) -> int:
+    from lib.thermodynamics import run_hull_cli
+
+    summary = run_hull_cli(
+        candidates_csv=args.candidates,
+        references_path=args.references,
+        out_csv=args.out,
+        energy_col=args.energy_col,
+        formula_col=args.formula_col,
+    )
+    print(
+        f"[hull] evaluated={summary['n_evaluated']}/{summary['n_candidates']} "
+        f"stable(<=50 meV/atom)={summary['n_stable_le_50meV']} -> {summary['out_csv']}"
+    )
+    return 0
 
 
 if __name__ == "__main__":

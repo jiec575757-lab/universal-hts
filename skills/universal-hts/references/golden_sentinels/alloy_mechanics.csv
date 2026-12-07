@@ -1,0 +1,6 @@
+material_id,formula,spacegroup,expected_label,reference_value,ref_unit,cif_path,notes
+mp-66,C,Fd-3m,positive,440.0,GPa,cifs/mp-66_Diamond_C.cif,Diamond superhard shear modulus benchmark (D02 sentinel)
+mp-1894,WC,P-6m2,positive,270.0,GPa,cifs/mp-1894_WC.cif,Tungsten carbide hard ceramic benchmark
+mp-492,TiN,Fm-3m,positive,175.0,GPa,cifs/mp-492_TiN.cif,Hard transition-metal nitride coating
+mp-134,Al,Fm-3m,negative,26.0,GPa,cifs/mp-134_Al_fcc.cif,Soft ductile FCC metal control
+mp-30,Cu,Fm-3m,negative,48.0,GPa,cifs/mp-30_Cu.cif,Ductile FCC copper metal control

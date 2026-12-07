@@ -1,0 +1,7 @@
+material_id,formula,chemsys,spacegroup,expected_label,reference_value,ref_unit,cif_path,notes
+mp-1213805-CrI3,CrI3,Cr-I,P3_112,positive,28.0,K,../../golden_sentinels/cifs/mp-1213805_CrI3.cif,Torelli 2020 out-of-plane 2D Ising FM (GPAW/PBE Tc=28 K; exp ~45 K)
+mp-27734-CrBr3,CrBr3,Br-Cr,R-3,positive,19.0,K,../../golden_sentinels/cifs/mp-27734_CrBr3.cif,Torelli 2020 out-of-plane 2D FM (GPAW/PBE Tc=19 K)
+mp-541449-CrGeTe3,CrGeTe3,Cr-Ge-Te,R-3,negative,0.0,K,../../golden_sentinels/cifs/mp-541449_CrGeTe3.cif,Torelli 2020 negative control: Delta=-0.37 meV in-plane easy axis (Tc_2D=0 K)
+mp-8613-MnPS3,MnPS3,Mn-P-S,C2/m,negative,0.0,K,../../golden_sentinels/cifs/mp-8613_MnPS3.cif,Torelli 2020 AFM branch control (J=-3.32 meV < 0 -> Tc_FM=0 K)
+mp-2815-MoS2,MoS2,Mo-S,P6_3/mmc,negative,0.0,K,../../golden_sentinels/cifs/mp-2815_MoS2.cif,Non-magnetic 2D TMDC control
+mp-984-BN,BN,B-N,P6_3/mmc,negative,0.0,K,../../golden_sentinels/cifs/mp-984_BN_hex.cif,Non-magnetic 2D hexagonal BN control

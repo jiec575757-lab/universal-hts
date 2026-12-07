@@ -145,6 +145,12 @@ def run_sharded_funnel(
                 "max_strain_pct": t1.get("max_strain_pct"),
             }
             _merge_scalar_diagnostics(rec, t1.get("diagnostics"))
+            _merge_scalar_diagnostics(
+                rec,
+                {k: v for k, v in t1.items() if k not in {"status", "converged", "pass_tier1", "tier1_score", "diagnostics", "configurations"}},
+            )
+            if isinstance(t1.get("configurations"), dict):
+                rec["configurations"] = t1["configurations"]
 
             if promoted and t1.get("status") == "OK":
                 t2 = evaluator.tier2_evaluate(atoms, row, t1, tmp_dir / "tier2")
@@ -157,6 +163,12 @@ def run_sharded_funnel(
                 rec["min_dmin_ratio"] = t2.get("min_dmin_ratio", rec["min_dmin_ratio"])
                 rec["max_strain_pct"] = t2.get("max_strain_pct", rec["max_strain_pct"])
                 _merge_scalar_diagnostics(rec, t2.get("diagnostics"))
+                _merge_scalar_diagnostics(
+                    rec,
+                    {k: v for k, v in t2.items() if k not in {"status", "converged", "target_value", target_key, "label", "diagnostics", "configurations"}},
+                )
+                if isinstance(t2.get("configurations"), dict):
+                    rec["configurations"] = t2["configurations"]
 
             rec["elapsed_s"] = round(time.time() - t0, 3)
         except Exception as exc:
@@ -197,9 +209,23 @@ def aggregate_funnel_master(out_dir: Path, master_csv: Path) -> int:
     """Atomically aggregate all per_material/*.json checkpoints into a unified master CSV."""
     per_mat_dir = out_dir / "per_material"
     files = sorted(per_mat_dir.glob("*.json"))
-    rows = [json.loads(p.read_text(encoding="utf-8")) for p in files]
-    if not rows:
+    raw_rows = [json.loads(p.read_text(encoding="utf-8")) for p in files]
+    if not raw_rows:
         return 0
+    rows: list[dict[str, Any]] = []
+    for r in raw_rows:
+        flat: dict[str, Any] = {}
+        for k, v in r.items():
+            if k == "configurations" and isinstance(v, dict):
+                flat["n_configurations"] = v.get("n_configurations")
+                flat["ground_state_configuration"] = v.get("ground_state_label")
+                flat["config_energy_spread_meV"] = v.get("energy_spread_meV")
+            elif isinstance(v, (dict, list)):
+                continue
+            else:
+                flat[k] = v
+        rows.append(flat)
+
     fieldnames: list[str] = []
     for r in rows:
         for k in r.keys():
