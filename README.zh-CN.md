@@ -2,7 +2,7 @@
 
 # Universal HTS
 
-**面向计算材料学的通用高通量筛选（HTS）工程级 [Agent Skill](https://agentskills.io) — 用一套固定 7 阶段科研元范式 + 可插拔领域配方库，告别换课题就重造轮子。**
+**面向计算材料学的全栈高通量筛选（Stages -1 到 6 独立闭环）工程级 [Agent Skill](https://agentskills.io) — 零密钥公开库拉取 + 6 领域离线黄金哨兵 + `G0–G8` 硬验收门 + 防泄漏 `chemsys` Group-CV + APS/PRL 矢量出图 + 零依赖交互看板。**
 
 [English](./README.md) · [简体中文](./README.zh-CN.md)
 
@@ -10,13 +10,37 @@
 
 ---
 
-## 一句话安装与使用
+### 30 秒看懂：4 大物理形态真机实测总览 + 真实交互看板
+
+<p align="center">
+  <img src="./docs/assets/universal_hts_benchmarks.png" alt="APS/PRL 三联跨形态顶刊实测总览图" width="96%"/>
+  <br/>
+  <em>由 <code>universal-hts</code> 内置 APS/PRL 矢量出图引擎生成的 600 dpi 双栏总览图：(a) 3D 非谐声子热导（Seko PRL 2015）、(b) 电催化 HER 表面 Slab 火山图（Nørskov 2005 / Greeley Nature Mater. 2006）、(c) 高温固态电解质 MD 与 G8 防融化守卫（Kahle EES 2020）— 全部实现 Recall 1.00、Specificity 1.00 与硬 QA 全绿通过。</em>
+</p>
+
+<p align="center">
+  <img src="./docs/assets/dashboard_preview.png" alt="Universal HTS 零依赖离线交互看板实拍截图" width="92%"/>
+  <br/>
+  <em>基于 Seko (PRL 2015) 10 哨兵实测数据，由 <code>run_hts.py report --export-dashboard</code> 一键导出的单文件离线交互看板实拍。</em>
+</p>
+
+---
+
+## 30 秒一键体验 & 安装
 
 把本仓库链接发给 **Antigravity / Claude Code / Cursor / Codex / Gemini CLI**，直接说：
 
-> **「从 `https://github.com/jiec575757-lab/universal-hts` 帮我安装 `universal-hts` Skill，然后套用固定 7 阶段高通量范式对我的 CIF 结构池做筛选（或把这篇高通量文献一键蒸馏为可复用配方）。」**
+> **「从 `https://github.com/jiec575757-lab/universal-hts` 帮我安装 `universal-hts` Skill，然后套用固定 7 阶段高通量范式对我的 CIF 结构池做筛选（或从 OPTIMADE/MP 拉结构、把这篇高通量文献一键蒸馏为可复用配方）。」**
 
-或手动安装：
+或者 `git clone` 后**一条命令**在 5 秒内跑通完整 Stage 0–6（含防泄漏 Group-CV、APS/PRL 矢量图与离线 HTML 看板）：
+
+```bash
+git clone https://github.com/jiec575757-lab/universal-hts.git && cd universal-hts
+sh examples/quickstart_seko2015.sh              # ~5 秒免 GPU 快速跑通全流程并生成看板 + PRL 矢量图
+# sh examples/quickstart_seko2015.sh --full-gpu # 调用 MatterSim-5M + Phono3py 真机跑通 10 哨兵基准
+```
+
+手动安装 Skill：
 
 ```bash
 # 方式 A：通过社区 skills CLI 安装
@@ -59,8 +83,9 @@ cp -r /path/to/universal-hts/skills/universal-hts .agents/skills/
 
 ---
 
-## 工程级安全与核心特性（`v2.5.0` — 4 大物理形态全打通 + `G0–G8` 全景硬 QA 门）
+## 工程级安全与核心特性（`v2.6.0` — 全栈 Stages -1 到 6 独立闭环）
 
+- **内置 Stage 5 防泄漏 `chemsys` Group-CV（`run_hts.py descriptors`）& Stage 6 APS/PRL 矢量出图引擎（`run_hts.py plot`）**：采用全周期镜像配位数（`ase.neighborlist.neighbor_list`，杜绝原胞 `CN=1` 漏洞）提取纯 0 K 静态描述符，执行零泄漏硬校验的 Nested `StratifiedGroupKFold(groups=chemsys)`，强制同时输出 `ROC-AUC` 与 `PR-AUC (AP)` 以及严格多晶型排序审计（`min(Pos) > max(Neg)`），并同步导出 600 dpi PNG + Type-42 PDF + 可编辑 SVG 顶刊三格式矢量图与图件 QA。
 - **3 篇跨维度/跨物理形态真机实测通过的顶刊案例（[`references/literature_cases/`](./skills/universal-hts/references/literature_cases/INDEX.md)）**：
   1. **3D 非谐声子热输运**（[`seko_2015_prl_kappa_l`](./skills/universal-hts/references/literature_cases/seko_2015_prl_kappa_l/README.md)，*PRL* 2015）：10 个 MP 哨兵（`0.8–285 W/mK`），`MatterSim + Phonopy Slack + Phono3py BTE`（**Recall 1.00、Spec 1.00**，`log10MAE = 0.29`，`G0–G6` 全绿）。
   2. **多相催化表面 Slab**（[`norskov_2005_her_volcano`](./skills/universal-hts/references/literature_cases/norskov_2005_her_volcano/README.md)，*JES* 2005 / *Nature Mater.* 2006）：6 个 MP 金属，`MatterSim fcc(111) + 多位点搜索 + 谐振声子 ZPE`（**Recall 1.00、Spec 1.00**，`MAE = 0.042 eV`、$\rho = 1.00$，`G0–G5, G7` 全绿）。
@@ -68,7 +93,7 @@ cp -r /path/to/universal-hts/skills/universal-hts .agents/skills/
 - **Stage -1 统一公开晶体数据库拉取器（`run_hts.py fetch`）**：一键对接 **OPTIMADE**（零 API Key、零额外依赖，内置 `mp/oqmd/cod/aflow/mcloud/jarvis` 预设）、**Materials Project**（环境变量 `MP_API_KEY`）与 **JARVIS-DFT**（支持自动回退 OPTIMADE）。
 - **全 6 大领域离线黄金哨兵微库（[`references/golden_sentinels/`](./skills/universal-hts/references/golden_sentinels/INDEX.md)）**：内置 29 个经典 MP 晶体 CIF + 文献参考真值表（仅 ~40 KB），`ingest_recipe.py` 自动拷入，离线开箱即跑 Stage 1 标定。
 - **按配方三层安全依赖探测（`check_env.py --recipe`）**：第 1 层轻量包 `--install-python --venv` 隔离装齐；第 2 层重型 MLIP 须 `--confirm-heavy`；第 3 层 VASP/POTCAR/QE 输出环境模板或切 HPC 模式。
-- **真空层感知 2D/Slab 去重、偏差审计哨兵与 `G0–G8` 全景硬 QA 门**：自动识别真空轴（不同真空层厚度的相同 Slab 准确去重）；哨兵新增带符号 `mean_bias`（当场捕获催化 PBE/RPBE 参考态偏移）与跨数量级 `log10_mae` / Spearman $\rho$；Stage 3 硬 QA 覆盖 `G6` 声子虚频、`G7` 吸附脱附与表面重构、`G8` 高温 MD 骨架防融化守卫。*(深度 Wannier 分解、Nested `chemsys` Group-CV 与 PRL 矢量制图由 [`matphys-skills`](https://github.com/jiec575757-lab/matphys-skills) 承担。)*
+- **真空层感知 2D/Slab 去重、偏差审计哨兵与 `G0–G8` 全景硬 QA 门**：自动识别真空轴（不同真空层厚度的相同 Slab 准确去重）；哨兵新增带符号 `mean_bias`（当场捕获催化 PBE/RPBE 参考态偏移）与跨数量级 `log10_mae` / Spearman $\rho$；Stage 3 硬 QA 覆盖 `G6` 声子虚频、`G7` 吸附脱附与表面重构、`G8` 高温 MD 骨架防融化守卫。*(深度 Wannier90/LOBSTER 微观四项紧束缚分解由 [`matphys-skills`](https://github.com/jiec575757-lab/matphys-skills) 承担。)*
 
 ---
 

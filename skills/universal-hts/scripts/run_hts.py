@@ -207,6 +207,50 @@ def cmd_submit(args: argparse.Namespace) -> int:
     return 0
 
 
+def cmd_descriptors(args: argparse.Namespace) -> int:
+    from lib.descriptor_cv import run_project_descriptor_audit
+
+    pdir = args.project.resolve() if args.project else None
+    results_csv = args.results_csv or (pdir / "funnel" / "funnel_master.csv" if pdir else None)
+    if results_csv is None or not results_csv.is_file():
+        print(f"FAIL [descriptors]: results CSV not found: {results_csv}", file=sys.stderr)
+        return 1
+    pool_csv = args.pool or (pdir / "pool" / "clean_pool.csv" if pdir else None)
+    out_dir = args.out_dir or (pdir / "descriptors" if pdir else results_csv.parent / "descriptors")
+    fcols = [c.strip() for c in args.feature_cols.split(",") if c.strip()] if args.feature_cols else None
+
+    summary = run_project_descriptor_audit(
+        results_csv=results_csv,
+        out_dir=out_dir,
+        pool_csv=pool_csv,
+        feature_cols=fcols,
+        provenance=args.provenance,
+        group_col=args.group_col,
+        label_col=args.label_col,
+    )
+    lin = summary["models"]["nested_linear_group_cv"]
+    gb = summary["models"]["nested_gbdt_group_cv"]
+    print(
+        f"[run_hts:descriptors] N={summary['n_samples']} ({summary['n_unique_groups']} chemsys, zero_leakage={summary['zero_group_leakage_verified']}) | "
+        f"Linear(ROC={lin['roc_auc']}, PR={lin['pr_auc_ap']}) | GBDT(ROC={gb['roc_auc']}, PR={gb['pr_auc_ap']}) -> {out_dir / 'descriptor_audit_summary.json'}"
+    )
+    return 0 if summary["audit_qa"]["passed"] else 1
+
+
+def cmd_plot(args: argparse.Namespace) -> int:
+    from lib.prl_plotting import render_campaign_summary_figure
+
+    pdir = args.project.resolve()
+    recipe = load_recipe(args.recipe or (pdir / "recipe.yaml"))
+    out_dir = args.out_dir or (pdir / "figures")
+    res = render_campaign_summary_figure(pdir, recipe, out_dir=out_dir, stem=args.stem)
+    print(
+        f"[run_hts:plot] QA={res['qa']['passed']} | PNG={res['paths']['png']} | "
+        f"PDF={res['paths']['pdf']} | SVG={res['paths']['svg']}"
+    )
+    return 0 if res["qa"]["passed"] else 1
+
+
 def cmd_dashboard(args: argparse.Namespace) -> int:
     if args.export_html is not None:
         out_p = export_static_html(args.project, args.export_html)
@@ -228,7 +272,7 @@ def cmd_dashboard(args: argparse.Namespace) -> int:
 def main() -> int:
     from fetch_structures import add_fetch_arguments, run_fetch_from_args
 
-    parser = argparse.ArgumentParser(description="Universal 7-Stage High-Throughput Screening CLI (v2.4).")
+    parser = argparse.ArgumentParser(description="Universal 7-Stage High-Throughput Screening CLI (v2.6).")
     sub = parser.add_subparsers(dest="command", required=True)
 
     p_fetch = sub.add_parser(
@@ -278,6 +322,24 @@ def main() -> int:
     p_qa.add_argument("--results-csv", type=Path, required=True)
     p_qa.add_argument("--out-dir", type=Path, required=True)
     p_qa.set_defaults(func=cmd_qa)
+
+    p_desc = sub.add_parser("descriptors", help="Stage 5: Leak-free 0 K descriptors + Nested chemsys StratifiedGroupKFold (ROC & PR-AUC).")
+    p_desc.add_argument("--project", type=Path, default=None)
+    p_desc.add_argument("--results-csv", type=Path, default=None)
+    p_desc.add_argument("--pool", type=Path, default=None)
+    p_desc.add_argument("--feature-cols", type=str, default="")
+    p_desc.add_argument("--provenance", type=str, default="strict_0K_static")
+    p_desc.add_argument("--group-col", type=str, default="chemsys")
+    p_desc.add_argument("--label-col", type=str, default="label")
+    p_desc.add_argument("--out-dir", type=Path, default=None)
+    p_desc.set_defaults(func=cmd_descriptors)
+
+    p_plot = sub.add_parser("plot", help="Stage 6: Render APS/PRL publication figure (600 dpi PNG + PDF + SVG) with figure QA.")
+    p_plot.add_argument("--project", type=Path, required=True)
+    p_plot.add_argument("--recipe", type=Path, default=None)
+    p_plot.add_argument("--out-dir", type=Path, default=None)
+    p_plot.add_argument("--stem", type=str, default="Fig1_hts_summary")
+    p_plot.set_defaults(func=cmd_plot)
 
     p_rep = sub.add_parser("report", help="Stages 4-6: Polymorph switch discovery & reviewer audit_log.md.")
     p_rep.add_argument("--project", type=Path, required=True)

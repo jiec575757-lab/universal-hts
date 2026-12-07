@@ -56,6 +56,7 @@ def build_scientific_audit(
     desc_cfg = recipe["descriptor"]
     target_key = funnel["target_metric"]
     unit = funnel["target_unit"]
+    pos_thr = float(funnel.get("positive_threshold", 0.0) or 0.0)
     gray_abs = float(qa_cfg.get("gray_zone_abs", 0.0))
 
     label_counts = Counter(str(r.get("label", "unknown")).lower() for r in rows)
@@ -77,7 +78,7 @@ def build_scientific_audit(
             pos_vals.append(v)
         elif lbl == "negative":
             neg_vals.append(v)
-        if gray_abs > 0 and abs(v) <= gray_abs:
+        if gray_abs > 0 and abs(v - pos_thr) <= gray_abs:
             gray_ids.append(f"{r.get('material_id')}_{r.get('formula')} ({v:+.4g} {unit})")
 
     switches = discover_polymorph_switches(rows, target_key)
@@ -87,6 +88,7 @@ def build_scientific_audit(
         "domain": meta["domain"],
         "target_metric": target_key,
         "target_unit": unit,
+        "positive_threshold": pos_thr,
         "n_total": len(rows),
         "n_unique_chemsys": len(chemsys_set),
         "label_counts": dict(label_counts),
@@ -145,9 +147,10 @@ def build_scientific_audit(
     else:
         md_lines.append("- No mixed positive/negative polymorph pairs detected in this cohort.")
 
+    thr_expr = f"|{target_key} - {pos_thr:g}| <= {gray_abs} {unit}" if pos_thr != 0.0 else f"|{target_key}| <= {gray_abs} {unit}"
     md_lines.extend([
         "",
-        f"## 3. Small-Response Gray Zone (`|{target_key}| <= {gray_abs} {unit}`)",
+        f"## 3. Threshold Gray Zone (`{thr_expr}`)",
         f"- Count in gray zone: **`{len(gray_ids)}`**",
         "- Action: Report sensitivity metrics both with and without gray-zone entries.",
         "",

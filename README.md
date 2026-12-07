@@ -2,11 +2,12 @@
 
 # Universal HTS
 
-**A production-grade [Agent Skill](https://agentskills.io) that turns computational high-throughput materials screening into one fixed 7-stage paradigm with pluggable domain recipes and evaluators.**
+**A full-stack, production-grade [Agent Skill](https://agentskills.io) that turns computational high-throughput materials screening (Stages -1 to 6) into one fixed paradigm with zero-key database fetching, pluggable recipes, leak-free `chemsys` Group-CV, APS/PRL vector figures, and a zero-dependency dashboard.**
 
 [![License: MIT](https://img.shields.io/badge/License-MIT-blue.svg?style=flat-square)](./LICENSE)
 [![Spec: SKILL.md](https://img.shields.io/badge/spec-SKILL.md-black?style=flat-square)](https://agentskills.io)
 [![Recipes: 6](https://img.shields.io/badge/domain%20recipes-6-orange.svg?style=flat-square)](#built-in-domain-recipes)
+[![Verified Cases: 3](https://img.shields.io/badge/verified%20PRL%2FEES%20cases-3-teal.svg?style=flat-square)](#engineering-highlights-v260--full-stack-stages--1-to-6)
 
 [English](./README.md) · [简体中文](./README.zh-CN.md)
 
@@ -14,13 +15,37 @@
 
 ---
 
-## One-Sentence Quick Start
+### Verified Across 4 Physical Morphologies (Real MatterSim-5M Benchmarks + Live Dashboard)
+
+<p align="center">
+  <img src="./docs/assets/universal_hts_benchmarks.png" alt="APS/PRL 3-Panel Cross-Morphology Benchmarks (3D Phonons, Catalytic Slabs, Solid-Electrolyte MD)" width="96%"/>
+  <br/>
+  <em>APS/PRL 600-dpi benchmark overview rendered directly by <code>universal-hts</code>: (a) 3D anharmonic phonons (Seko PRL 2015), (b) catalytic HER surface slabs (Nørskov 2005 / Greeley Nature Mater. 2006), and (c) high-T solid-electrolyte MD with G8 melting guard (Kahle EES 2020) — all achieving Recall 1.00, Specificity 1.00, and Hard QA PASS.</em>
+</p>
+
+<p align="center">
+  <img src="./docs/assets/dashboard_preview.png" alt="Universal HTS Zero-Dependency Interactive Dashboard" width="92%"/>
+  <br/>
+  <em>Real standalone offline HTML dashboard exported by <code>run_hts.py report --export-dashboard</code> on the Seko (PRL 2015) 10-sentinel campaign.</em>
+</p>
+
+---
+
+## 30-Second Quick Start
 
 Send this repository link to **Antigravity, Claude Code, Cursor, Codex CLI, or Gemini CLI**, and say:
 
-> **"Install the `universal-hts` skill from `https://github.com/jiec575757-lab/universal-hts`, then run a high-throughput screening workflow for my CIF structures (or ingest this HTS paper into a reusable recipe)."**
+> **"Install the `universal-hts` skill from `https://github.com/jiec575757-lab/universal-hts`, then run a high-throughput screening workflow for my CIF structures (or fetch structures from OPTIMADE/MP and ingest this HTS paper into a reusable recipe)."**
 
-Or install directly:
+Or run the **one-command 7-stage quickstart** locally right after cloning (no API key or GPU required for fast walkthrough; pass `--full-gpu` for real MatterSim + Phono3py):
+
+```bash
+git clone https://github.com/jiec575757-lab/universal-hts.git && cd universal-hts
+sh examples/quickstart_seko2015.sh            # ~5 s CPU walkthrough -> opens QA, Group-CV, PRL figures & dashboard.html
+# sh examples/quickstart_seko2015.sh --full-gpu  # Real MatterSim-5M + Phono3py 10-sentinel benchmark
+```
+
+Or install the Skill directly:
 
 ```bash
 # Option A: multi-agent skills CLI
@@ -80,8 +105,9 @@ Stage 6  Audit & Delivery ───── Approximation sensitivity (ISPIN/SOC/v
 
 ---
 
-## Engineering Highlights (`v2.5.0` — 4 Physical Morphologies Verified & `G0–G8` QA Gates)
+## Engineering Highlights (`v2.6.0` — Full-Stack Stages -1 to 6)
 
+- **Built-In Stage 5 Leak-Free `chemsys` Group-CV (`run_hts.py descriptors`) & Stage 6 APS/PRL Vector Figure Studio (`run_hts.py plot`)**: Extracts pure 0 K crystallographic descriptors with true periodic-image coordination (`ase.neighborlist.neighbor_list`, never single-image `mic=True`), runs Nested `StratifiedGroupKFold(groups=chemsys)` with zero-leakage assertion reporting BOTH `ROC-AUC` and `PR-AUC (AP)` + strict polymorph ranking (`min(Pos) > max(Neg)`), and renders 600-dpi PNG + Type-42 PDF + editable SVG figures with automated figure QA.
 - **3 Verified Cross-Morphology Literature Cases ([`references/literature_cases/`](./skills/universal-hts/references/literature_cases/INDEX.md))**:
   1. **3D Anharmonic Phonons** ([`seko_2015_prl_kappa_l`](./skills/universal-hts/references/literature_cases/seko_2015_prl_kappa_l/README.md), *PRL* 2015): 10 MP sentinels (`0.8–285 W/mK`), `MatterSim + Phonopy Slack + Phono3py BTE` (**Recall 1.00, Spec 1.00**, `log10MAE = 0.29`, `G0–G6` PASS).
   2. **Catalytic Surface Slabs** ([`norskov_2005_her_volcano`](./skills/universal-hts/references/literature_cases/norskov_2005_her_volcano/README.md), *JES* 2005 / *Nature Mater.* 2006): 6 MP metals, `MatterSim fcc(111) + Multi-Site + Vib ZPE` (**Recall 1.00, Spec 1.00**, `MAE = 0.042 eV`, $\rho = 1.00$, `G0–G5, G7` PASS).
@@ -89,7 +115,7 @@ Stage 6  Audit & Delivery ───── Approximation sensitivity (ISPIN/SOC/v
 - **Stage -1 Unified Public Structure Fetcher (`run_hts.py fetch`)**: Fetch crystal CIF pools directly from **OPTIMADE** (zero API key, zero extra pip deps — presets for `mp`, `oqmd`, `cod`, `aflow`, `mcloud`, `jarvis`), **Materials Project** (`mp-api` via `MP_API_KEY` env var), or **JARVIS-DFT** (`jarvis-tools` with automatic OPTIMADE fallback).
 - **Offline 6-Domain Golden Sentinel Mini-DB ([`references/golden_sentinels/`](./skills/universal-hts/references/golden_sentinels/INDEX.md))**: 29 canonical MP crystal CIFs + literature ground truth (~40 KB total), auto-populated by `ingest_recipe.py` for offline Stage 1 calibration.
 - **Recipe-Driven 3-Tier Dependency Probe & Safe Bootstrap (`check_env.py --recipe`)**: Tier 1 lightweight Python packages (`--install-python --venv`), Tier 2 heavy MLIP/model weights (requires `--confirm-heavy`), and Tier 3 licensed DFT/HPC binaries (`--write-env-template` & Slurm HPC mode).
-- **Vacuum-Aware 2D/Slab Dedup, Bias-Audited Sentinels & `G0–G8` Hard QA Gates**: Vacuum-thickness-invariant 2D/slab deduplication, signed `mean_bias` + multi-order `log10_mae` / Spearman $\rho$ calibration, strict `MetricContractError`, atomic SHA-256 checkpoints, and morphology-aware QA (`G6` phonon stability, `G7` adsorbate desorption/surface collapse, `G8` MD host-framework melting guard). *(Deep Wannier decomposition, nested `chemsys` Group-CV modeling, and PRL vector figures are delegated to [`matphys-skills`](https://github.com/jiec575757-lab/matphys-skills).)*
+- **Vacuum-Aware 2D/Slab Dedup, Bias-Audited Sentinels & `G0–G8` Hard QA Gates**: Vacuum-thickness-invariant 2D/slab deduplication, signed `mean_bias` + multi-order `log10_mae` / Spearman $\rho$ calibration, strict `MetricContractError`, atomic SHA-256 checkpoints, and morphology-aware QA (`G6` phonon stability, `G7` adsorbate desorption/surface collapse, `G8` MD host-framework melting guard). *(Deep Wannier90/LOBSTER microscopic tight-binding closure remains available in [`matphys-skills`](https://github.com/jiec575757-lab/matphys-skills).)*
 
 ---
 

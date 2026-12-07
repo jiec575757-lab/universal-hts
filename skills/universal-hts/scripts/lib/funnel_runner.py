@@ -123,11 +123,12 @@ def run_sharded_funnel(
             atoms = read(str(cif_p))
             t1 = evaluator.tier1_evaluate(atoms, row, tmp_dir / "tier1")
             promoted = bool(force_tier2 or t1.get("pass_tier1", False))
+            chemsys_val = str(row.get("chemsys", "")).strip() or "-".join(sorted(set(atoms.get_chemical_symbols())))
 
             rec: dict[str, Any] = {
                 "material_id": mid,
                 "formula": formula,
-                "chemsys": row.get("chemsys", ""),
+                "chemsys": chemsys_val,
                 "sg_symbol": row.get("sg_symbol", row.get("spacegroup", "")),
                 "run_fingerprint": fp_hash,
                 "evaluator": evaluator.get_source_fingerprint(),

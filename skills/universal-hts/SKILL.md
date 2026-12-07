@@ -10,13 +10,13 @@ description: >-
   rendering are delegated to external specialist skills (e.g., matphys-skills).
 ---
 
-# `universal-hts` — Universal High-Throughput Materials Screening Framework (`v2.5.0`)
+# `universal-hts` — Universal High-Throughput Materials Screening Framework (`v2.6.0`)
 
-A hardened, domain-agnostic high-throughput screening (HTS) framework verified across **4 distinct physical morphologies** (3D anharmonic bulk phonons, catalytic surface slabs, high-temperature solid-electrolyte MD, and finite-T electronic structures), enforcing **zero-key public structure fetching (OPTIMADE/MP/JARVIS)**, **offline 6-domain golden sentinel benchmarks**, **recipe-driven 3-tier safe dependency bootstrapping**, **physical-metric integrity**, **multi-order sentinel calibration + bias audit**, **vacuum-aware 2D/slab + bulk deduplication**, **fingerprint-validated atomic checkpoints**, and **`G0–G8` hard QA gates**.
+A full-stack, domain-agnostic high-throughput screening (HTS) framework (**Stages -1 through 6 standalone**) verified across **4 distinct physical morphologies** (3D anharmonic bulk phonons, catalytic surface slabs, high-temperature solid-electrolyte MD, and finite-T electronic structures), enforcing **zero-key public structure fetching (OPTIMADE/MP/JARVIS)**, **offline 6-domain golden sentinel benchmarks**, **recipe-driven 3-tier safe dependency bootstrapping**, **physical-metric integrity**, **multi-order sentinel calibration + bias audit**, **vacuum-aware 2D/slab + bulk deduplication**, **fingerprint-validated atomic checkpoints**, **`G0–G8` hard QA gates**, **leak-free `chemsys` Nested Group-CV descriptors**, and **APS/PRL triple-format vector figures**.
 
 > **Honest Scope Boundary**:
-> - **Delivered standalone by this repository**: Step 0 recipe-driven 3-tier dependency probe & safe isolated venv bootstrap (`check_env.py`), Stage -1 unified public structure fetcher (`run_hts.py fetch --source optimade|mp|jarvis`), offline 6-domain golden sentinel mini-DB (`references/golden_sentinels/`, 29 canonical MP CIFs + literature ground truth auto-populated by `ingest_recipe.py`), Stage 0 crystal pool cleaning & vacuum-aware stoichiometry+geometry deduplication, Stage 1 mandatory sentinel calibration (linear MAE, multi-order `log10_mae`, Spearman $\rho$, signed `mean_bias`, and external `reference_value` checks), Stage 2 sharded resumable funnel + atomic `merge`, Stage 3 hard QA gatekeeper (`G0–G8`, including phonon dynamic stability `G6`, adsorbate desorption/surface integrity `G7`, and MD host-framework melting guard `G8`), built-in static evaluators (`ase_mlip`, `vasp_hpc`, `qe_hpc`, `builtin_demo`), **3 verified end-to-end distilled literature cases** (`seko_2015_prl_kappa_l`, `norskov_2005_her_volcano`, `kahle_2020_solid_electrolyte_md`), Slurm script generation, Stage 4–6 audit summary (`qa/audit_log.md`), and live/offline HTML dashboard.
-> - **Domain physics & external companion skills**: All 6 built-in domain recipes ship with validated contracts, 3-tier dependencies, and real offline golden sentinel CIFs; 3 cross-morphology domains already ship with real GPU/CPU-runnable `MatterSim` evaluators under `references/literature_cases/`. For new custom properties, scaffolded `evaluator.py` skeletons safely raise `NotImplementedError` until wired. Deep Wannier decomposition, nested `chemsys` Group-CV modeling, and PRL vector plotting are delegated to companion skills in [`matphys-skills`](https://github.com/jiec575757-lab/matphys-skills).
+> - **Delivered standalone by this repository (Full Stages -1 to 6)**: Step 0 recipe-driven 3-tier dependency probe & safe isolated venv bootstrap (`check_env.py`), Stage -1 unified public structure fetcher (`run_hts.py fetch --source optimade|mp|jarvis`), offline 6-domain golden sentinel mini-DB (`references/golden_sentinels/`, 29 canonical MP CIFs), Stage 0 crystal pool cleaning & vacuum-aware stoichiometry+geometry deduplication, Stage 1 mandatory sentinel calibration (linear MAE, multi-order `log10_mae`, Spearman $\rho$, signed `mean_bias`, and external `reference_value` checks), Stage 2 sharded resumable funnel + atomic `merge`, Stage 3 hard QA gatekeeper (`G0–G8`), **Stage 5 leak-free 0 K descriptors (periodic-image CN) + Nested `StratifiedGroupKFold(chemsys)` reporting both `ROC-AUC` & `PR-AUC` (`run_hts.py descriptors`)**, **Stage 6 APS/PRL publication figure renderer exporting 600 dpi PNG + Type-42 PDF + editable SVG (`run_hts.py plot`)**, **3 verified end-to-end distilled literature cases** (`seko_2015_prl_kappa_l`, `norskov_2005_her_volcano`, `kahle_2020_solid_electrolyte_md`), Slurm script generation, reviewer `qa/audit_log.md`, and live/offline HTML dashboard.
+> - **Optional deep specialist extensions**: Deep Wannier90/LOBSTER microscopic tight-binding 4-term closure and finite-T VASP deep-core workflows remain available in companion specialist skills ([`matphys-skills`](https://github.com/jiec575757-lab/matphys-skills)). For new custom domains, scaffolded `evaluator.py` skeletons safely raise `NotImplementedError` until wired.
 
 ---
 
@@ -120,12 +120,19 @@ python3 <skill>/scripts/run_hts.py qa \
 ```
 **Must exit `0`**.
 
-### Step 5: Stages 4–6 (Audit Report, Dashboard & Specialist Handoff)
+### Step 5: Stages 4–6 (Leak-Free Group-CV Descriptors, PRL Vector Figures, Audit & Dashboard)
 ```bash
+# Stage 5: Leak-free 0 K descriptors + Nested chemsys StratifiedGroupKFold (ROC-AUC & PR-AUC)
+python3 <skill>/scripts/run_hts.py descriptors --project <project_slug>
+
+# Stage 6: APS/PRL 600 dpi PNG + Type-42 PDF + editable SVG publication figures
+python3 <skill>/scripts/run_hts.py plot --project <project_slug>
+
+# Reviewer audit log + interactive offline HTML / live dashboard
 python3 <skill>/scripts/run_hts.py report --project <project_slug> --export-dashboard
 python3 <skill>/scripts/run_hts.py dashboard --project <project_slug> --port 8765
 ```
-Then delegate deep microscopic decomposition, nested `chemsys` Group-CV descriptors, and PRL figure rendering to companion skills (`tb-mechanism-decomp`, `phys-descriptor-audit`, `prl-figure-studio`).
+*(Deep Wannier90/LOBSTER microscopic tight-binding 4-term closure remains available via companion specialist skills in `matphys-skills`.)*
 
 ---
 
@@ -156,6 +163,8 @@ Then delegate deep microscopic decomposition, nested `chemsys` Group-CV descript
 | Stage 2b: Atomic multi-shard merge | `python3 $S/run_hts.py merge --out-dir <slug>/funnel` |
 | Stage 2 (HPC): Slurm array script | `python3 $S/run_hts.py submit --project <slug> --evaluator <plugin\|py> --num-shards 16` |
 | Stage 3: Hard QA gatekeeper | `python3 $S/run_hts.py qa --recipe <yaml> --results-csv <csv> --out-dir <dir>` |
+| Stage 5: Leak-free Group-CV | `python3 $S/run_hts.py descriptors --project <slug> [--provenance strict_0K_static]` |
+| Stage 6: APS/PRL vector figures | `python3 $S/run_hts.py plot --project <slug> [--stem Fig1_hts_summary]` |
 | Stages 4–6: Audit report & HTML | `python3 $S/run_hts.py report --project <slug> --export-dashboard` |
 | Live Web / Offline dashboard | `python3 $S/run_hts.py dashboard --project <slug> [--port 8765 \| --export-html <file>]` |
 

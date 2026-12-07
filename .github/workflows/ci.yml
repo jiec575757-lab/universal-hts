@@ -16,7 +16,7 @@ jobs:
       - name: Install lightweight test dependencies
         run: |
           python -m pip install --upgrade pip
-          pip install pytest pyyaml numpy scipy ase spglib
+          pip install pytest pyyaml numpy scipy ase spglib scikit-learn matplotlib
       - name: Validate repository structure and skill contract
         run: python3 scripts/validate_repo.py
       - name: Validate all domain recipes

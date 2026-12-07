@@ -1,8 +1,8 @@
 {
   "name": "universal-hts",
-  "version": "2.5.0",
+  "version": "2.6.0",
   "category": "Computational Materials Physics / Universal High-Throughput Meta-Engine",
-  "description": "Hardened universal high-throughput materials screening framework verified across 3D anharmonic phonons, catalytic surface slabs, high-T solid-electrolyte MD, and finite-T electronic structures. Ships with Stage -1 unified public structure fetchers (OPTIMADE/MP/JARVIS), 6-domain offline golden sentinel CIFs, 3 verified distilled literature cases, recipe-driven 3-tier dependency probing & safe bootstrapping, vacuum-aware 2D/slab dedup, multi-order sentinel calibration with bias audit, strict metric contracts, atomic checkpoints, G0-G8 hard QA gates, and a zero-dependency dashboard.",
+  "description": "Full-stack universal high-throughput materials screening framework (Stages -1 to 6 standalone) verified across 3D anharmonic phonons, catalytic surface slabs, high-T solid-electrolyte MD, and finite-T electronic structures. Includes zero-key OPTIMADE/MP/JARVIS fetchers, 6-domain offline golden sentinel CIFs, 3 verified literature cases, 3-tier safe bootstrapping, vacuum-aware 2D/slab dedup, G0-G8 hard QA gates, built-in Stage 5 leak-free chemsys Nested Group-CV descriptors (ROC-AUC + PR-AUC), Stage 6 APS/PRL 600-dpi PNG/PDF/SVG figure studio, and a zero-dependency dashboard.",
   "homepage": "https://github.com/jiec575757-lab/universal-hts",
   "compat": [
     "antigravity",

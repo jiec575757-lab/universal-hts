@@ -66,25 +66,33 @@ def evaluate_universal_qa(rows: list[dict[str, Any]], recipe: dict[str, Any]) ->
     if max_host_rmsd is not None:
         failures["G8_HOST_FRAMEWORK_STABILITY"] = []
     gray_zone: list[str] = []
+    tier1_safety_rejects: list[str] = []
     n_tier1_filtered = 0
     n_tier2_evaluated = 0
 
     for r in rows:
         key = f"{r.get('material_id', '?')}_{r.get('formula', '?')}"
         status = str(r.get("status", "OK")).strip().upper()
+        is_t1_filtered = _is_tier1_cleanly_filtered(r)
 
         # Always require finite structural safety metrics (missing data MUST fail, never silently pass!)
         dmin_ratio = _to_float(r.get("min_dmin_ratio"))
         if not math.isfinite(dmin_ratio):
             failures["G3_NO_COLLISION"].append(f"{key} (MISSING_DMIN_RATIO)")
         elif dmin_ratio < min_dmin:
-            failures["G3_NO_COLLISION"].append(f"{key} (dmin_ratio={dmin_ratio:.3f} < {min_dmin})")
+            if is_t1_filtered:
+                tier1_safety_rejects.append(f"{key} (tier1_filtered dmin_ratio={dmin_ratio:.3f} < {min_dmin})")
+            else:
+                failures["G3_NO_COLLISION"].append(f"{key} (dmin_ratio={dmin_ratio:.3f} < {min_dmin})")
 
         strain = _to_float(r.get("max_strain_pct"))
         if not math.isfinite(strain):
             failures["G4_SAME_PHASE"].append(f"{key} (MISSING_STRAIN_PCT)")
         elif strain > max_strain:
-            failures["G4_SAME_PHASE"].append(f"{key} (strain={strain:.2f}% > {max_strain}%)")
+            if is_t1_filtered:
+                tier1_safety_rejects.append(f"{key} (tier1_filtered strain={strain:.2f}% > {max_strain}%)")
+            else:
+                failures["G4_SAME_PHASE"].append(f"{key} (strain={strain:.2f}% > {max_strain}%)")
 
         if min_phonon_freq is not None:
             fmin = _to_float(r.get("min_phonon_freq_THz"))
@@ -120,7 +128,7 @@ def evaluate_universal_qa(rows: list[dict[str, Any]], recipe: dict[str, Any]) ->
                     f"{key} (host_rmsd={hrmsd:.3f} A > {float(max_host_rmsd)} A — framework melted/collapsed)"
                 )
 
-        if _is_tier1_cleanly_filtered(r):
+        if is_t1_filtered:
             n_tier1_filtered += 1
             if req_conv and not _to_bool(r.get("tier1_converged", r.get("all_converged", False))):
                 failures["G1_CONVERGENCE"].append(f"{key} (tier1_unconverged)")
@@ -162,5 +170,6 @@ def evaluate_universal_qa(rows: list[dict[str, Any]], recipe: dict[str, Any]) ->
         "gates": gates,
         "scientific_audit_notices": {
             "GRAY_ZONE_SMALL_RESPONSE": {"count": len(gray_zone), "examples": gray_zone[:10]},
+            "TIER1_REJECTED_SAFETY": {"count": len(tier1_safety_rejects), "examples": tier1_safety_rejects[:10]},
         },
     }
