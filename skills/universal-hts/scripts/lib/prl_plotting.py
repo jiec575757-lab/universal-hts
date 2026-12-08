@@ -811,7 +811,7 @@ def render_screening_overview_figure(
     )
     stages = [
         ("Initial candidate crystal pool", rf"$N = {n_initial}$ ({n_chemsys} unique chemsys)", 0.96, "#edf3f8", "#4f6d8a", "#1e3a5f"),
-        ("Stage 0 hygiene + Stage 1 sentinels", rf"$N = {n_clean}$ ({sent_note})", 0.88, "#dce8f3", "#416788", "#1e3a5f"),
+        ("Stage 0 hygiene + Stage 1 benchmarks", rf"$N = {n_clean}$ ({sent_note})", 0.88, "#dce8f3", "#416788", "#1e3a5f"),
         ("Stage 2 · Tier-1 fast proxy screening", t1_sub, 0.80, "#c5dbec", "#315b80", "#163554"),
         ("Stage 2 · Tier-2 precision refinement", rf"$N = {n_t2}$ confirmed ({n_t1_filt} Tier-1 filtered)", 0.72, "#a8cae3", "#234e75", "#102d4a"),
         (qa_tag, rf"Positive: $N = {n_pos}$ | Inactive: $N = {n_neg}$", 0.65, "#f9e6e4", "#b23a30", "#8e251c"),

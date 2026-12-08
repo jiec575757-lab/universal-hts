@@ -2,7 +2,7 @@
 
 # Universal HTS
 
-**面向计算材料学的全栈高通量筛选（Stages -1 到 6 独立闭环）工程级 [Agent Skill](https://agentskills.io) — 零密钥公开库拉取 + 6 领域离线黄金哨兵 + `G0–G8` 硬验收门 + 防泄漏 `chemsys` Group-CV + APS/PRL 矢量出图 + 零依赖交互看板。**
+**面向计算材料学的全栈高通量筛选（Stages -1 到 6 独立闭环）工程级 [Agent Skill](https://agentskills.io) — 零密钥公开库拉取 + 10 领域离线标准基准库 + `G0–G8` 硬验收门 + 防泄漏 `chemsys` Group-CV + APS/PRL 矢量出图 + 零依赖交互看板。**
 
 [English](./README.md) · [简体中文](./README.zh-CN.md)
 
@@ -21,7 +21,7 @@
 <p align="center">
   <img src="./docs/assets/dashboard_preview.png" alt="Universal HTS 零依赖离线交互看板实拍截图" width="92%"/>
   <br/>
-  <em>基于 Seko (PRL 2015) 10 哨兵实测数据，由 <code>run_hts.py report --export-dashboard</code> 一键导出的单文件离线交互看板实拍。</em>
+  <em>基于 Seko (PRL 2015) 10 标准基准实测数据，由 <code>run_hts.py report --export-dashboard</code> 一键导出的单文件离线交互看板实拍。</em>
 </p>
 
 ---
@@ -37,7 +37,7 @@
 ```bash
 git clone https://github.com/jiec575757-lab/universal-hts.git && cd universal-hts
 sh examples/quickstart_seko2015.sh              # ~5 秒免 GPU 快速跑通全流程并生成看板 + PRL 矢量图
-# sh examples/quickstart_seko2015.sh --full-gpu # 调用 MatterSim-5M + Phono3py 真机跑通 10 哨兵基准
+# sh examples/quickstart_seko2015.sh --full-gpu # 调用 MatterSim-5M + Phono3py 真机跑通 10 标准基准体系
 ```
 
 手动安装 Skill：
@@ -59,7 +59,7 @@ cp -r /path/to/universal-hts/skills/universal-hts .agents/skills/
 
 ## 核心理念：85% 固定范式 + 15% 可插拔领域配方
 
-计算材料学中绝大多数高通量筛选工作共享同一套 7 阶段固定骨架（晶池清洗 $\to$ 哨兵标定 🛑 $\to$ 分片多级漏斗与 `/tmp` 隔离 $\to$ 硬验收门 $\to$ 机制与多晶型对照 $\to$ 防泄漏 `chemsys` Group-CV 描述符 $\to$ 顶刊制图与源数据打包）。
+计算材料学中绝大多数高通量筛选工作共享同一套 7 阶段固定骨架（晶池清洗 $\to$ 基准标定 🛑 $\to$ 分片多级漏斗与 `/tmp` 隔离 $\to$ 硬验收门 $\to$ 机制与多晶型对照 $\to$ 防泄漏 `chemsys` Group-CV 描述符 $\to$ 顶刊制图与源数据打包）。
 
 `universal-hts` 支持两种工作模式：
 - **模式 A（直接套配方开跑）**：从内置 6 大领域配方选择或定制 `recipe.yaml`，一键脚手架生成项目与 `BaseHTSEvaluator` 插件，通过 `run_hts.py` 串联执行。
@@ -89,14 +89,14 @@ cp -r /path/to/universal-hts/skills/universal-hts .agents/skills/
 
 ## 工程级安全与核心特性（`v2.7.0` — 800 篇文献知识库 + 5 大形态真机实测）
 
-- **800 篇高通量文献数据库 & 在线交互式思维导图（[🌐 在线访问](https://jiec575757-lab.github.io/hts-literature-atlas/) · [`hts-literature-atlas`](https://github.com/jiec575757-lab/hts-literature-atlas) · [`knowledge_base/`](./knowledge_base/README.md)）**：完整收录 2010–2025 顶刊结构化 SQLite 目录（`HTS_literature_800.sqlite`，覆盖 12 领域 × 107 方向 × 36 精读工作流 × 62 哨兵）与在线交互式思维导图、62 黄金哨兵对照库，并蒸馏出仅 51 KB 的轻量 Agent 知识索引（[`literature_knowledge_index.yaml`](./skills/universal-hts/references/literature_knowledge_index.yaml)），通过 `run_hts.py knowledge --domain D07` 1 秒检索顶刊范式与工具链。
+- **800 篇高通量文献数据库 & 在线交互式思维导图（[🌐 在线访问](https://jiec575757-lab.github.io/hts-literature-atlas/) · [`hts-literature-atlas`](https://github.com/jiec575757-lab/hts-literature-atlas) · [`knowledge_base/`](./knowledge_base/README.md)）**：完整收录 2010–2025 顶刊结构化 SQLite 目录（`HTS_literature_800.sqlite`，覆盖 12 领域 × 107 方向 × 36 精读工作流 × 62 标准基准）与在线交互式思维导图、62 标准基准对照库，并蒸馏出仅 51 KB 的轻量 Agent 知识索引（[`literature_knowledge_index.yaml`](./skills/universal-hts/references/literature_knowledge_index.yaml)），通过 `run_hts.py knowledge --domain D07` 1 秒检索顶刊范式与工具链。
 - **5 篇跨物理形态真机实测通过的顶刊案例（[`references/literature_cases/`](./skills/universal-hts/references/literature_cases/INDEX.md)）**：
-  1. **3D 非谐声子热输运**（[`seko_2015_prl_kappa_l`](./skills/universal-hts/references/literature_cases/seko_2015_prl_kappa_l/README.md)，*PRL* 2015）：10 个 MP 哨兵，`MatterSim + Phonopy Slack + Phono3py BTE`（**Recall 1.00、Spec 1.00**，`log10MAE = 0.29`，`G0–G6` 全绿）。
+  1. **3D 非谐声子热输运**（[`seko_2015_prl_kappa_l`](./skills/universal-hts/references/literature_cases/seko_2015_prl_kappa_l/README.md)，*PRL* 2015）：10 个 MP 标准基准，`MatterSim + Phonopy Slack + Phono3py BTE`（**Recall 1.00、Spec 1.00**，`log10MAE = 0.29`，`G0–G6` 全绿）。
   2. **多相催化表面 Slab**（[`norskov_2005_her_volcano`](./skills/universal-hts/references/literature_cases/norskov_2005_her_volcano/README.md)，*JES* 2005 / *Nature Mater.* 2006）：6 个 MP 金属，`MatterSim fcc(111) + 多位点搜索 + 谐振 ZPE`（**Recall 1.00、Spec 1.00**，`MAE = 0.042 eV`、$\rho = 1.00$，`G0–G5, G7` 全绿）。
   3. **高温固态电解质 MD**（[`kahle_2020_solid_electrolyte_md`](./skills/universal-hts/references/literature_cases/kahle_2020_solid_electrolyte_md/README.md)，*EES* 2020 / 2017）：5 个 MP 锂化合物，`MatterSim 多温 NVT-MD + MSD Arrhenius`（**Recall 1.00、Spec 1.00**，`MAE = 0.122 eV`、$\rho = 0.92$，`G0–G5, G8` 全绿）。
   4. **双结构配对铁电极化**（[`smidt_2020_ferroelectric_pairs`](./skills/universal-hts/references/literature_cases/smidt_2020_ferroelectric_pairs/README.md)，*Sci. Data* 2020 / *PRB* 2018）：非极性↔极性配对端点（`BaTiO3`, `PbTiO3`, `LiNbO3`, `BiFeO3`）+ MatterSim-5M 10 点绝热路径与 Born $Z^*$ 积分（**Recall 1.00、Spec 1.00**，`log10MAE = 0.042`、$\rho = 0.94$，`G0–G5, G9` 全绿，且在 Tier-1 精准拦截 `BiFeO3 #90` 金属插值路径）。
   5. **二维多磁序居里温度**（[`torelli_2020_2d_magnetic_tc`](./skills/universal-hts/references/literature_cases/torelli_2020_2d_magnetic_tc/README.md)，*npj Comput. Mater.* 2020）：键图 BFS 最小像 2D 单层剥离 + MatterSim-5M 弛豫 + 标准化多构型分支（`FM_z`/`FM_x`/`AFM_z`/`NM`）+ Torelli-Olsen Mermin-Wagner $T_C$（**Recall 1.00、Spec 1.00**，`log10MAE = 0.057`、$\rho = 1.00$，`G0–G5` 全绿）。
-- **10 大领域离线黄金哨兵库（[`references/golden_sentinels/`](./skills/universal-hts/references/golden_sentinels/INDEX.md)）**：内置 **67 个真实晶体 CIF**（57 个 MP 结构 + 10 个 Smidt 2020 铁电端点对）与文献参考真值，`ingest_recipe.py` 自动拷入，离线开箱即跑 Stage 1 标定。
+- **10 大领域离线标准基准库（[`references/golden_sentinels/`](./skills/universal-hts/references/golden_sentinels/INDEX.md)）**：内置 **67 个真实晶体 CIF**（57 个 MP 结构 + 10 个 Smidt 2020 铁电端点对）与文献参考真值，`ingest_recipe.py` 自动拷入，离线开箱即跑 Stage 1 标定。
 - **热力学凸包 CLI（`run_hts.py hull`）、多构型分支评估与 `G0–G10` 全景硬 QA 门**：基于 `pymatgen.analysis.phase_diagram` 计算 $E_{\text{hull}}$ 与分解相并对接 `G10_THERMODYNAMIC_STABILITY`；新增 `G9_POLAR_BRANCH_CONTINUITY`（金属路径/分支跳变拦截）与 `BaseHTSEvaluator.build_configuration_summary` 多构型分支接口。
 - **Stage 5 防泄漏 `chemsys` Group-CV + SHAP 归因（`run_hts.py descriptors`）& Stage 6 APS/PRL 矢量出图（`run_hts.py plot`）**：全周期镜像配位数提取纯 0 K 静态特征，Nested `StratifiedGroupKFold(groups=chemsys)` 强制同时报告 `ROC-AUC` 与 `PR-AUC` 并自动导出 SHAP / 置换特征归因 `feature_attributions.csv`，一键输出 600 dpi PNG + Type-42 PDF + 可编辑 SVG 顶刊三格式图件。
 

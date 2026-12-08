@@ -380,9 +380,13 @@ def main() -> int:
     p_pool.add_argument("--dropped-out", type=Path, default=None)
     p_pool.set_defaults(func=cmd_pool)
 
-    p_sent = sub.add_parser("sentinel", help="Stage 1: Sentinel calibration and walltime projection.")
+    p_sent = sub.add_parser(
+        "benchmark",
+        aliases=["sentinel"],
+        help="Stage 1: Reference benchmark calibration and walltime projection (alias: sentinel).",
+    )
     p_sent.add_argument("--recipe", type=Path, required=True)
-    p_sent.add_argument("--sentinel-csv", type=Path, required=True)
+    p_sent.add_argument("--benchmark-csv", "--sentinel-csv", dest="sentinel_csv", type=Path, required=True)
     p_sent.add_argument("--evaluator", type=str, required=True)
     p_sent.add_argument("--out-dir", type=Path, required=True)
     p_sent.add_argument("--project-pool-size", type=int, default=1000)

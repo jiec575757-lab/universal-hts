@@ -167,3 +167,8 @@ def test_catalysis_chemical_family_and_signed_dg_overview(tmp_path):
     md = build_screening_report(tmp_path, recipe, rows, overview_fig_relpath="../figures/PNG_600dpi/Fig_her_overview.png")
     assert "自旋极化与泛函敏感性复核" in md
     assert "最优吸附位点分布" in md
+    assert "标准基准体系" in md
+    assert "哨兵" not in md
+
+    p_help = subprocess.run([sys.executable, str(RUN_HTS), "benchmark", "--help"], text=True, capture_output=True)
+    assert p_help.returncode == 0 and "--benchmark-csv" in p_help.stdout

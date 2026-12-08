@@ -129,7 +129,7 @@
       <div id="funnelBars"></div>
     </div>
     <div class="card">
-      <h2>Stage 1 — Sentinel Calibration <span class="badge wait" id="sentBadge">PENDING</span></h2>
+      <h2>Stage 1 — Reference Benchmark Calibration <span class="badge wait" id="sentBadge">PENDING</span></h2>
       <div class="kpi-grid" id="sentKpis"></div>
     </div>
     <div class="card">
@@ -200,7 +200,7 @@ function renderAll(data) {
   // Stages strip
   const stages = [
     ["Stage 0", "Pool Hygiene", data.pool_counts.kept > 0 ? "done" : "wait", `${data.pool_counts.kept} clean`],
-    ["Stage 1", "Sentinel", data.sentinel ? (data.sentinel.calibration_passed ? "done" : "fail") : "wait", data.sentinel ? `Rec ${data.sentinel.recall}` : "Pending"],
+    ["Stage 1", "Benchmark", data.sentinel ? (data.sentinel.calibration_passed ? "done" : "fail") : "wait", data.sentinel ? `Rec ${data.sentinel.recall}` : "Pending"],
     ["Stage 2", "Multi-Tier Funnel", data.progress.completed > 0 ? (data.progress.pct_complete >= 100 ? "done" : "active") : "wait", `${data.progress.completed}/${data.progress.pool_size || data.progress.completed}`],
     ["Stage 3", "Hard QA Gate", data.qa ? (data.qa.overall === "PASS" ? "done" : "fail") : "wait", data.qa ? data.qa.overall : "Pending"],
     ["Stage 4-6", "Audit & Report", data.audit ? "done" : "wait", data.audit ? `${(data.audit.polymorph_switches || []).length} switches` : "Pending"],

@@ -363,7 +363,7 @@ def build_screening_report(
         f"> **项目配方**：`{rname}` ｜ **所属领域**：{domain}  ",
         f"> **核心目标指标**：`{target_key}`（单位：`{unit or 'a.u.'}`，判定规则：`{mode}`，阈值：`{pos_thr:g}`）  ",
         f"> **数据池与命中概况**：初始池 **{n_initial}** → 清洗后 **{n_clean}**（**{n_chemsys}** 独立 `chemsys`）→ Tier-2 精算 **{n_t2}** → **Positive Hits = {n_pos}（{hit_rate:.1f}%）**  ",
-        f"> **质量审计状态**：Stage 1 哨兵标定 **`{'PASS' if sent_passed is True else ('FAIL' if sent_passed is False else 'NOT_RUN')}`** ｜ Stage 3 硬 QA 门禁 **`{qa_overall}`** ｜ 报告生成时间：`{now_str}`",
+        f"> **质量审计状态**：Stage 1 基准标定 **`{'PASS' if sent_passed is True else ('FAIL' if sent_passed is False else 'NOT_RUN')}`** ｜ Stage 3 硬 QA 门禁 **`{qa_overall}`** ｜ 报告生成时间：`{now_str}`",
         "",
         "---",
         "",
@@ -371,7 +371,7 @@ def build_screening_report(
         "",
         f"本研究面向 **{domain}** 领域的理性材料发现需求。{desc_txt}",
         "",
-        f"围绕核心物理目标量 **`{target_key}`**（单位 `{unit or 'a.u.'}`），传统纯高阶第一性原理全量穷举往往受限于算力开销大、结构弛豫易发散或重构失真，以及多晶型/化学体系交叉验证泄漏等问题。本筛选工作采用标准化 **`universal-hts`** 全栈高通量筛选范式（Stages -1 至 6），将物理契约约束、黄金哨兵标定、两级漏斗精算、硬技术 QA 门禁与零泄漏特征归因整合为可复现、可审计的自动化计算流水线。",
+        f"围绕核心物理目标量 **`{target_key}`**（单位 `{unit or 'a.u.'}`），传统纯高阶第一性原理全量穷举往往受限于算力开销大、结构弛豫易发散或重构失真，以及多晶型/化学体系交叉验证泄漏等问题。本筛选工作采用标准化 **`universal-hts`** 全栈高通量筛选范式（Stages -1 至 6），将物理契约约束、标准基准体系标定、两级漏斗精算、硬技术 QA 门禁与零泄漏特征归因整合为可复现、可审计的自动化计算流水线。",
     ])
 
     if lit_match:
@@ -395,7 +395,7 @@ def build_screening_report(
         "## 2. 筛选目的",
         "",
         f"1. **科学发现目标**：在覆盖 **{n_chemsys}** 个独立化学体系（`chemsys`）的 **{n_clean}** 个合规晶体结构池中，系统评估 `{target_key}`，精准筛选满足 `{mode} {pos_thr:g} {unit}` 判据的高潜力候选材料，并从物理分区、化学家族/晶系富集及 0 K 静态结构基因三个维度揭示构效规律。",
-        "2. **工程质量与可审计目标**：严格执行 Stage 0 化学计量+几何去重清洗、Stage 1 黄金哨兵定量标定、Stage 2 SHA-256 指纹校验断点续算、Stage 3 硬技术 QA 门禁（拦截不收敛、原子撞车、大应变相变、脱附/骨架坍塌等伪阳性）及 Stage 5 防泄漏 `chemsys` 分组交叉验证，确保所有结论经得起同行评议审计。",
+        "2. **工程质量与可审计目标**：严格执行 Stage 0 化学计量+几何去重清洗、Stage 1 标准基准体系定量标定、Stage 2 SHA-256 指纹校验断点续算、Stage 3 硬技术 QA 门禁（拦截不收敛、原子撞车、大应变相变、脱附/骨架坍塌等伪阳性）及 Stage 5 防泄漏 `chemsys` 分组交叉验证，确保所有结论经得起同行评议审计。",
         "",
         "---",
         "",
@@ -434,7 +434,7 @@ def build_screening_report(
         "",
         "```mermaid",
         "flowchart LR",
-        f'    S0["Stage -1 & 0<br/>结构池获取与清洗<br/>N = {n_initial} → {n_clean}"] --> S1["Stage 1<br/>黄金哨兵标定<br/>{("PASS" if sent_passed else "Check") if sent_passed is not None else "Pending"}"]',
+        f'    S0["Stage -1 & 0<br/>结构池获取与清洗<br/>N = {n_initial} → {n_clean}"] --> S1["Stage 1<br/>标准基准标定<br/>{("PASS" if sent_passed else "Check") if sent_passed is not None else "Pending"}"]',
         f'    S1 --> T1["Stage 2 · Tier-1<br/>快速代理筛选<br/>完成 {n_ok}/{n_fun} | 淘汰 {n_t1f}"]',
         f'    T1 --> T2["Stage 2 · Tier-2<br/>高精度物理复算<br/>晋级 {n_t2} 例"]',
         f'    T2 --> QA["Stage 3<br/>硬技术 QA 门禁<br/>{qa_overall}"]',
@@ -445,7 +445,7 @@ def build_screening_report(
         "| 流程阶段 | 核心计算引擎 / 协议 | 关键参数与放行/验收规则 |",
         "| :--- | :--- | :--- |",
         f"| **Stage 0 池清洗** | `pool_hygiene.py` 真空感知化学计量+几何指纹去重 | `symprec={pool_cfg.get('symprec_A', 0.01)} Å`，排除放射性元素=`{pool_cfg.get('exclude_radioactive', True)}` |",
-        f"| **Stage 1 哨兵门禁** | `sentinel_bench.py` 正负对照标定 | 要求 `Recall ≥ {recipe.get('sentinels', {}).get('min_recall', 0.8)}`，`Spec ≥ {recipe.get('sentinels', {}).get('min_specificity', 0.85)}` |",
+        f"| **Stage 1 基准验证门禁** | `sentinel_bench.py` 正负基准对照标定 | 要求 `Recall ≥ {recipe.get('sentinels', {}).get('min_recall', 0.8)}`，`Spec ≥ {recipe.get('sentinels', {}).get('min_specificity', 0.85)}` |",
         f"| **Stage 2 · Tier-1** | `{t1_cfg.get('engine', 'tier1_proxy')}` | {t1_cfg.get('description', '快速代理初筛')}；放行：`{t1_cfg.get('pass_rule', '配方阈值过滤')}` |",
         f"| **Stage 2 · Tier-2** | `{t2_cfg.get('engine', 'tier2_refinement')}` | {t2_cfg.get('description', '高精度精算确认')}；强制收敛=`{t2_cfg.get('require_convergence', True)}` |",
         f"| **Stage 3 硬 QA 门禁** | `universal_qa.py` | 启用门禁：`{qa_gate_list_str}`；`min_dmin_ratio ≥ {qa_cfg.get('min_dmin_ratio', 0.75)}`，`max_strain_pct ≤ {qa_cfg.get('max_strain_pct', 10.0)}%` |",
@@ -461,7 +461,7 @@ def build_screening_report(
         "",
         "## 5. 筛选结果与多维度分析",
         "",
-        "### 5.1 Stage 1：黄金哨兵标定结果",
+        "### 5.1 Stage 1：标准基准体系标定结果",
         "",
     ])
     if sentinel_scoreboard:
@@ -480,7 +480,7 @@ def build_screening_report(
         if sentinel_rows:
             md.extend([
                 "",
-                "| 哨兵 ID | 化学式 | 空间群 | Tier-1 代理值 | Tier-2 精算值 | 判定标签 |",
+                "| 基准 ID | 化学式 | 空间群 | Tier-1 代理值 | Tier-2 精算值 | 判定标签 |",
                 "| :--- | :--- | :--- | ---: | ---: | :--- |",
             ])
             for sr in sentinel_rows[:15]:
@@ -489,7 +489,7 @@ def build_screening_report(
                     f"{_fmt(sr.get('tier1_score'))} | **{_fmt(sr.get(target_key, sr.get('target_value')))}** | `{sr.get('label', '')}` |"
                 )
     else:
-        md.append("- *本次项目目录中尚未检测到 `sentinel/sentinel_scoreboard.json`；正式发表前请运行 `run_hts.py sentinel` 完成哨兵标定。*")
+        md.append("- *本次项目目录中尚未检测到 `sentinel/sentinel_scoreboard.json`；正式发表前请运行 `run_hts.py benchmark` 完成标准基准体系标定。*")
 
     # 5.2 Overview figure
     md.extend([
@@ -737,7 +737,7 @@ def build_screening_report(
     # Dynamic runtime warnings
     dyn_notes: list[str] = []
     if sentinel_scoreboard is None:
-        dyn_notes.append("尚未完成 Stage 1 黄金哨兵标定，请补跑 `run_hts.py sentinel` 并汇报真实 MAE 与最大误差。")
+        dyn_notes.append("尚未完成 Stage 1 标准基准体系标定，请补跑 `run_hts.py benchmark` 并汇报真实 MAE 与最大误差。")
     if qa_overall != "PASS":
         dyn_notes.append(f"Stage 3 硬 QA 门禁当前状态为 `{qa_overall}`，请先排查并消除失败门禁再推进实验或发表。")
     if len(gray_items) > 0:
@@ -768,7 +768,7 @@ def build_screening_report(
         ("三联汇总总览图 (PDF / SVG 矢量)", "figures/PDF_vector/Fig_screening_overview.pdf"),
         ("主筛选数据总表", "funnel/funnel_master.csv"),
         ("Stage 0 清洗结构池", "pool/clean_pool.csv"),
-        ("Stage 1 黄金哨兵成绩单", "sentinel/sentinel_scoreboard.json"),
+        ("Stage 1 基准标定报告", "sentinel/sentinel_scoreboard.json"),
         ("Stage 3 硬 QA 门禁报告", "qa/universal_qa_report.json"),
         ("Stage 5 防泄漏 Group-CV 审计", "descriptors/descriptor_audit_summary.json"),
         ("离线单文件交互看板", "qa/dashboard.html"),
