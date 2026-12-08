@@ -88,6 +88,51 @@ def _check_sentinel_gate(args: argparse.Namespace) -> tuple[bool, str]:
     return True, f"PASSED ({sb_p})"
 
 
+def _generate_overview_and_report(
+    pdir: Path,
+    recipe: dict,
+    rows: list[dict],
+    *,
+    qa_rep: dict | None = None,
+    sb_rep: dict | None = None,
+    overview_stem: str = "Fig_screening_overview",
+    skip_overview_fig: bool = False,
+    language: str = "zh",
+) -> tuple[Path, dict | None]:
+    """Generate the 3-panel screening overview figure + comprehensive qa/screening_report.md."""
+    from lib.screening_report import build_screening_report
+
+    ov_res = None
+    ov_relpath = None
+    if not skip_overview_fig and rows:
+        try:
+            from lib.prl_plotting import render_screening_overview_figure
+
+            ov_res = render_screening_overview_figure(pdir, recipe, out_dir=pdir / "figures", stem=overview_stem)
+            ov_relpath = f"../figures/PNG_600dpi/{overview_stem}.png"
+        except Exception as exc:
+            print(f"[run_hts:warn] Could not render overview figure ({exc}); continuing with Markdown report.", file=sys.stderr)
+
+    desc_p = pdir / "descriptors" / "descriptor_audit_summary.json"
+    desc_rep = json.loads(desc_p.read_text(encoding="utf-8")) if desc_p.is_file() else None
+
+    report_md = build_screening_report(
+        pdir,
+        recipe,
+        rows,
+        qa_report=qa_rep,
+        sentinel_scoreboard=sb_rep,
+        descriptor_summary=desc_rep,
+        overview_fig_relpath=ov_relpath,
+        language=language,
+    )
+    out_dir = pdir / "qa"
+    out_dir.mkdir(parents=True, exist_ok=True)
+    rep_md_p = out_dir / "screening_report.md"
+    rep_md_p.write_text(report_md, encoding="utf-8")
+    return rep_md_p, ov_res
+
+
 def cmd_funnel(args: argparse.Namespace) -> int:
     ok_sent, sent_msg = _check_sentinel_gate(args)
     if not ok_sent:
@@ -110,8 +155,28 @@ def cmd_funnel(args: argparse.Namespace) -> int:
     )
     ok_cnt = sum(1 for r in res if r.get("status") == "OK")
     if args.num_shards == 1:
-        n_master = aggregate_funnel_master(args.out_dir, args.out_dir / "funnel_master.csv")
+        master_csv = args.out_dir / "funnel_master.csv"
+        n_master = aggregate_funnel_master(args.out_dir, master_csv)
         print(f"[run_hts:funnel] single-shard OK={ok_cnt}/{len(res)} | merged master_rows={n_master}")
+        if not getattr(args, "no_auto_report", False) and n_master > 0:
+            try:
+                pdir = args.out_dir.resolve().parent
+                master_rows = list(csv.DictReader(master_csv.open(encoding="utf-8")))
+                sb_p = pdir / "sentinel" / "sentinel_scoreboard.json"
+                sb_rep = json.loads(sb_p.read_text(encoding="utf-8")) if sb_p.is_file() else None
+                qa_p = pdir / "qa" / "universal_qa_report.json"
+                qa_rep = json.loads(qa_p.read_text(encoding="utf-8")) if qa_p.is_file() else None
+                rep_md_p, ov_res = _generate_overview_and_report(
+                    pdir,
+                    recipe,
+                    master_rows,
+                    qa_rep=qa_rep,
+                    sb_rep=sb_rep,
+                )
+                ov_msg = f" | overview={ov_res['paths']['png']}" if ov_res else ""
+                print(f"[run_hts:funnel] Auto-generated screening report -> {rep_md_p}{ov_msg}")
+            except Exception as exc:
+                print(f"[run_hts:funnel] Auto-report skipped ({exc})", file=sys.stderr)
     else:
         # Multi-shard mode NEVER concurrently overwrites funnel_master.csv; run `run_hts.py merge` after all shards finish!
         print(
@@ -173,9 +238,26 @@ def cmd_report(args: argparse.Namespace) -> int:
         html_p = export_static_html(pdir, out_dir / "dashboard.html")
         print(f"[run_hts:report] Exported offline dashboard -> {html_p}")
 
+    rep_md_p, ov_res = _generate_overview_and_report(
+        pdir,
+        recipe,
+        rows,
+        qa_rep=qa_rep,
+        sb_rep=sb_rep,
+        overview_stem=getattr(args, "overview_stem", "Fig_screening_overview"),
+        skip_overview_fig=getattr(args, "skip_overview_fig", False),
+        language=getattr(args, "lang", "zh"),
+    )
+
+    if ov_res:
+        print(
+            f"[run_hts:report] Overview figure (QA={ov_res['qa']['passed']}, "
+            f"3D_insets={ov_res['meta']['n_crystal_insets']}) -> {ov_res['paths']['png']}"
+        )
     print(
         f"[run_hts:report] N={audit_data['n_total']} | chemsys={audit_data['n_unique_chemsys']} | "
-        f"polymorph_switches={len(audit_data['polymorph_switches'])} | gray_zone={audit_data['gray_zone_count']} -> {md_p}"
+        f"polymorph_switches={len(audit_data['polymorph_switches'])} | gray_zone={audit_data['gray_zone_count']} | "
+        f"audit={md_p} | screening_report={rep_md_p}"
     )
     return 0
 
@@ -238,17 +320,26 @@ def cmd_descriptors(args: argparse.Namespace) -> int:
 
 
 def cmd_plot(args: argparse.Namespace) -> int:
-    from lib.prl_plotting import render_campaign_summary_figure
+    from lib.prl_plotting import render_campaign_summary_figure, render_screening_overview_figure
 
     pdir = args.project.resolve()
     recipe = load_recipe(args.recipe or (pdir / "recipe.yaml"))
     out_dir = args.out_dir or (pdir / "figures")
     res = render_campaign_summary_figure(pdir, recipe, out_dir=out_dir, stem=args.stem)
     print(
-        f"[run_hts:plot] QA={res['qa']['passed']} | PNG={res['paths']['png']} | "
+        f"[run_hts:plot] Summary QA={res['qa']['passed']} | PNG={res['paths']['png']} | "
         f"PDF={res['paths']['pdf']} | SVG={res['paths']['svg']}"
     )
-    return 0 if res["qa"]["passed"] else 1
+    ok = bool(res["qa"]["passed"])
+    if not getattr(args, "no_overview", False):
+        ov_stem = getattr(args, "overview_stem", "Fig_screening_overview")
+        ov = render_screening_overview_figure(pdir, recipe, out_dir=out_dir, stem=ov_stem)
+        print(
+            f"[run_hts:plot] Overview QA={ov['qa']['passed']} (3D_insets={ov['meta']['n_crystal_insets']}) | "
+            f"PNG={ov['paths']['png']} | PDF={ov['paths']['pdf']} | SVG={ov['paths']['svg']}"
+        )
+        ok = ok and bool(ov["qa"]["passed"])
+    return 0 if ok else 1
 
 
 def cmd_dashboard(args: argparse.Namespace) -> int:
@@ -272,7 +363,7 @@ def cmd_dashboard(args: argparse.Namespace) -> int:
 def main() -> int:
     from fetch_structures import add_fetch_arguments, run_fetch_from_args
 
-    parser = argparse.ArgumentParser(description="Universal 7-Stage High-Throughput Screening CLI (v2.6).")
+    parser = argparse.ArgumentParser(description="Universal 7-Stage High-Throughput Screening CLI (v2.8).")
     sub = parser.add_subparsers(dest="command", required=True)
 
     p_fetch = sub.add_parser(
@@ -299,7 +390,7 @@ def main() -> int:
     p_sent.add_argument("--allow-demo", action="store_true", help="Allow IS_DEMO_ONLY evaluators for dry-run testing.")
     p_sent.set_defaults(func=cmd_sentinel)
 
-    p_fun = sub.add_parser("funnel", help="Stage 2: Sharded resumable multi-tier funnel execution.")
+    p_fun = sub.add_parser("funnel", help="Stage 2: Sharded resumable multi-tier funnel execution (auto-generates screening_report.md + overview figure on single-shard completion).")
     p_fun.add_argument("--recipe", type=Path, required=True)
     p_fun.add_argument("--pool", type=Path, required=True)
     p_fun.add_argument("--evaluator", type=str, required=True)
@@ -310,6 +401,7 @@ def main() -> int:
     p_fun.add_argument("--sentinel-scoreboard", type=Path, default=None, help="Path to Stage 1 sentinel_scoreboard.json.")
     p_fun.add_argument("--skip-sentinel-gate", action="store_true", help="Explicitly bypass Stage 1 sentinel gate.")
     p_fun.add_argument("--allow-demo", action="store_true", help="Allow IS_DEMO_ONLY evaluators for dry-run testing.")
+    p_fun.add_argument("--no-auto-report", action="store_true", help="Skip automatic qa/screening_report.md + overview figure generation after single-shard funnel.")
     p_fun.set_defaults(func=cmd_funnel)
 
     p_mrg = sub.add_parser("merge", help="Stage 2b: Atomically merge multi-shard checkpoints into funnel_master.csv.")
@@ -334,18 +426,23 @@ def main() -> int:
     p_desc.add_argument("--out-dir", type=Path, default=None)
     p_desc.set_defaults(func=cmd_descriptors)
 
-    p_plot = sub.add_parser("plot", help="Stage 6: Render APS/PRL publication figure (600 dpi PNG + PDF + SVG) with figure QA.")
+    p_plot = sub.add_parser("plot", help="Stage 6: Render APS/PRL publication summary + 3-panel screening overview figure (600 dpi PNG + PDF + SVG).")
     p_plot.add_argument("--project", type=Path, required=True)
     p_plot.add_argument("--recipe", type=Path, default=None)
     p_plot.add_argument("--out-dir", type=Path, default=None)
     p_plot.add_argument("--stem", type=str, default="Fig1_hts_summary")
+    p_plot.add_argument("--overview-stem", type=str, default="Fig_screening_overview")
+    p_plot.add_argument("--no-overview", action="store_true", help="Skip rendering the 3-panel funnel + classification + 2D overview figure.")
     p_plot.set_defaults(func=cmd_plot)
 
-    p_rep = sub.add_parser("report", help="Stages 4-6: Polymorph switch discovery & reviewer audit_log.md.")
+    p_rep = sub.add_parser("report", help="Stages 4-6: Generate qa/screening_report.md, 3-panel overview figure, polymorph switches & reviewer audit_log.md.")
     p_rep.add_argument("--project", type=Path, required=True)
     p_rep.add_argument("--recipe", type=Path, default=None)
     p_rep.add_argument("--results-csv", type=Path, default=None)
     p_rep.add_argument("--export-dashboard", action="store_true")
+    p_rep.add_argument("--overview-stem", type=str, default="Fig_screening_overview")
+    p_rep.add_argument("--skip-overview-fig", action="store_true", help="Do not render/overwrite the 3-panel overview figure during report generation.")
+    p_rep.add_argument("--lang", type=str, choices=["zh", "en"], default="zh", help="Language for verification recommendations in screening_report.md.")
     p_rep.set_defaults(func=cmd_report)
 
     p_sub = sub.add_parser("submit", help="Generate Slurm array script with /tmp isolation and deferred atomic merge.")

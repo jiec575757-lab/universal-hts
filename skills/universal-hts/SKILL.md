@@ -10,12 +10,12 @@ description: >-
   rendering are delegated to external specialist skills (e.g., matphys-skills).
 ---
 
-# `universal-hts` — Universal High-Throughput Materials Screening Framework (`v2.7.0`)
+# `universal-hts` — Universal High-Throughput Materials Screening Framework (`v2.8.0`)
 
-A full-stack, domain-agnostic high-throughput screening (HTS) framework (**Stages -1 through 6 standalone**) backed by a distilled **800-paper / 12-domain HTS literature knowledge index** (`references/literature_knowledge_index.yaml`, queryable via `run_hts.py knowledge`) and verified across **5 distinct physical morphologies** (3D anharmonic bulk phonons, 2D catalytic surface slabs, high-temperature solid-electrolyte MD, paired nonpolar/polar ferroelectric switching paths, and 2D multi-spin-configuration magnetic monolayers).
+A full-stack, domain-agnostic high-throughput screening (HTS) framework (**Stages -1 through 6 standalone**) backed by a distilled **800-paper / 12-domain HTS literature knowledge index** (`references/literature_knowledge_index.yaml`, queryable via `run_hts.py knowledge`), **automatic post-screening structured Markdown report (`qa/screening_report.md`) + 3-panel publication overview figure (`Fig_screening_overview.{png,pdf,svg}`)**, and verified across **5 distinct physical morphologies** (3D anharmonic bulk phonons, 2D catalytic surface slabs, high-temperature solid-electrolyte MD, paired nonpolar/polar ferroelectric switching paths, and 2D multi-spin-configuration magnetic monolayers).
 
 > **Honest Scope Boundary**:
-> - **Delivered standalone by this repository (Full Stages -1 to 6)**: Step 0 recipe-driven 3-tier dependency probe & safe isolated venv bootstrap (`check_env.py`), **instant 800-paper / 12-domain / 36-curated-workflow lookup (`run_hts.py knowledge`)**, Stage -1 unified public structure fetcher (`run_hts.py fetch --source optimade|mp|jarvis`), **offline 10-domain golden sentinel mini-DB (`references/golden_sentinels/`, 67 canonical CIFs including Smidt 2020 polar/nonpolar endpoint pairs)**, Stage 0 crystal pool cleaning & vacuum-aware stoichiometry+geometry deduplication, Stage 1 mandatory sentinel calibration (linear MAE, multi-order `log10_mae`, Spearman $\rho$, signed `mean_bias`, and external `reference_value` checks), Stage 2 sharded resumable funnel + **multi-configuration branch evaluation (`FM`/`AFM`/`polar`/`nonpolar`)** + atomic `merge`, **pymatgen convex-hull $E_{\text{hull}}$ engine (`run_hts.py hull`)**, Stage 3 hard QA gatekeeper (**`G0–G10`** including `G9_POLAR_BRANCH_CONTINUITY` & `G10_THERMODYNAMIC_STABILITY`), **Stage 5 leak-free 0 K descriptors + Nested `StratifiedGroupKFold(chemsys)` (`ROC-AUC` & `PR-AUC`) + SHAP/permutation feature attribution (`run_hts.py descriptors`)**, **Stage 6 APS/PRL publication figure renderer exporting 600 dpi PNG + Type-42 PDF + editable SVG (`run_hts.py plot`)**, **5 verified end-to-end distilled literature cases** (`seko_2015_prl_kappa_l`, `norskov_2005_her_volcano`, `kahle_2020_solid_electrolyte_md`, `smidt_2020_ferroelectric_pairs`, `torelli_2020_2d_magnetic_tc`), Slurm script generation, reviewer `qa/audit_log.md`, and live/offline HTML dashboard.
+> - **Delivered standalone by this repository (Full Stages -1 to 6)**: Step 0 recipe-driven 3-tier dependency probe & safe isolated venv bootstrap (`check_env.py`), **instant 800-paper / 12-domain / 36-curated-workflow lookup (`run_hts.py knowledge`)**, Stage -1 unified public structure fetcher (`run_hts.py fetch --source optimade|mp|jarvis`), **offline 10-domain golden sentinel mini-DB (`references/golden_sentinels/`, 67 canonical CIFs including Smidt 2020 polar/nonpolar endpoint pairs)**, Stage 0 crystal pool cleaning & vacuum-aware stoichiometry+geometry deduplication, Stage 1 mandatory sentinel calibration (linear MAE, multi-order `log10_mae`, Spearman $\rho$, signed `mean_bias`, and external `reference_value` checks), Stage 2 sharded resumable funnel + **multi-configuration branch evaluation (`FM`/`AFM`/`polar`/`nonpolar`)** + atomic `merge`, **pymatgen convex-hull $E_{\text{hull}}$ engine (`run_hts.py hull`)**, Stage 3 hard QA gatekeeper (**`G0–G10`** including `G9_POLAR_BRANCH_CONTINUITY` & `G10_THERMODYNAMIC_STABILITY`), **Stage 5 leak-free 0 K descriptors + Nested `StratifiedGroupKFold(chemsys)` (`ROC-AUC` & `PR-AUC`) + SHAP/permutation feature attribution (`run_hts.py descriptors`)**, **Stage 6 automatic structured screening report (`qa/screening_report.md`: background, objectives, pool composition, standardized workflow, multi-dimensional results & cohort enrichment, limitations & verification) + 3-panel overview figure (`Fig_screening_overview`: tapering funnel + cohort classification bars + 2D mechanism map with auto 3D crystal structure insets in 600 dpi PNG + Type-42 PDF + editable SVG)**, **5 verified end-to-end distilled literature cases**, Slurm script generation, reviewer `qa/audit_log.md`, and live/offline HTML dashboard.
 > - **Optional deep specialist extensions**: Deep Wannier90/LOBSTER microscopic tight-binding 4-term closure and finite-T VASP deep-core workflows remain available in companion specialist skills ([`matphys-skills`](https://github.com/jiec575757-lab/matphys-skills)). For new custom domains, scaffolded `evaluator.py` skeletons safely raise `NotImplementedError` until wired.
 
 ---
@@ -120,18 +120,22 @@ python3 <skill>/scripts/run_hts.py qa \
 ```
 **Must exit `0`**.
 
-### Step 5: Stages 4–6 (Leak-Free Group-CV Descriptors, PRL Vector Figures, Audit & Dashboard)
+### Step 5: Stages 4–6 (Descriptors, PRL 3-Panel Overview Figure, Structured Screening Report & Dashboard)
 ```bash
 # Stage 5: Leak-free 0 K descriptors + Nested chemsys StratifiedGroupKFold (ROC-AUC & PR-AUC)
 python3 <skill>/scripts/run_hts.py descriptors --project <project_slug>
 
-# Stage 6: APS/PRL 600 dpi PNG + Type-42 PDF + editable SVG publication figures
+# Stage 6a: APS/PRL summary + 3-panel screening overview figure (funnel + classification + 2D map & 3D crystal insets)
 python3 <skill>/scripts/run_hts.py plot --project <project_slug>
 
-# Reviewer audit log + interactive offline HTML / live dashboard
+# Stage 6b: Automatic structured screening report (qa/screening_report.md) + overview figure + audit_log.md + offline dashboard
 python3 <skill>/scripts/run_hts.py report --project <project_slug> --export-dashboard
 python3 <skill>/scripts/run_hts.py dashboard --project <project_slug> --port 8765
 ```
+**Mandatory Post-Screening Deliverables** (auto-generated on single-shard `funnel` completion and refreshed with full QA/descriptor context on `report`):
+- `<project_slug>/qa/screening_report.md`: Complete structured screening report covering **Background** (with 800-paper KB citation match), **Objectives**, **Pool Composition**, **Standardized Workflow (Mermaid + gate table)**, **Multi-Dimensional Results & Cohort Enrichment**, **Top-15 Candidates**, **Limitations & Domain-Tailored Verification Checklist**, and **Archived Deliverables**.
+- `<project_slug>/figures/{PNG_600dpi,PDF_vector,SVG_vector}/Fig_screening_overview.{png,pdf,svg}`: 3-panel publication overview figure (Panel a: 5-stage tapering funnel; Panel b: Positive vs Inactive cohort classification bars; Panel c: 2D mechanism scatter map with auto-placed 3D crystal insets).
+
 *(Deep Wannier90/LOBSTER microscopic tight-binding 4-term closure remains available via companion specialist skills in `matphys-skills`.)*
 
 ---
@@ -144,7 +148,7 @@ python3 <skill>/scripts/run_hts.py dashboard --project <project_slug> --port 876
 | `vasp_hpc` | `band_gap_eV`, `total_energy_eV` | Static VASP 6.x SCF (`ICORELEVEL=1`, `LORBIT=11`, auto `ALGO=All` retry) |
 | `qe_hpc` | `band_gap_eV`, `total_energy_eV` | Static Quantum ESPRESSO `pw.x` SCF (`disk_io='none'`) |
 | `builtin_demo` | `demo_volume_metric` (`IS_DEMO_ONLY=True`) | Pipeline dry-run & CI testing ONLY (requires `--allow-demo`) |
-| `<project>/evaluator.py` | Recipe's exact `target_metric` | Domain-specific calculator implemented for any of the 6 recipes or new papers |
+| `<project>/evaluator.py` | Recipe's exact `target_metric` | Domain-specific calculator implemented for any of the 10 recipes or new papers |
 
 ---
 
@@ -160,14 +164,14 @@ python3 <skill>/scripts/run_hts.py dashboard --project <project_slug> --port 876
 | Scaffold campaign + golden sentinels | `python3 $S/ingest_recipe.py --recipe <yaml> --out-dir <slug>` |
 | Stage 0: Clean & dedup CIF pool | `python3 $S/run_hts.py pool --recipe <yaml> --input-dir <dir> --out <csv>` |
 | Stage 1: Sentinel calibration | `python3 $S/run_hts.py sentinel --recipe <yaml> --sentinel-csv <csv> --evaluator <plugin\|py> --out-dir <dir>` |
-| Stage 2: Sharded funnel | `python3 $S/run_hts.py funnel --recipe <yaml> --pool <csv> --evaluator <plugin\|py> --out-dir <dir>` |
+| Stage 2: Sharded funnel | `python3 $S/run_hts.py funnel --recipe <yaml> --pool <csv> --evaluator <plugin\|py> --out-dir <dir> [--no-auto-report]` |
 | Stage 2b: Atomic multi-shard merge | `python3 $S/run_hts.py merge --out-dir <slug>/funnel` |
 | Stage 2c: Convex-hull $E_{\text{hull}}$ | `python3 $S/run_hts.py hull --candidates <csv> [--references <json\|csv>] --out <csv>` |
 | Stage 2 (HPC): Slurm array script | `python3 $S/run_hts.py submit --project <slug> --evaluator <plugin\|py> --num-shards 16` |
 | Stage 3: Hard QA gatekeeper (`G0–G10`) | `python3 $S/run_hts.py qa --recipe <yaml> --results-csv <csv> --out-dir <dir>` |
 | Stage 5: Leak-free Group-CV + SHAP | `python3 $S/run_hts.py descriptors --project <slug> [--provenance strict_0K_static]` |
-| Stage 6: APS/PRL vector figures | `python3 $S/run_hts.py plot --project <slug> [--stem Fig1_hts_summary]` |
-| Stages 4–6: Audit report & HTML | `python3 $S/run_hts.py report --project <slug> --export-dashboard` |
+| Stage 6: PRL summary + 3-panel overview | `python3 $S/run_hts.py plot --project <slug> [--stem Fig1_hts_summary] [--overview-stem Fig_screening_overview]` |
+| Stages 4–6: Full report, overview & HTML | `python3 $S/run_hts.py report --project <slug> --export-dashboard [--lang zh\|en]` |
 | Live Web / Offline dashboard | `python3 $S/run_hts.py dashboard --project <slug> [--port 8765 \| --export-html <file>]` |
 
 ## Reference Manuals (Read On Demand)
