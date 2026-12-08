@@ -363,7 +363,7 @@ def cmd_dashboard(args: argparse.Namespace) -> int:
 def main() -> int:
     from fetch_structures import add_fetch_arguments, run_fetch_from_args
 
-    parser = argparse.ArgumentParser(description="Universal 7-Stage High-Throughput Screening CLI (v2.8).")
+    parser = argparse.ArgumentParser(description="Universal 7-Stage High-Throughput Screening CLI (v2.8.1).")
     sub = parser.add_subparsers(dest="command", required=True)
 
     p_fetch = sub.add_parser(

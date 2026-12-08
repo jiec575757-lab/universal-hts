@@ -110,7 +110,7 @@ Stage 6  Audit & Delivery ───── Approximation sensitivity (ISPIN/SOC/v
 
 ---
 
-## Engineering Highlights (`v2.7.0` — 800-Paper Knowledge Base & 5 Cross-Morphology Benchmarks)
+## Engineering Highlights (`v2.8.1` — 800-Paper Knowledge Base & 5 Cross-Morphology Benchmarks)
 
 - **800-Paper HTS Literature Knowledge Base & Interactive Mind Map ([`knowledge_base/`](./knowledge_base/README.md))**: Includes the curated 2010–2025 SQLite catalog (`HTS_literature_800.sqlite`, 12 domains × 107 directions × 36 curated workflows × 62 sentinels), standalone interactive HTML mind map (`HTS_literature_mindmap.html`), and a distilled 51 KB Agent index ([`literature_knowledge_index.yaml`](./skills/universal-hts/references/literature_knowledge_index.yaml)) queryable instantly via `run_hts.py knowledge --domain D07`.
 - **5 Verified Cross-Morphology Literature Cases ([`references/literature_cases/`](./skills/universal-hts/references/literature_cases/INDEX.md))**:

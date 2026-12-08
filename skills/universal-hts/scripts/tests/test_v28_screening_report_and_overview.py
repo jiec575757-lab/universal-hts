@@ -65,8 +65,12 @@ def test_single_shard_funnel_auto_generates_report_and_overview(tmp_path):
         "## 4. 标准化高通量筛选流程",
         "## 5. 筛选结果与多维度分析",
         "## 6. 科学局限性与下一步复核建议",
-        "## 7. 归档产物文件清单",
+        "## 7. 各筛选阶段调用工具与来源溯源",
+        "## 8. 归档产物文件清单",
         "Fig_screening_overview.png",
+        "工具来源与出处",
+        "Stage 0 晶池清洗",
+        "Stage 2 漏斗编排",
     ):
         assert sec in txt, f"Missing required report section/token: {sec}"
 
@@ -130,6 +134,8 @@ def test_report_and_plot_cross_domain_crystal_system_fallback(tmp_path):
     assert "Crystal system classification" in rep_txt
     assert "三阶非谐力常数" in rep_txt  # domain-specific thermoelectric verification recommendation
     assert "0.88" in rep_txt
+    assert "## 7. 各筛选阶段调用工具与来源溯源" in rep_txt
+    assert "universal-hts v2.8.1" in rep_txt
     assert (tmp_path / "qa" / "dashboard.html").is_file()
 
 
@@ -140,6 +146,9 @@ def test_catalysis_chemical_family_and_signed_dg_overview(tmp_path):
     raw_dir.mkdir()
     for mid, el in (("mp-1", "Pt"), ("mp-2", "Ni"), ("mp-3", "Au"), ("mp-4", "Cu")):
         write(str(raw_dir / f"{mid}_{el}.cif"), bulk(el, "fcc", a=3.9))
+
+    # Provide a synthetic evaluator.py importing mattersim & ase to verify provenance auto-detection
+    (tmp_path / "evaluator.py").write_text("import mattersim\nfrom ase import Atoms\n", encoding="utf-8")
 
     rows = [
         {"material_id": "mp-1", "formula": "Pt", "chemsys": "Pt", "sg_number": "225", "sg_symbol": "Fm-3m", "status": "OK", "tier2_ran": "True", "tier1_score": "0.08", "abs_delta_G_opt_eV": "0.09", "dG_H_signed_eV": "-0.09", "min_MH_dist_A": "1.78", "best_site": "hollow", "label": "positive", "cif_path": str(raw_dir / "mp-1_Pt.cif")},
@@ -169,6 +178,8 @@ def test_catalysis_chemical_family_and_signed_dg_overview(tmp_path):
     assert "最优吸附位点分布" in md
     assert "标准基准体系" in md
     assert "哨兵" not in md
+    assert "MatterSim MLIP" in md
+    assert "Microsoft Research" in md
 
     p_help = subprocess.run([sys.executable, str(RUN_HTS), "benchmark", "--help"], text=True, capture_output=True)
     assert p_help.returncode == 0 and "--benchmark-csv" in p_help.stdout
