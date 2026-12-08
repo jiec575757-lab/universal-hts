@@ -20,35 +20,86 @@ from lib.slurm_ops import render_slurm_array_script, summarize_checkpoint_progre
 from lib.universal_qa import evaluate_universal_qa
 
 
+def _is_ref_row(r: dict) -> bool:
+    return str(r.get("is_reference", "")).strip().lower() in {"true", "1", "yes"}
+
+
 def cmd_pool(args: argparse.Namespace) -> int:
     recipe = load_recipe(args.recipe)
-    stats = clean_crystal_pool(args.input_dir, recipe, args.out, dropped_csv=args.dropped_out)
-    print(f"[run_hts:pool] scanned={stats['scanned']} kept={stats['kept']} dropped={stats['dropped']} -> {args.out}")
+    stats = clean_crystal_pool(
+        args.input_dir,
+        recipe,
+        args.out,
+        dropped_csv=args.dropped_out,
+        references_csv=getattr(args, "references_csv", None),
+    )
+    print(
+        f"[run_hts:pool] scanned={stats['scanned']} kept={stats['kept']} "
+        f"dropped={stats['dropped']} references={stats.get('references', 0)} -> {args.out}"
+    )
     return 0
 
 
-def cmd_sentinel(args: argparse.Namespace) -> int:
-    recipe = load_recipe(args.recipe)
-    evaluator = load_evaluator(args.evaluator, recipe, allow_demo=args.allow_demo)
-    rows = list(csv.DictReader(args.sentinel_csv.open(encoding="utf-8")))
+def cmd_tools(args: argparse.Namespace) -> int:
+    from lib.env_bootstrap import discover_local_screening_tools, format_local_tools_inventory
+
+    pdir = args.project.resolve() if args.project else None
+    recipe = None
+    if args.recipe:
+        recipe = load_recipe(args.recipe)
+    elif pdir and (pdir / "recipe.yaml").is_file():
+        recipe = load_recipe(pdir / "recipe.yaml")
+
+    scan_dirs = list(args.scan_dir or [])
+    if pdir and pdir not in scan_dirs:
+        scan_dirs.append(pdir)
+
+    inv = discover_local_screening_tools(extra_dirs=scan_dirs, recipe=recipe)
+    out_p = args.out or (pdir / "local_tools_inventory.json" if pdir else None)
+    if out_p is not None:
+        out_p.parent.mkdir(parents=True, exist_ok=True)
+        out_p.write_text(json.dumps(inv, indent=2, ensure_ascii=False) + "\n", encoding="utf-8")
+
+    if args.json:
+        print(json.dumps(inv, indent=2, ensure_ascii=False))
+    else:
+        print(format_local_tools_inventory(inv))
+        if out_p is not None:
+            print(f"\n[run_hts:tools] Saved local tools & trained-model inventory -> {out_p}")
+    return 0
+
+
+def _run_reference_calibration(
+    ref_rows: list[dict],
+    *,
+    recipe: dict,
+    evaluator,
+    run_out_dir: Path,
+    scoreboard_dir: Path,
+    base_dir: Path,
+    project_pool_size: int = 1000,
+    parallel_workers: int = 16,
+    allow_demo: bool = False,
+) -> dict:
+    """Run reference/classic benchmark controls with Tier-2 enabled and write calibration scoreboard."""
     run_res = run_sharded_funnel(
-        rows=rows,
+        rows=ref_rows,
         evaluator=evaluator,
         recipe=recipe,
-        out_dir=args.out_dir,
+        out_dir=run_out_dir,
         shard_id=1,
         num_shards=1,
         force_tier2=True,
-        allow_demo=args.allow_demo,
-        base_dir=args.sentinel_csv.resolve().parent,
+        allow_demo=allow_demo,
+        base_dir=base_dir,
     )
-    exp_map = {r["material_id"]: r.get("expected_label", "") for r in rows}
-    ref_map = {r["material_id"]: r.get("reference_value", "") for r in rows}
+    exp_map = {r["material_id"]: r.get("expected_label", "") for r in ref_rows}
+    ref_map = {r["material_id"]: r.get("reference_value", "") for r in ref_rows}
     enriched = [
         {
             **r,
-            "expected_label": exp_map.get(r["material_id"], ""),
-            "reference_value": ref_map.get(r["material_id"], ""),
+            "expected_label": exp_map.get(r["material_id"], r.get("expected_label", "")),
+            "reference_value": ref_map.get(r["material_id"], r.get("reference_value", "")),
             "pred_label": r.get("label", ""),
         }
         for r in run_res
@@ -56,15 +107,58 @@ def cmd_sentinel(args: argparse.Namespace) -> int:
     scoreboard = compute_sentinel_scoreboard(
         enriched,
         recipe=recipe,
-        total_pool_size=args.project_pool_size,
-        parallel_workers=args.parallel_workers,
+        total_pool_size=project_pool_size,
+        parallel_workers=parallel_workers,
     )
-    args.out_dir.mkdir(parents=True, exist_ok=True)
-    sb_path = args.out_dir / "sentinel_scoreboard.json"
+    scoreboard_dir.mkdir(parents=True, exist_ok=True)
+    sb_path = scoreboard_dir / "sentinel_scoreboard.json"
     sb_path.write_text(json.dumps(scoreboard, indent=2) + "\n", encoding="utf-8")
-    aggregate_funnel_master(args.out_dir, args.out_dir / "sentinel_master.csv")
+
+    # Write reference-only summary CSV so reports always show exact calibration table
+    ref_csv = scoreboard_dir / "sentinel_master.csv"
+    if enriched:
+        fnames: list[str] = []
+        for item in enriched:
+            for k, v in item.items():
+                if not isinstance(v, (dict, list)) and k not in fnames:
+                    fnames.append(k)
+        with ref_csv.open("w", newline="", encoding="utf-8") as f:
+            w = csv.DictWriter(f, fieldnames=fnames, extrasaction="ignore")
+            w.writeheader()
+            w.writerows(enriched)
+    return scoreboard
+
+
+def cmd_sentinel(args: argparse.Namespace) -> int:
+    recipe = load_recipe(args.recipe)
+    evaluator = load_evaluator(args.evaluator, recipe, allow_demo=args.allow_demo)
+    src_csv = args.sentinel_csv or getattr(args, "pool", None)
+    if src_csv is None or not src_csv.is_file():
+        print("FAIL [benchmark]: provide --benchmark-csv or --pool with is_reference=True rows", file=sys.stderr)
+        return 1
+    all_rows = list(csv.DictReader(src_csv.open(encoding="utf-8")))
+    if getattr(args, "pool", None) is not None and args.sentinel_csv is None:
+        rows = [r for r in all_rows if _is_ref_row(r)]
+        if not rows:
+            print(f"FAIL [benchmark]: no rows marked is_reference=True found in {src_csv}", file=sys.stderr)
+            return 1
+    else:
+        rows = all_rows
+
+    scoreboard = _run_reference_calibration(
+        rows,
+        recipe=recipe,
+        evaluator=evaluator,
+        run_out_dir=args.out_dir,
+        scoreboard_dir=args.out_dir,
+        base_dir=src_csv.resolve().parent,
+        project_pool_size=args.project_pool_size,
+        parallel_workers=args.parallel_workers,
+        allow_demo=args.allow_demo,
+    )
+    sb_path = args.out_dir / "sentinel_scoreboard.json"
     print(
-        f"[run_hts:sentinel] passed={scoreboard['calibration_passed']} | "
+        f"[run_hts:benchmark] passed={scoreboard['calibration_passed']} | "
         f"Recall={scoreboard['recall']} Spec={scoreboard['specificity']} "
         f"MAE={scoreboard['proxy_vs_dft_mae']} log10MAE={scoreboard['proxy_vs_dft_log10_mae']} "
         f"rho={scoreboard['proxy_vs_dft_spearman_rho']} | "
@@ -75,16 +169,16 @@ def cmd_sentinel(args: argparse.Namespace) -> int:
 
 
 def _check_sentinel_gate(args: argparse.Namespace) -> tuple[bool, str]:
-    if args.skip_sentinel_gate:
-        return True, "SKIPPED_BY_USER_FLAG"
+    if args.skip_sentinel_gate or getattr(args, "calibrate_first", False):
+        return True, "DEFERRED_OR_SKIPPED"
     sb_p = args.sentinel_scoreboard
     if sb_p is None:
         sb_p = args.out_dir.resolve().parent / "sentinel" / "sentinel_scoreboard.json"
     if not sb_p.is_file():
-        return False, f"Missing Stage 1 sentinel_scoreboard.json at {sb_p} (run `run_hts.py sentinel` first, or pass --skip-sentinel-gate)"
+        return False, f"Missing benchmark calibration scoreboard at {sb_p} (run `run_hts.py benchmark` or pass `--calibrate-first` / `--skip-sentinel-gate`)"
     sb = json.loads(sb_p.read_text(encoding="utf-8"))
     if not sb.get("calibration_passed", False):
-        return False, f"Stage 1 sentinel calibration FAILED ({sb.get('issues')}); refusing to launch funnel"
+        return False, f"Benchmark calibration FAILED ({sb.get('issues')}); refusing to launch full pool"
     return True, f"PASSED ({sb_p})"
 
 
@@ -99,7 +193,7 @@ def _generate_overview_and_report(
     skip_overview_fig: bool = False,
     language: str = "zh",
 ) -> tuple[Path, dict | None]:
-    """Generate the 3-panel screening overview figure + comprehensive qa/screening_report.md."""
+    """Generate the 3-panel screening overview figure + streamlined 7-step qa/screening_report.md."""
     from lib.screening_report import build_screening_report
 
     ov_res = None
@@ -136,12 +230,43 @@ def _generate_overview_and_report(
 def cmd_funnel(args: argparse.Namespace) -> int:
     ok_sent, sent_msg = _check_sentinel_gate(args)
     if not ok_sent:
-        print(f"FAIL [sentinel gate]: {sent_msg}", file=sys.stderr)
+        print(f"FAIL [benchmark gate]: {sent_msg}", file=sys.stderr)
         return 1
 
     recipe = load_recipe(args.recipe)
     evaluator = load_evaluator(args.evaluator, recipe, allow_demo=args.allow_demo)
     rows = list(csv.DictReader(args.pool.open(encoding="utf-8")))
+    pdir = args.out_dir.resolve().parent
+
+    # Streamlined Step 5->6: prioritize in-pool `is_reference=True` classic materials for calibration first!
+    if getattr(args, "calibrate_first", False):
+        ref_rows = [r for r in rows if _is_ref_row(r)]
+        if not ref_rows:
+            print(
+                f"FAIL [calibrate-first]: no rows marked is_reference=True in {args.pool}. "
+                "Include reference materials via `run_hts.py pool --references-csv ...` or remove --calibrate-first.",
+                file=sys.stderr,
+            )
+            return 1
+        sb = _run_reference_calibration(
+            ref_rows,
+            recipe=recipe,
+            evaluator=evaluator,
+            run_out_dir=args.out_dir,  # reuse same checkpoints so full-pool run skips recomputing them!
+            scoreboard_dir=pdir / "sentinel",
+            base_dir=args.pool.resolve().parent,
+            project_pool_size=len(rows),
+            parallel_workers=max(1, args.num_shards),
+            allow_demo=args.allow_demo,
+        )
+        print(
+            f"[run_hts:calibrate-first] N_ref={len(ref_rows)} | passed={sb['calibration_passed']} | "
+            f"Recall={sb['recall']} Spec={sb['specificity']} MAE={sb['proxy_vs_dft_mae']} | issues={sb['issues']}"
+        )
+        if not sb["calibration_passed"]:
+            print("FAIL [calibrate-first]: in-pool reference calibration failed; aborting full-pool run.", file=sys.stderr)
+            return 1
+
     res = run_sharded_funnel(
         rows=rows,
         evaluator=evaluator,
@@ -160,12 +285,15 @@ def cmd_funnel(args: argparse.Namespace) -> int:
         print(f"[run_hts:funnel] single-shard OK={ok_cnt}/{len(res)} | merged master_rows={n_master}")
         if not getattr(args, "no_auto_report", False) and n_master > 0:
             try:
-                pdir = args.out_dir.resolve().parent
                 master_rows = list(csv.DictReader(master_csv.open(encoding="utf-8")))
                 sb_p = pdir / "sentinel" / "sentinel_scoreboard.json"
                 sb_rep = json.loads(sb_p.read_text(encoding="utf-8")) if sb_p.is_file() else None
-                qa_p = pdir / "qa" / "universal_qa_report.json"
-                qa_rep = json.loads(qa_p.read_text(encoding="utf-8")) if qa_p.is_file() else None
+                # Background automatic hard QA gate audit
+                qa_rep = evaluate_universal_qa(master_rows, recipe)
+                qa_dir = pdir / "qa"
+                qa_dir.mkdir(parents=True, exist_ok=True)
+                (qa_dir / "universal_qa_report.json").write_text(json.dumps(qa_rep, indent=2) + "\n", encoding="utf-8")
+
                 rep_md_p, ov_res = _generate_overview_and_report(
                     pdir,
                     recipe,
@@ -174,7 +302,9 @@ def cmd_funnel(args: argparse.Namespace) -> int:
                     sb_rep=sb_rep,
                 )
                 ov_msg = f" | overview={ov_res['paths']['png']}" if ov_res else ""
-                print(f"[run_hts:funnel] Auto-generated screening report -> {rep_md_p}{ov_msg}")
+                print(
+                    f"[run_hts:funnel] Auto QA={qa_rep['overall']} | screening_report={rep_md_p}{ov_msg}"
+                )
             except Exception as exc:
                 print(f"[run_hts:funnel] Auto-report skipped ({exc})", file=sys.stderr)
     else:
@@ -363,30 +493,51 @@ def cmd_dashboard(args: argparse.Namespace) -> int:
 def main() -> int:
     from fetch_structures import add_fetch_arguments, run_fetch_from_args
 
-    parser = argparse.ArgumentParser(description="Universal 7-Stage High-Throughput Screening CLI (v2.8.1).")
+    parser = argparse.ArgumentParser(description="Universal High-Throughput Screening CLI — Streamlined 7-Step Workflow (v2.9.0).")
     sub = parser.add_subparsers(dest="command", required=True)
 
     p_fetch = sub.add_parser(
         "fetch",
-        help="Stage -1: Fetch crystal CIFs from public databases (OPTIMADE / Materials Project / JARVIS).",
+        help="Step 3a: Fetch crystal CIFs from public databases (OPTIMADE / Materials Project / JARVIS).",
     )
     add_fetch_arguments(p_fetch)
     p_fetch.set_defaults(func=run_fetch_from_args)
 
-    p_pool = sub.add_parser("pool", help="Stage 0: Clean, standardize, and stoichiometry+geometry deduplicate CIF pool.")
+    p_pool = sub.add_parser(
+        "pool",
+        help="Step 3b: Build unified clean pool (auto-dedup + optional classic reference merge via --references-csv).",
+    )
     p_pool.add_argument("--recipe", type=Path, required=True)
     p_pool.add_argument("--input-dir", type=Path, required=True)
     p_pool.add_argument("--out", type=Path, required=True)
     p_pool.add_argument("--dropped-out", type=Path, default=None)
+    p_pool.add_argument(
+        "--references-csv",
+        type=Path,
+        default=None,
+        help="Optional CSV of classic reference controls to merge into the unified pool with is_reference=True.",
+    )
     p_pool.set_defaults(func=cmd_pool)
+
+    p_tools = sub.add_parser(
+        "tools",
+        help="Step 4: Discover local screening tools, GPU/CPU hardware, pre-trained models, DFT binaries & built-in plugins.",
+    )
+    p_tools.add_argument("--project", type=Path, default=None, help="Project directory (auto-saves local_tools_inventory.json).")
+    p_tools.add_argument("--recipe", type=Path, default=None, help="Optional recipe YAML for dependency check.")
+    p_tools.add_argument("--scan-dir", type=Path, action="append", default=[], help="Extra directory to scan for trained models (repeatable).")
+    p_tools.add_argument("--out", type=Path, default=None, help="Optional JSON output path.")
+    p_tools.add_argument("--json", action="store_true", help="Print JSON output.")
+    p_tools.set_defaults(func=cmd_tools)
 
     p_sent = sub.add_parser(
         "benchmark",
         aliases=["sentinel"],
-        help="Stage 1: Reference benchmark calibration and walltime projection (alias: sentinel).",
+        help="Step 5b: Calibrate screening tool on reference controls (from --pool is_reference=True or --benchmark-csv).",
     )
     p_sent.add_argument("--recipe", type=Path, required=True)
-    p_sent.add_argument("--benchmark-csv", "--sentinel-csv", dest="sentinel_csv", type=Path, required=True)
+    p_sent.add_argument("--benchmark-csv", "--sentinel-csv", dest="sentinel_csv", type=Path, default=None)
+    p_sent.add_argument("--pool", type=Path, default=None, help="Unified clean_pool.csv containing is_reference=True controls.")
     p_sent.add_argument("--evaluator", type=str, required=True)
     p_sent.add_argument("--out-dir", type=Path, required=True)
     p_sent.add_argument("--project-pool-size", type=int, default=1000)
@@ -394,7 +545,10 @@ def main() -> int:
     p_sent.add_argument("--allow-demo", action="store_true", help="Allow IS_DEMO_ONLY evaluators for dry-run testing.")
     p_sent.set_defaults(func=cmd_sentinel)
 
-    p_fun = sub.add_parser("funnel", help="Stage 2: Sharded resumable multi-tier funnel execution (auto-generates screening_report.md + overview figure on single-shard completion).")
+    p_fun = sub.add_parser(
+        "funnel",
+        help="Step 6: Run screening funnel (supports --calibrate-first on in-pool references + auto QA + overview figure + report).",
+    )
     p_fun.add_argument("--recipe", type=Path, required=True)
     p_fun.add_argument("--pool", type=Path, required=True)
     p_fun.add_argument("--evaluator", type=str, required=True)
@@ -402,8 +556,13 @@ def main() -> int:
     p_fun.add_argument("--shard-id", type=int, default=1)
     p_fun.add_argument("--num-shards", type=int, default=1)
     p_fun.add_argument("--force-tier2", action="store_true")
-    p_fun.add_argument("--sentinel-scoreboard", type=Path, default=None, help="Path to Stage 1 sentinel_scoreboard.json.")
-    p_fun.add_argument("--skip-sentinel-gate", action="store_true", help="Explicitly bypass Stage 1 sentinel gate.")
+    p_fun.add_argument(
+        "--calibrate-first",
+        action="store_true",
+        help="Prioritize is_reference=True controls inside --pool for calibration first; proceed only if calibration passes.",
+    )
+    p_fun.add_argument("--sentinel-scoreboard", type=Path, default=None, help="Path to benchmark calibration scoreboard JSON.")
+    p_fun.add_argument("--skip-sentinel-gate", action="store_true", help="Explicitly bypass benchmark calibration gate.")
     p_fun.add_argument("--allow-demo", action="store_true", help="Allow IS_DEMO_ONLY evaluators for dry-run testing.")
     p_fun.add_argument("--no-auto-report", action="store_true", help="Skip automatic qa/screening_report.md + overview figure generation after single-shard funnel.")
     p_fun.set_defaults(func=cmd_funnel)

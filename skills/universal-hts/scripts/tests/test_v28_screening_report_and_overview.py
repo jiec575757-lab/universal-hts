@@ -59,18 +59,17 @@ def test_single_shard_funnel_auto_generates_report_and_overview(tmp_path):
     assert rep_md.is_file(), "Expected qa/screening_report.md to be auto-generated after single-shard funnel"
     txt = rep_md.read_text(encoding="utf-8")
     for sec in (
-        "## 1. 背景介绍",
-        "## 2. 筛选目的",
-        "## 3. 总的数据池构成",
-        "## 4. 标准化高通量筛选流程",
-        "## 5. 筛选结果与多维度分析",
-        "## 6. 科学局限性与下一步复核建议",
-        "## 7. 各筛选阶段调用工具与来源溯源",
-        "## 8. 归档产物文件清单",
+        "## 1. 筛选目标",
+        "## 2. 筛选流程与方案设计",
+        "## 3. 数据库选材与总材料池构成（含经典对照材料）",
+        "## 4. 本地可用工具与预训练模型检索",
+        "## 5. 筛选工具制作、工具来源溯源与经典对照校准",
+        "## 6. 筛选执行与多维度结果分析",
+        "## 7. 筛选结果三联汇总图与复核建议",
         "Fig_screening_overview.png",
         "工具来源与出处",
-        "Stage 0 晶池清洗",
-        "Stage 2 漏斗编排",
+        "Step 3 数据库选材与建总池",
+        "Step 4 本地工具与模型检索",
     ):
         assert sec in txt, f"Missing required report section/token: {sec}"
 
@@ -134,8 +133,8 @@ def test_report_and_plot_cross_domain_crystal_system_fallback(tmp_path):
     assert "Crystal system classification" in rep_txt
     assert "三阶非谐力常数" in rep_txt  # domain-specific thermoelectric verification recommendation
     assert "0.88" in rep_txt
-    assert "## 7. 各筛选阶段调用工具与来源溯源" in rep_txt
-    assert "universal-hts v2.8.1" in rep_txt
+    assert "## 5. 筛选工具制作、工具来源溯源与经典对照校准" in rep_txt
+    assert "universal-hts v2.9.0" in rep_txt
     assert (tmp_path / "qa" / "dashboard.html").is_file()
 
 
@@ -176,7 +175,7 @@ def test_catalysis_chemical_family_and_signed_dg_overview(tmp_path):
     md = build_screening_report(tmp_path, recipe, rows, overview_fig_relpath="../figures/PNG_600dpi/Fig_her_overview.png")
     assert "自旋极化与泛函敏感性复核" in md
     assert "最优吸附位点分布" in md
-    assert "标准基准体系" in md
+    assert "经典对照" in md and "离线标准基准库" in md
     assert "哨兵" not in md
     assert "MatterSim MLIP" in md
     assert "Microsoft Research" in md

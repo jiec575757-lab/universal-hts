@@ -87,7 +87,7 @@ cp -r /path/to/universal-hts/skills/universal-hts .agents/skills/
 
 ---
 
-## 工程级安全与核心特性（`v2.8.1` — 800 篇文献知识库 + 5 大形态真机实测）
+## 工程级安全与核心特性（`v2.9.0` — 800 篇文献知识库 + 5 大形态真机实测）
 
 - **800 篇高通量文献数据库 & 在线交互式思维导图（[🌐 在线访问](https://jiec575757-lab.github.io/hts-literature-atlas/) · [`hts-literature-atlas`](https://github.com/jiec575757-lab/hts-literature-atlas) · [`knowledge_base/`](./knowledge_base/README.md)）**：完整收录 2010–2025 顶刊结构化 SQLite 目录（`HTS_literature_800.sqlite`，覆盖 12 领域 × 107 方向 × 36 精读工作流 × 62 标准基准）与在线交互式思维导图、62 标准基准对照库，并蒸馏出仅 51 KB 的轻量 Agent 知识索引（[`literature_knowledge_index.yaml`](./skills/universal-hts/references/literature_knowledge_index.yaml)），通过 `run_hts.py knowledge --domain D07` 1 秒检索顶刊范式与工具链。
 - **5 篇跨物理形态真机实测通过的顶刊案例（[`references/literature_cases/`](./skills/universal-hts/references/literature_cases/INDEX.md)）**：

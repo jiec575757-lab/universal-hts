@@ -1,188 +1,119 @@
 ---
 name: universal-hts
 description: >-
-  Build, run, and audit high-throughput materials screening (HTS) workflows using a fixed
-  7-stage meta-paradigm with strict physical-metric contracts, stoichiometry+geometry pool
-  deduplication, mandatory sentinel gates, fingerprint-validated atomic checkpoints, hard QA
-  gates, and a zero-dependency progress dashboard. Use when structuring a new crystal
-  screening campaign or ingesting an HTS paper/codebase into a reusable recipe + evaluator
-  plugin. Deep Wannier mechanism decomposition, Group-CV descriptor modeling, and PRL figure
-  rendering are delegated to external specialist skills (e.g., matphys-skills).
+  Run streamlined 7-step high-throughput materials screening (HTS) campaigns: (1) define target,
+  (2) design protocol via 800-paper KB / built-in cases / custom plan, (3) build unified crystal
+  pool from public DBs including classic reference controls, (4) discover local screening tools &
+  pre-trained models, (5) build/calibrate evaluator on references, (6) execute resumable screening
+  with automatic QA guards, and (7) deliver a 3-panel PRL overview figure and 7-step Markdown
+  report with full tool provenance. Use when screening crystal pools for target physical properties
+  or turning an HTS paper into a reusable screening workflow.
 ---
 
-# `universal-hts` — Universal High-Throughput Materials Screening Framework (`v2.8.1`)
+# `universal-hts` — 精简 7 步高通量材料筛选框架（`v2.9.0`）
 
-A full-stack, domain-agnostic high-throughput screening (HTS) framework (**Stages -1 through 6 standalone**) backed by a distilled **800-paper / 12-domain HTS literature knowledge index** (`references/literature_knowledge_index.yaml`, queryable via `run_hts.py knowledge`), **automatic post-screening structured Markdown report (`qa/screening_report.md`, including a per-stage Tool & Source Provenance Registry) + 3-panel publication overview figure (`Fig_screening_overview.{png,pdf,svg}`)**, and verified across **5 distinct physical morphologies** (3D anharmonic bulk phonons, 2D catalytic surface slabs, high-temperature solid-electrolyte MD, paired nonpolar/polar ferroelectric switching paths, and 2D multi-spin-configuration magnetic monolayers).
-
-> **Honest Scope Boundary**:
-> - **Delivered standalone by this repository (Full Stages -1 to 6)**: Step 0 recipe-driven 3-tier dependency probe & safe isolated venv bootstrap (`check_env.py`), **instant 800-paper / 12-domain / 36-curated-workflow lookup (`run_hts.py knowledge`)**, Stage -1 unified public structure fetcher (`run_hts.py fetch --source optimade|mp|jarvis`), **offline 10-domain Reference Benchmark library (`references/golden_sentinels/`, 67 canonical CIFs including Smidt 2020 polar/nonpolar endpoint pairs)**, Stage 0 crystal pool cleaning & vacuum-aware stoichiometry+geometry deduplication, Stage 1 mandatory benchmark calibration (`run_hts.py benchmark`, alias `sentinel`: linear MAE, multi-order `log10_mae`, Spearman $\rho$, signed `mean_bias`, and external `reference_value` checks), Stage 2 sharded resumable funnel + **multi-configuration branch evaluation (`FM`/`AFM`/`polar`/`nonpolar`)** + atomic `merge`, **pymatgen convex-hull $E_{\text{hull}}$ engine (`run_hts.py hull`)**, Stage 3 hard QA gatekeeper (**`G0–G10`** including `G9_POLAR_BRANCH_CONTINUITY` & `G10_THERMODYNAMIC_STABILITY`), **Stage 5 leak-free 0 K descriptors + Nested `StratifiedGroupKFold(chemsys)` (`ROC-AUC` & `PR-AUC`) + SHAP/permutation feature attribution (`run_hts.py descriptors`)**, **Stage 6 automatic structured screening report (`qa/screening_report.md`: background, objectives, pool composition, standardized workflow, multi-dimensional results & cohort enrichment, limitations & verification, and per-stage tool & source provenance registry) + 3-panel overview figure (`Fig_screening_overview`: tapering funnel + cohort classification bars + 2D mechanism map with auto 3D crystal structure insets in 600 dpi PNG + Type-42 PDF + editable SVG)**, **5 verified end-to-end distilled literature cases**, Slurm script generation, reviewer `qa/audit_log.md`, and live/offline HTML dashboard.
-> - **Optional deep specialist extensions**: Deep Wannier90/LOBSTER microscopic tight-binding 4-term closure and finite-T VASP deep-core workflows remain available in companion specialist skills ([`matphys-skills`](https://github.com/jiec575757-lab/matphys-skills)). For new custom domains, scaffolded `evaluator.py` skeletons safely raise `NotImplementedError` until wired.
+**前台 7 步直线闭环，后台自动去重、防泄漏与硬质检兜底。**
+内置 **800 篇顶刊文献索引**、**10 大领域配方**、**67 个离线标准基准晶体 CIF**、**5 篇真机验证案例**，以及**自动三联汇总图 + 7 步完整筛选报告（含本地已训练模型检索与每步工具来源溯源）**。
 
 ---
 
-## Two Operating Modes
+## 标准 7 步筛选主线（`S=<skill>/scripts`）
 
-| Mode | When to Use | What the Agent Does |
-| :--- | :--- | :--- |
-| **Mode A: Run a Domain Recipe** | User specifies a target material property & crystal pool | Query `run_hts.py knowledge` for literature paradigms, pick/adapt one of **10 domain recipes** (`references/recipes/INDEX.md`) or **5 verified cases** (`references/literature_cases/INDEX.md`), run Step 0 3-tier dependency probe, fetch CIFs via `run_hts.py fetch`, scaffold with `ingest_recipe.py`, wire domain calculator, run Stages 0–6 |
-| **Mode B: Ingest Paper / Project → Recipe** | User drops an HTS paper or existing lab codebase | Read [references/ingest-paper-to-recipe.md](./references/ingest-paper-to-recipe.md), extract the 7-stage contract + `dependencies` block into `recipe.yaml` + `BaseHTSEvaluator` declaring `SUPPORTED_METRICS` + Reference Benchmark CIFs + `pytest` tests |
+### 第 1 步：确定筛选目标
+与用户明确核心筛选指标、单位、阳性判定规则（如 `|ΔG_H*| < 0.28 eV`、`κ_L < 2 W/(m·K)`、`Tc > 300 K`）与候选化学空间，确定项目目录 `<slug>`。
+
+### 第 2 步：设计筛选流程与方案（🛑 确认方案后开跑）
+按需从以下 3 条路径生成方案（可混合组合）并脚手架化 `<slug>/recipe.yaml`：
+- **查内置 800 篇文献库**：`python3 $S/run_hts.py knowledge --query <关键词> [--domain D01..D12]`
+- **复用内置配方或 5 大真机案例**：`python3 $S/list_recipes.py`，查阅 [`references/recipes/INDEX.md`](./references/recipes/INDEX.md) 与 [`references/literature_cases/INDEX.md`](./references/literature_cases/INDEX.md)
+- **Agent 自主设计方案**：基于物理原理拟定 Tier-1（快筛代理）→ Tier-2（精密复算）漏斗，并用 `ingest_recipe.py` 初始化项目目录：
+```bash
+python3 $S/ingest_recipe.py --recipe <skill>/references/recipes/<recipe_name>.yaml --out-dir <slug>
+```
+
+### 第 3 步：从数据库选材并建总池（含经典对照材料）
+从公开库拉取候选晶体（OPTIMADE 免密钥 / Materials Project / JARVIS），并直接把已知的经典正/负对照材料并入总池（自动去重、去放射性、原胞标准化，并对经典材料打 `is_reference=True` 标记，不重复添加）：
+```bash
+# 3a) 拉取候选晶体（无 MP_API_KEY 时自动用 --source optimade）
+python3 $S/run_hts.py fetch --source optimade --provider mp --elements <Els> --out-dir <slug>/raw_cifs
+
+# 3b) 后台自动清洗去重 + 并入经典对照材料进入统一总池
+python3 $S/run_hts.py pool \
+  --recipe <slug>/recipe.yaml \
+  --input-dir <slug>/raw_cifs \
+  --references-csv <slug>/sentinel/sentinel_pool.csv \
+  --out <slug>/pool/clean_pool.csv \
+  --dropped-out <slug>/pool/dropped.csv
+```
+
+### 第 4 步：检索本地可用工具与已训练模型
+在动手写计算器之前，**必须先扫描本机可用资源**——包括 GPU/CPU 硬件、已安装的开源计算库/MLIP 框架、**本机已下载或已训练好的模型权重（`.pt/.pth/.ckpt/.model/.onnx/.pkl/.joblib` 等）**、外部 DFT 二进制（`vasp_std`/`pw.x`/`lmp`）及框架内置插件：
+```bash
+python3 $S/run_hts.py tools --project <slug> [--scan-dir <本地模型目录>]
+```
+- 扫描结果自动保存至 `<slug>/local_tools_inventory.json`，后续自动写入筛选报告第 4 节。
+- **安全红线**：若缺少轻量 Python 包，可通过 `check_env.py --recipe <slug>/recipe.yaml --install-python --venv <slug>/.venv` 隔离安装；**绝不未经用户确认私自下载重型 MLIP 权重（需用户批准后显式传 `--confirm-heavy`）或商业 DFT 软件**。
+
+### 第 5 步：制作筛选工具并优先用经典材料校准
+优先选用本机已有工具/预训练模型或内置插件（`ase_mlip` / `vasp_hpc` / `qe_hpc`），或实现 `<slug>/evaluator.py`（继承 `BaseHTSEvaluator` 并声明 `SUPPORTED_METRICS` 物理契约，防止指标错配）。
+
+制作完成后，直接用总池里标有 `is_reference=True` 的经典材料试跑校准（也可与第 6 步合并通过 `--calibrate-first` 一键完成）：
+```bash
+python3 $S/run_hts.py benchmark \
+  --recipe <slug>/recipe.yaml \
+  --pool <slug>/pool/clean_pool.csv \
+  --evaluator <slug>/evaluator.py \
+  --out-dir <slug>/sentinel
+```
+核验 Recall、Specificity、MAE 与 Spearman $\rho$ 达标后再放行全池。
+
+### 第 6 步：开始筛选，后台自动质检并得到结果
+一键运行统一总池筛选（带 SHA-256 指纹断点续算）；若传入 `--calibrate-first`，会自动先拿总池中的经典对照材料验准，通过后**复用已算缓存**无缝跑完其余全池，结束时**后台自动完成硬质检（`G0–G10` 防不收敛/原子撞车/大应变/脱附/骨架熔化）**：
+```bash
+python3 $S/run_hts.py funnel \
+  --recipe <slug>/recipe.yaml \
+  --pool <slug>/pool/clean_pool.csv \
+  --evaluator <slug>/evaluator.py \
+  --out-dir <slug>/funnel \
+  --calibrate-first
+```
+
+### 第 7 步：输出三联汇总图与 7 步筛选报告（强制交付物）
+第 6 步单机跑完后已自动生成；如需结合新增分析或离线看板刷新，运行：
+```bash
+python3 $S/run_hts.py report --project <slug> [--export-dashboard]
+```
+默认必产出两项核心交付物：
+1. **三联汇总总览图**：`<slug>/figures/{PNG_600dpi,PDF_vector,SVG_vector}/Fig_screening_overview.{png,pdf,svg}`
+   - *(a)* 五级逐级收窄筛选漏斗；*(b)* 阳性命中 vs 非活性/淘汰分组红蓝柱状图；*(c)* 二维核心物理机理散点图 + 自动挑选代表性真实晶体的 3D 高光球棍插图。
+2. **7 步结构化筛选报告**：`<slug>/qa/screening_report.md`
+   严格包含：**1. 筛选目标 → 2. 筛选流程与方案设计 → 3. 数据库选材与总池构成（含经典对照） → 4. 本地可用工具与预训练模型检索 → 5. 筛选工具制作、工具来源溯源与经典对照校准 → 6. 筛选执行与多维度结果分析（含自动质检与 Top 15） → 7. 三联汇总图与复核建议**。
 
 ---
 
-## Mandatory Engineering Safety Contracts (`v2.8.1`)
+## 后台自动隐形护航（不可绕过的科研红线）
 
-1. **Recipe-Driven 3-Tier Safe Dependency Bootstrap (Never Break the User's Machine)**: Every recipe declares `dependencies` across 3 safety tiers. Before Stage 0, ALWAYS run `check_env.py --recipe <yaml>`:
-   - **Tier 1 (Lightweight Open-Source Python)**: Auto-installable into an isolated `<project_slug>/.venv` via `--install-python --venv <project_slug>/.venv` (never pollute global Python silently).
-   - **Tier 2 (Heavy MLIPs / Multi-Hundred-MB Weights, e.g., `mattersim`, `mace-torch`, `uni-hamgnn`)**: List commands & download sizes first; **NEVER download silently** (`--install-tier2` aborts unless `--confirm-heavy` is explicitly passed after user approval).
-   - **Tier 3 (Licensed / HPC Binaries, e.g., `vasp_std`, `POTCAR`, `pw.x`)**: NEVER attempt to download; probe `PATH`/env vars, generate an env config template via `--write-env-template <slug>/hpc_env.sh`, or switch to HPC Slurm script mode (`run_hts.py submit`).
-2. **Strict Physical-Metric Contract (`MetricContractError`)**: Every evaluator MUST declare `SUPPORTED_METRICS` (exact observable names it physically computes). Passing a static `vasp_hpc` (`band_gap_eV`/`total_energy_eV`) plugin to a ferroelectric (`spontaneous_polarization_uC_cm2`) recipe **immediately aborts** rather than mislabeling a band gap as polarization. Demo stubs (`IS_DEMO_ONLY=True`) are blocked unless `--allow-demo` is explicitly passed.
-3. **Non-Vacuous, Multi-Order & Bias-Audited Benchmark Calibration Gate**: `sentinel_bench.py` requires $\ge 1$ labeled positive AND $\ge 1$ labeled negative benchmark control. Reports linear MAE, signed `mean_bias` (catches gas-phase/functional reference shifts like PBE vs RPBE!), multi-order `log10_mae` / Spearman $\rho$, and external `reference_value` validation. `run_hts.py funnel` checks `sentinel/sentinel_scoreboard.json` before starting unless `--skip-sentinel-gate` is explicitly passed.
-4. **Vacuum-Aware 2D/Slab & Bulk Stoichiometry + Geometry Deduplication**: Stage 0 deduplicates on `(exact_stoichiometry, spacegroup, nprim)` **plus** rotation/translation-invariant lattice & periodic pair-distance signatures — preserving `Si2O3` vs `Si3O2` and same-spacegroup polymorphs, while automatically detecting vacuum axes ($\ge 6\text{ \AA}$) so identical 2D/slab structures with different vacuum thicknesses (e.g., 15 Å vs 22 Å) deduplicate cleanly without destructive 3D cell collapse.
-5. **Fingerprint-Validated Atomic Checkpoints, Multi-Configuration Branches & Lock-Free Sharding**: Every `per_material/*.json` binds a SHA-256 `run_fingerprint` of `(recipe funnel/QA, evaluator class/version/source, CIF bytes, force_tier2)`, writes via `os.replace()`, and supports standardized multi-configuration branch summaries (`BaseHTSEvaluator.build_configuration_summary` for `FM`/`AFM`/`polar`/`nonpolar` states). Multi-shard (`--num-shards > 1`) runs never concurrently overwrite `funnel_master.csv`; run `run_hts.py merge` once all shards complete.
-6. **Missing-Field-Strict & Morphology-Aware QA (`G0–G10`)**: Missing/NaN `min_dmin_ratio` or `max_strain_pct` ALWAYS fails `G3/G4`. Optional recipe gates activate `G6_DYNAMIC_STABILITY` (`min_phonon_freq_THz`), `G7_ADSORBATE_INTEGRITY` (`require_no_desorption`, `max_surface_rms_A`), `G8_HOST_FRAMEWORK_STABILITY` (`max_host_rmsd_A` — prevents melted MD liquids from masquerading as superionic conductors!), `G9_POLAR_BRANCH_CONTINUITY` (intercepts metallic switching paths `path_min_gap_eV < 0.01 eV` and branch quantum jumps), and `G10_THERMODYNAMIC_STABILITY` (`max_e_hull_meV_atom`). Gray-zone warnings measure distance to `funnel.positive_threshold`.
+- **物理契约防错（`MetricContractError`）**：评估器必须声明 `SUPPORTED_METRICS`，禁止拿能带插件去算极化/吸附等不匹配指标；演示桩仅在显式 `--allow-demo` 下允许干跑。
+- **真空感知化学计量+几何去重**：自动保留 `Si2O3` vs `Si3O2` 与同空间群多晶型，同时对不同真空层厚度的相同 2D/Slab 正确去重。
+- **缺字段即判失败的硬质检（`G0–G10`）**：`min_dmin_ratio` / `max_strain_pct` 缺失或超限一律拦下；按配方自动启用声子虚频（`G6`）、表面防脱附（`G7`）、MD 骨架防熔化（`G8`）、铁电极化连续性（`G9`）、凸包稳定窗口（`G10`）。
 
 ---
 
-## Step-by-Step Workflow
+## 可选高阶扩展命令（按需启用，不阻塞主流程）
 
-### Step 0: Recipe-Driven Dependency Probe → 3-Tier Safe Bootstrap
-First list available recipes, then probe the selected recipe's 3-tier dependencies **before entering Stage 0**:
-```bash
-python3 <skill>/scripts/list_recipes.py
-
-# 1) Probe exact Ready / Tier-1 / Tier-2 / Tier-3 status for the chosen recipe:
-python3 <skill>/scripts/check_env.py --recipe <skill>/references/recipes/<recipe_name>.yaml
-
-# 2) Auto-install missing Tier-1 lightweight Python packages into an isolated venv:
-python3 <skill>/scripts/check_env.py \
-  --recipe <skill>/references/recipes/<recipe_name>.yaml \
-  --install-python --venv <project_slug>/.venv
-
-# 3) ONLY AFTER user approves download size for Tier-2 heavy MLIPs/weights:
-python3 <skill>/scripts/check_env.py \
-  --recipe <skill>/references/recipes/<recipe_name>.yaml \
-  --install-tier2 --confirm-heavy --venv <project_slug>/.venv
-
-# 4) If Tier-3 DFT/HPC tools (e.g. VASP/POTCAR) are missing locally, emit env template:
-python3 <skill>/scripts/check_env.py \
-  --recipe <skill>/references/recipes/<recipe_name>.yaml \
-  --write-env-template <project_slug>/hpc_env.sh
-```
-*(You can also run `sh <skill>/scripts/setup.sh` for a baseline check + `pytest`, or forward any `check_env.py` flags directly to `setup.sh`.)*
-
-### Step 1: Confirm Scope & Scaffold Campaign (🛑 Wait for User)
-Confirm recipe/mode, resolved Tier-1/2/3 tooling, CIF pool, real domain calculator implementation, and compute budget. Then scaffold:
-```bash
-python3 <skill>/scripts/ingest_recipe.py \
-  --recipe <skill>/references/recipes/<recipe_name>.yaml \
-  --out-dir <project_slug>
-```
-This creates `<project_slug>/` with `recipe.yaml`, `study_brief.md`, `sentinel/sentinel_pool.csv` (pre-filled from offline Reference Benchmarks; populate real CIF paths), `evaluator.py` (raises `NotImplementedError` until wired), and `test_evaluator.py`.
-
-### Step 2: Stage 0 (Pool Hygiene) & Stage 1 (Reference Benchmark Calibration — 🛑 Wait)
-```bash
-python3 <skill>/scripts/run_hts.py pool \
-  --recipe <project_slug>/recipe.yaml \
-  --input-dir <raw_cifs> \
-  --out <project_slug>/pool/clean_pool.csv \
-  --dropped-out <project_slug>/pool/dropped.csv
-
-python3 <skill>/scripts/run_hts.py benchmark \
-  --recipe <project_slug>/recipe.yaml \
-  --benchmark-csv <project_slug>/sentinel/sentinel_pool.csv \
-  --evaluator <project_slug>/evaluator.py \
-  --out-dir <project_slug>/sentinel
-```
-Review `sentinel/sentinel_scoreboard.json` and **wait for user sign-off**.
-
-### Step 3: Stage 2 (Multi-Tier Funnel) & Atomic Merge
-Single-node / local run:
-```bash
-python3 <skill>/scripts/run_hts.py funnel \
-  --recipe <project_slug>/recipe.yaml \
-  --pool <project_slug>/pool/clean_pool.csv \
-  --evaluator <project_slug>/evaluator.py \
-  --out-dir <project_slug>/funnel
-```
-Multi-shard Slurm HPC run:
-```bash
-python3 <skill>/scripts/run_hts.py submit --project <project_slug> --evaluator <project_slug>/evaluator.py --num-shards 16
-# After all Slurm shards complete, merge atomically:
-python3 <skill>/scripts/run_hts.py merge --out-dir <project_slug>/funnel
-```
-
-### Step 4: Stage 3 (Hard Technical QA Gate)
-```bash
-python3 <skill>/scripts/run_hts.py qa \
-  --recipe <project_slug>/recipe.yaml \
-  --results-csv <project_slug>/funnel/funnel_master.csv \
-  --out-dir <project_slug>/qa
-```
-**Must exit `0`**.
-
-### Step 5: Stages 4–6 (Descriptors, PRL 3-Panel Overview Figure, Structured Screening Report & Dashboard)
-```bash
-# Stage 5: Leak-free 0 K descriptors + Nested chemsys StratifiedGroupKFold (ROC-AUC & PR-AUC)
-python3 <skill>/scripts/run_hts.py descriptors --project <project_slug>
-
-# Stage 6a: APS/PRL summary + 3-panel screening overview figure (funnel + classification + 2D map & 3D crystal insets)
-python3 <skill>/scripts/run_hts.py plot --project <project_slug>
-
-# Stage 6b: Automatic structured screening report (qa/screening_report.md) + overview figure + audit_log.md + offline dashboard
-python3 <skill>/scripts/run_hts.py report --project <project_slug> --export-dashboard
-python3 <skill>/scripts/run_hts.py dashboard --project <project_slug> --port 8765
-```
-**Mandatory Post-Screening Deliverables** (auto-generated on single-shard `funnel` completion and refreshed with full QA/descriptor context on `report`):
-- `<project_slug>/qa/screening_report.md`: Complete structured screening report covering **Background** (with 800-paper KB citation match), **Objectives**, **Pool Composition**, **Standardized Workflow (Mermaid + gate table)**, **Multi-Dimensional Results & Cohort Enrichment**, **Top-15 Candidates**, **Limitations & Domain-Tailored Verification Checklist**, **Per-Stage Tooling & Source Provenance Registry** (exact tools invoked, runtime versions, and authoritative origins at every stage), and **Archived Deliverables**.
-- `<project_slug>/figures/{PNG_600dpi,PDF_vector,SVG_vector}/Fig_screening_overview.{png,pdf,svg}`: 3-panel publication overview figure (Panel a: 5-stage tapering funnel; Panel b: Positive vs Inactive cohort classification bars; Panel c: 2D mechanism scatter map with auto-placed 3D crystal insets).
-
-*(Deep Wannier90/LOBSTER microscopic tight-binding 4-term closure remains available via companion specialist skills in `matphys-skills`.)*
-
----
-
-## Built-In Evaluator Plugins & Supported Metrics
-
-| Plugin Name (`--evaluator`) | Supported Physical Metrics (`SUPPORTED_METRICS`) | Intended Use |
-| :--- | :--- | :--- |
-| `ase_mlip` | `energy_per_atom_eV` | Generic ASE/MLIP structural relaxation (`EMT`, `LJ`, `MatterSim`, `MACE`) |
-| `vasp_hpc` | `band_gap_eV`, `total_energy_eV` | Static VASP 6.x SCF (`ICORELEVEL=1`, `LORBIT=11`, auto `ALGO=All` retry) |
-| `qe_hpc` | `band_gap_eV`, `total_energy_eV` | Static Quantum ESPRESSO `pw.x` SCF (`disk_io='none'`) |
-| `builtin_demo` | `demo_volume_metric` (`IS_DEMO_ONLY=True`) | Pipeline dry-run & CI testing ONLY (requires `--allow-demo`) |
-| `<project>/evaluator.py` | Recipe's exact `target_metric` | Domain-specific calculator implemented for any of the 10 recipes or new papers |
-
----
-
-## CLI Quick Reference (`S=<skill>/scripts`)
-
-| Task | Command |
+| 扩展能力 | 命令 |
 | :--- | :--- |
-| Setup & self-tests | `sh $S/setup.sh` · `python3 $S/check_env.py` · `pytest $S/tests -v` |
-| Step 0: Recipe 3-tier env probe | `python3 $S/check_env.py --recipe <yaml> [--json \| --install-python --venv <dir> \| --write-env-template <sh>]` |
-| Literature KB lookup (800 papers) | `python3 $S/run_hts.py knowledge [--domain D01..D12 \| --query <kw> \| --tool <name>]` |
-| Stage -1: Fetch public CIFs | `python3 $S/run_hts.py fetch --source optimade\|mp\|jarvis [--provider mp\|oqmd\|cod] --elements Si,O --out-dir <dir>` |
-| List & validate recipes | `python3 $S/list_recipes.py` |
-| Scaffold campaign + Reference Benchmarks | `python3 $S/ingest_recipe.py --recipe <yaml> --out-dir <slug>` |
-| Stage 0: Clean & dedup CIF pool | `python3 $S/run_hts.py pool --recipe <yaml> --input-dir <dir> --out <csv>` |
-| Stage 1: Benchmark calibration | `python3 $S/run_hts.py benchmark --recipe <yaml> --benchmark-csv <csv> --evaluator <plugin\|py> --out-dir <dir>` |
-| Stage 2: Sharded funnel | `python3 $S/run_hts.py funnel --recipe <yaml> --pool <csv> --evaluator <plugin\|py> --out-dir <dir> [--no-auto-report]` |
-| Stage 2b: Atomic multi-shard merge | `python3 $S/run_hts.py merge --out-dir <slug>/funnel` |
-| Stage 2c: Convex-hull $E_{\text{hull}}$ | `python3 $S/run_hts.py hull --candidates <csv> [--references <json\|csv>] --out <csv>` |
-| Stage 2 (HPC): Slurm array script | `python3 $S/run_hts.py submit --project <slug> --evaluator <plugin\|py> --num-shards 16` |
-| Stage 3: Hard QA gatekeeper (`G0–G10`) | `python3 $S/run_hts.py qa --recipe <yaml> --results-csv <csv> --out-dir <dir>` |
-| Stage 5: Leak-free Group-CV + SHAP | `python3 $S/run_hts.py descriptors --project <slug> [--provenance strict_0K_static]` |
-| Stage 6: PRL summary + 3-panel overview | `python3 $S/run_hts.py plot --project <slug> [--stem Fig1_hts_summary] [--overview-stem Fig_screening_overview]` |
-| Stages 4–6: Full report, overview & HTML | `python3 $S/run_hts.py report --project <slug> --export-dashboard [--lang zh\|en]` |
-| Live Web / Offline dashboard | `python3 $S/run_hts.py dashboard --project <slug> [--port 8765 \| --export-html <file>]` |
+| 0 K 描述符防泄漏 Group-CV + SHAP 归因 | `python3 $S/run_hts.py descriptors --project <slug>` |
+| 热力学凸包能量 $E_{\text{hull}}$ 计算 | `python3 $S/run_hts.py hull --candidates <csv> --out <csv>` |
+| 超算 Slurm 多节点分片 + 原子合并 | `python3 $S/run_hts.py submit --project <slug> --num-shards 16` · `run_hts.py merge --out-dir <slug>/funnel` |
+| 单独补跑硬质检 / 额外 APS 标定排序图 | `python3 $S/run_hts.py qa --recipe <yaml> --results-csv <csv> --out-dir <slug>/qa` · `run_hts.py plot --project <slug>` |
+| 离线 / 本地实时交互式 Web 看板 | `python3 $S/run_hts.py dashboard --project <slug> [--port 8765 \| --export-html <file>]` |
+| 文献/代码库入库转为可复用配方（Mode B） | 阅读 [references/ingest-paper-to-recipe.md](./references/ingest-paper-to-recipe.md) |
 
-## Reference Manuals (Read On Demand)
+## 按需查阅的参考手册
 
-| Reference File | When to Read |
-| :--- | :--- |
-| [references/literature_knowledge_index.yaml](./references/literature_knowledge_index.yaml) | Step 0/1: Distilled 51 KB index of 800 top-tier HTS papers (12 domains, 36 curated workflows, 62 reference benchmarks) |
-| [references/recipes/INDEX.md](./references/recipes/INDEX.md) | Step 1: Browse all 10 built-in domain recipes + `_template.yaml` |
-| [references/golden_sentinels/INDEX.md](./references/golden_sentinels/INDEX.md) | Step 1 / Stage 1: Offline 10-domain Reference Benchmark CIF library (67 crystals incl. Smidt 2020 pairs) |
-| [references/literature_cases/INDEX.md](./references/literature_cases/INDEX.md) | Step 1 / Benchmarking: 5 verified cross-morphology distilled literature cases |
-| [references/universal-paradigm.md](./references/universal-paradigm.md) | Step 1 & 5: 7-stage methodology and cross-domain reviewer defense checklist |
-| [references/ingest-paper-to-recipe.md](./references/ingest-paper-to-recipe.md) | Mode B: Convert any published HTS paper or codebase into a reusable recipe + plugin |
-| [references/hpc-engine-contract.md](./references/hpc-engine-contract.md) | Step 1–3: `BaseHTSEvaluator` contract, `SUPPORTED_METRICS`, multi-config branches, Slurm sharding |
-| [references/dashboard-and-audit.md](./references/dashboard-and-audit.md) | Step 5: Live Web dashboard, offline HTML export, and automated scientific audit |
+- [references/literature_knowledge_index.yaml](./references/literature_knowledge_index.yaml) — 800 篇顶刊 12 领域 51 KB 蒸馏知识索引
+- [references/recipes/INDEX.md](./references/recipes/INDEX.md) — 10 大领域配方索引
+- [references/golden_sentinels/INDEX.md](./references/golden_sentinels/INDEX.md) — 67 个离线标准基准晶体 CIF 库
+- [references/literature_cases/INDEX.md](./references/literature_cases/INDEX.md) — 5 篇跨物理形态真机验证案例
+- [references/hpc-engine-contract.md](./references/hpc-engine-contract.md) — `BaseHTSEvaluator` 开发契约与多构型接口

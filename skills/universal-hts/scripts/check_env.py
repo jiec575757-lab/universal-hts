@@ -13,6 +13,8 @@ if str(SCRIPTS_DIR) not in sys.path:
     sys.path.insert(0, str(SCRIPTS_DIR))
 
 from lib.env_bootstrap import (
+    discover_local_screening_tools,
+    format_local_tools_inventory,
     format_probe_report,
     install_tier1_python,
     install_tier2_tools,
@@ -34,10 +36,28 @@ def _load_recipe_safe(recipe_path: Path) -> dict[str, Any]:
 
 def main(argv: list[str] | None = None) -> int:
     parser = argparse.ArgumentParser(
-        description="Probe recipe dependencies across 3 safety tiers and optionally bootstrap Python/MLIP packages."
+        description="Probe local screening tools/trained models & recipe dependencies across 3 safety tiers."
     )
     parser.add_argument("--recipe", type=Path, default=None, help="Optional recipe YAML for domain-specific probing.")
     parser.add_argument("--json", action="store_true", help="Emit machine-readable JSON report.")
+    parser.add_argument(
+        "--discover-tools",
+        action="store_true",
+        help="Scan local hardware, installed MLIP/materials packages, pre-trained model weights, DFT binaries & plugins.",
+    )
+    parser.add_argument(
+        "--scan-dir",
+        type=Path,
+        action="append",
+        default=[],
+        help="Additional directory to scan for local pre-trained model weights (repeatable).",
+    )
+    parser.add_argument(
+        "--save-inventory",
+        type=Path,
+        default=None,
+        help="Save local tools & pre-trained model discovery inventory to a JSON file.",
+    )
     parser.add_argument(
         "--install-python",
         action="store_true",
@@ -84,6 +104,19 @@ def main(argv: list[str] | None = None) -> int:
         except Exception as exc:
             print(f"[check_env] ERROR: {exc}", file=sys.stderr)
             return 1
+
+    if args.discover_tools or args.save_inventory is not None:
+        inv = discover_local_screening_tools(extra_dirs=args.scan_dir, recipe=recipe)
+        if args.save_inventory is not None:
+            args.save_inventory.parent.mkdir(parents=True, exist_ok=True)
+            args.save_inventory.write_text(json.dumps(inv, indent=2, ensure_ascii=False) + "\n", encoding="utf-8")
+        if args.json:
+            print(json.dumps(inv, indent=2, ensure_ascii=False))
+        else:
+            print(format_local_tools_inventory(inv))
+            if args.save_inventory is not None:
+                print(f"\n[check_env] Saved local tools inventory -> {args.save_inventory}")
+        return 0
 
     report = probe_environment(recipe)
     actions: dict[str, Any] = {}

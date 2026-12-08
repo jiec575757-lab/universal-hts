@@ -172,8 +172,14 @@ def clean_crystal_pool(
     recipe: dict[str, Any],
     out_csv: Path,
     dropped_csv: Path | None = None,
+    references_csv: Path | None = None,
 ) -> dict[str, int]:
-    """Clean a raw CIF/POSCAR directory according to recipe['pool'] rules with exact stoichiometry+geometry dedup."""
+    """Clean a raw CIF/POSCAR directory according to recipe['pool'] rules with exact stoichiometry+geometry dedup.
+
+    If `references_csv` is provided (e.g., classic benchmark controls with expected_label / reference_value),
+    existing matching structures in the pool are tagged with `is_reference=True` (no duplicate added), and
+    any missing reference structures are cleanly merged into the unified pool.
+    """
     pool_cfg = recipe["pool"]
     excl_alloys = bool(pool_cfg.get("exclude_metallic_alloys", False))
     max_prim = int(pool_cfg.get("max_primitive_atoms", 32))
@@ -188,8 +194,8 @@ def clean_crystal_pool(
     )
     kept: list[dict[str, Any]] = []
     dropped: list[dict[str, Any]] = []
-    # Bucket by (exact stoichiometry, sg_num, nprim), then compare full geometry signatures inside bucket!
-    seen_buckets: dict[tuple[Any, ...], list[dict[str, Any]]] = {}
+    # Bucket by (exact stoichiometry, sg_num, nprim), storing (geometry_signature, kept_index)
+    seen_buckets: dict[tuple[Any, ...], list[tuple[dict[str, Any], int]]] = {}
 
     for fp in files:
         mid = re.sub(r"[^A-Za-z0-9_.-]", "_", fp.stem)
@@ -215,14 +221,14 @@ def clean_crystal_pool(
                 dropped.append({"material_id": mid, "formula": formula, "reason": f"NPRIM_GT_{max_prim}", "cif_path": str(fp)})
                 continue
 
+            sig = compute_structure_geometry_signature(prim)
+            bucket_key = (stoich_key, sg_num, len(prim))
             if dedup:
-                bucket_key = (stoich_key, sg_num, len(prim))
-                sig = compute_structure_geometry_signature(prim)
-                existing_sigs = seen_buckets.setdefault(bucket_key, [])
-                if any(are_structures_duplicate(sig, prev) for prev in existing_sigs):
+                existing_entries = seen_buckets.setdefault(bucket_key, [])
+                if any(are_structures_duplicate(sig, prev_sig) for prev_sig, _ in existing_entries):
                     dropped.append({"material_id": mid, "formula": formula, "reason": "DUPLICATE_STRUCTURE", "cif_path": str(fp)})
                     continue
-                existing_sigs.append(sig)
+                existing_entries.append((sig, len(kept)))
 
             kept.append({
                 "material_id": mid,
@@ -233,12 +239,83 @@ def clean_crystal_pool(
                 "sg_symbol": sg_sym,
                 "crystal_system": csys,
                 "cif_path": str(fp.resolve()),
+                "is_reference": "False",
+                "expected_label": "",
+                "reference_value": "",
             })
         except Exception as exc:
             dropped.append({"material_id": mid, "formula": "", "reason": f"PARSE_ERR:{type(exc).__name__}", "cif_path": str(fp)})
 
+    # Optionally merge classic reference/benchmark materials into the unified pool
+    n_references = 0
+    if references_csv is not None and references_csv.is_file():
+        ref_base = references_csv.resolve().parent
+        ref_rows = list(csv.DictReader(references_csv.open(encoding="utf-8")))
+        for rr in ref_rows:
+            raw_cif = str(rr.get("cif_path", "")).strip()
+            if not raw_cif:
+                continue
+            cif_p = Path(raw_cif)
+            if not cif_p.is_absolute():
+                cif_p = (ref_base / cif_p).resolve()
+            if not cif_p.is_file():
+                continue
+
+            exp_lbl = str(rr.get("expected_label", "")).strip()
+            ref_val = str(rr.get("reference_value", "")).strip()
+            ref_mid = re.sub(r"[^A-Za-z0-9_.-]", "_", str(rr.get("material_id", "") or cif_p.stem))
+            try:
+                raw = read(str(cif_p))
+                prim, sg_num, sg_sym, csys = standardize_primitive(raw, symprec=symprec)
+                syms = prim.get_chemical_symbols()
+                formula = prim.get_chemical_formula(mode="hill")
+                chemsys = canonical_chemsys(syms)
+                stoich_key = canonical_stoichiometry_key(syms)
+                sig = compute_structure_geometry_signature(prim)
+                bucket_key = (stoich_key, sg_num, len(prim))
+
+                matched_idx = None
+                for prev_sig, k_idx in seen_buckets.get(bucket_key, []):
+                    if are_structures_duplicate(sig, prev_sig):
+                        matched_idx = k_idx
+                        break
+                if matched_idx is None:
+                    for k_idx, krow in enumerate(kept):
+                        if krow["material_id"] == ref_mid:
+                            matched_idx = k_idx
+                            break
+
+                if matched_idx is not None:
+                    kept[matched_idx]["is_reference"] = "True"
+                    if exp_lbl:
+                        kept[matched_idx]["expected_label"] = exp_lbl
+                    if ref_val:
+                        kept[matched_idx]["reference_value"] = ref_val
+                else:
+                    seen_buckets.setdefault(bucket_key, []).append((sig, len(kept)))
+                    kept.append({
+                        "material_id": ref_mid,
+                        "formula": formula,
+                        "chemsys": chemsys,
+                        "nprim": len(prim),
+                        "sg_number": sg_num,
+                        "sg_symbol": sg_sym,
+                        "crystal_system": csys,
+                        "cif_path": str(cif_p.resolve()),
+                        "is_reference": "True",
+                        "expected_label": exp_lbl,
+                        "reference_value": ref_val,
+                    })
+                n_references += 1
+            except Exception as exc:
+                dropped.append({"material_id": ref_mid, "formula": "", "reason": f"REF_PARSE_ERR:{type(exc).__name__}", "cif_path": str(cif_p)})
+
     out_csv.parent.mkdir(parents=True, exist_ok=True)
-    fields = ["material_id", "formula", "chemsys", "nprim", "sg_number", "sg_symbol", "crystal_system", "cif_path"]
+    fields = [
+        "material_id", "formula", "chemsys", "nprim", "sg_number",
+        "sg_symbol", "crystal_system", "cif_path",
+        "is_reference", "expected_label", "reference_value",
+    ]
     with out_csv.open("w", newline="", encoding="utf-8") as f:
         w = csv.DictWriter(f, fieldnames=fields)
         w.writeheader()
@@ -251,4 +328,4 @@ def clean_crystal_pool(
             w.writeheader()
             w.writerows(dropped)
 
-    return {"scanned": len(files), "kept": len(kept), "dropped": len(dropped)}
+    return {"scanned": len(files), "kept": len(kept), "dropped": len(dropped), "references": n_references}

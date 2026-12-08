@@ -121,8 +121,9 @@ def run_sharded_funnel(
         tmp_dir.mkdir(parents=True, exist_ok=True)
         try:
             atoms = read(str(cif_p))
+            is_ref = str(row.get("is_reference", "")).strip().lower() in {"true", "1", "yes"}
             t1 = evaluator.tier1_evaluate(atoms, row, tmp_dir / "tier1")
-            promoted = bool(force_tier2 or t1.get("pass_tier1", False))
+            promoted = bool(force_tier2 or is_ref or t1.get("pass_tier1", False))
             chemsys_val = str(row.get("chemsys", "")).strip() or "-".join(sorted(set(atoms.get_chemical_symbols())))
 
             rec: dict[str, Any] = {
@@ -144,6 +145,12 @@ def run_sharded_funnel(
                 "min_dmin_ratio": t1.get("min_dmin_ratio"),
                 "max_strain_pct": t1.get("max_strain_pct"),
             }
+            if is_ref:
+                rec["is_reference"] = True
+                if str(row.get("expected_label", "")).strip():
+                    rec["expected_label"] = str(row.get("expected_label", "")).strip()
+                if str(row.get("reference_value", "")).strip():
+                    rec["reference_value"] = str(row.get("reference_value", "")).strip()
             _merge_scalar_diagnostics(rec, t1.get("diagnostics"))
             _merge_scalar_diagnostics(
                 rec,

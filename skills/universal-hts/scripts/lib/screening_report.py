@@ -1,16 +1,13 @@
-"""Stage 6: Comprehensive Structured Screening Report Generator (qa/screening_report.md, v2.8.1).
+"""Streamlined 7-Step High-Throughput Screening Report Generator (qa/screening_report.md, v2.9.0).
 
-Produces a publication-ready Markdown report covering:
-  1. Background (domain context + matched paradigms from the 800-paper literature index)
-  2. Screening Objectives (scientific target contract + engineering audit objectives)
-  3. Initial Crystal Pool Composition (Stage -1 / Stage 0 hygiene, chemsys, crystal systems, arity)
-  4. Standardized High-Throughput Workflow (Mermaid diagram + Tier-1 / Tier-2 / QA gate specs)
-  5. Screening Results & Multi-Dimensional Analysis (Stage 1 reference benchmarks, embedded 3-panel
-     overview figure, cohort enrichment tables, Top-15 ranked hits, polymorph switches, Stage 5
-     Group-CV & feature attributions, Stage 3 QA gates & gray-zone audit)
-  6. Scientific Limitations & Next-Step Verification Recommendations
-  7. Per-Stage Tooling & Source Provenance Registry (which tools were called & where they come from)
-  8. Archived Deliverables Inventory
+Strictly aligned with the 7-step scientist-first workflow:
+  1. 筛选目标 (Screening Target & Background)
+  2. 筛选流程与方案设计 (Workflow & Protocol Design — literature / case / custom)
+  3. 数据库选材与总材料池构成（含经典对照材料） (Unified Crystal Pool with Classic References)
+  4. 本地可用工具与预训练模型检索 (Local Tools, Hardware & Trained Model Discovery)
+  5. 筛选工具制作、工具来源溯源与经典对照校准 (Evaluator Build, Tool Provenance & Reference Calibration)
+  6. 筛选执行与多维度结果分析 (Screening Execution, QA Guard, Classification & Top-15 Hits)
+  7. 筛选结果三联汇总图与复核建议 (3-Panel Overview Figure, Limitations, Verification & Deliverables)
 """
 from __future__ import annotations
 
@@ -28,15 +25,15 @@ from typing import Any
 from lib.audit_report import discover_polymorph_switches
 from lib.prl_plotting import classify_cohort_groups, spacegroup_to_crystal_system
 
-FRAMEWORK_VERSION = "2.8.1"
+FRAMEWORK_VERSION = "2.9.0"
 
 # Authoritative source provenance catalog for computational materials tools
 _TOOL_PROVENANCE_CATALOG: dict[str, tuple[str, str, str]] = {
-    # key -> (display_name, pip_dist_name, source_provenance)
     "mattersim": ("MatterSim MLIP", "mattersim", "第三方开源 MLIP（Microsoft Research · PyPI `mattersim` / GitHub `microsoft/mattersim`）"),
     "mace": ("MACE MLIP", "mace-torch", "第三方开源等变 MLIP（Univ. of Cambridge · PyPI `mace-torch` / GitHub `ACEsuit/mace`）"),
     "mace-torch": ("MACE MLIP", "mace-torch", "第三方开源等变 MLIP（Univ. of Cambridge · PyPI `mace-torch` / GitHub `ACEsuit/mace`）"),
     "chgnet": ("CHGNet MLIP", "chgnet", "第三方开源含磁矩 MLIP（Ceder Group · PyPI `chgnet`）"),
+    "matgl": ("MatGL / M3GNet", "matgl", "第三方开源图神经网络势函数（Materials Virtual Lab · PyPI `matgl`）"),
     "orb_models": ("Orb MLIP", "orb-models", "第三方开源 MLIP（Orbital Materials · PyPI `orb-models`）"),
     "ase": ("ASE", "ase", "第三方开源原子模拟库（DTU · PyPI `ase`, Atomic Simulation Environment）"),
     "spglib": ("spglib", "spglib", "第三方开源晶体对称性库（PyPI `spglib`）"),
@@ -67,196 +64,6 @@ def _pkg_version(dist_name: str) -> str:
         return f"v{_ilm.version(dist_name)}"
     except Exception:
         return "未在当前环境检出"
-
-
-def _detect_evaluator_provenance(
-    pdir: Path,
-    recipe: dict[str, Any],
-    rows: list[dict[str, Any]],
-) -> dict[str, Any]:
-    """Inspect checkpoints, master CSV, project evaluator.py, and recipe dependencies to identify real tools used."""
-    eval_spec = ""
-    for r in rows:
-        ev = str(r.get("evaluator", "")).strip()
-        if ev:
-            eval_spec = ev
-            break
-
-    if not eval_spec:
-        pm_dir = pdir / "funnel" / "per_material"
-        if pm_dir.is_dir():
-            for jf in sorted(pm_dir.glob("*.json"))[:5]:
-                try:
-                    rec = json.loads(jf.read_text(encoding="utf-8"))
-                    if rec.get("evaluator"):
-                        eval_spec = str(rec["evaluator"])
-                        break
-                except Exception:
-                    continue
-
-    eval_file = pdir / "evaluator.py"
-    detected_libs: list[str] = []
-    if eval_file.is_file():
-        src = eval_file.read_text(encoding="utf-8", errors="ignore")
-        for key in (
-            "mattersim", "mace", "chgnet", "orb_models", "phonopy", "phono3py",
-            "pymatgen", "ase", "scipy", "torch",
-        ):
-            if re.search(rf"(?:^|\n)\s*(?:from|import)\s+{re.escape(key)}\b", src):
-                detected_libs.append(key)
-        if "vasp" in src.lower() and "vasp_std" in src.lower():
-            detected_libs.append("vasp_std")
-        if "pw.x" in src.lower():
-            detected_libs.append("pw.x")
-
-    # Also collect recipe-declared Tier-2/Tier-3 tools as context if evaluator.py is absent (e.g. built-in plugin)
-    deps = recipe.get("dependencies", {}) or {}
-    declared_t2 = [str(x.get("name", "")).lower() for x in (deps.get("tier2_mlip_and_open_tools") or []) if isinstance(x, dict)]
-    declared_t3 = [str(x.get("name", "")).lower() for x in (deps.get("tier3_external_licensed_or_hpc") or []) if isinstance(x, dict)]
-
-    # Classify evaluator origin
-    if "builtin_demo" in eval_spec.lower() or "demoevaluator" in eval_spec.lower():
-        eval_origin = f"本框架内置演示插件（`universal-hts v{FRAMEWORK_VERSION}`，仅用于干跑/回归测试）"
-    elif any(k in eval_spec.lower() for k in ("vaspevaluator", "qeevaluator", "asemlipevaluator")):
-        eval_origin = f"本框架内置标准插件（`universal-hts v{FRAMEWORK_VERSION}` `scripts/plugins/`）"
-    elif eval_file.is_file():
-        eval_origin = "项目自定义领域计算器（`evaluator.py`，基于 `universal-hts` `BaseHTSEvaluator` 契约编排）"
-    else:
-        eval_origin = f"`universal-hts v{FRAMEWORK_VERSION}` 计算器插件"
-
-    return {
-        "eval_spec": eval_spec or ("evaluator.py" if eval_file.is_file() else "recipe evaluator"),
-        "eval_origin": eval_origin,
-        "has_custom_evaluator": eval_file.is_file(),
-        "detected_libs": list(dict.fromkeys(detected_libs)),
-        "declared_t2": declared_t2,
-        "declared_t3": declared_t3,
-    }
-
-
-def collect_stage_tool_provenance(
-    pdir: Path,
-    recipe: dict[str, Any],
-    rows: list[dict[str, Any]],
-    *,
-    qa_report: dict[str, Any] | None = None,
-    sentinel_scoreboard: dict[str, Any] | None = None,
-    descriptor_summary: dict[str, Any] | None = None,
-    raw_meta: list[dict[str, str]] | None = None,
-) -> list[dict[str, str]]:
-    """Collect a stage-by-stage audit table of every tool invoked and its provenance."""
-    ev_info = _detect_evaluator_provenance(pdir, recipe, rows)
-    t1_eng = str(recipe.get("funnel", {}).get("tier1", {}).get("engine", "tier1_proxy"))
-    t2_eng = str(recipe.get("funnel", {}).get("tier2", {}).get("engine", "tier2_refinement"))
-    entries: list[dict[str, str]] = []
-
-    # Stage -1: Structure acquisition
-    has_mp_ids = any(str(r.get("material_id", "")).startswith("mp-") for r in rows[:20])
-    if raw_meta and has_mp_ids:
-        s_neg1_tool = "`fetch_structures.py` + `mp-api`"
-        s_neg1_ver = f"`universal-hts v{FRAMEWORK_VERSION}` / {_pkg_version('mp-api')}"
-        s_neg1_src = "本框架内置拉取器 + Materials Project 官方 API（Next-Gen REST / PyPI `mp-api`）"
-    elif has_mp_ids:
-        s_neg1_tool = "`fetch_structures.py`（OPTIMADE / MP）"
-        s_neg1_ver = f"`universal-hts v{FRAMEWORK_VERSION}`"
-        s_neg1_src = "本框架内置拉取器 + 公开晶体数据库（Materials Project / OPTIMADE 开放接口）"
-    else:
-        s_neg1_tool = "`fetch_structures.py` / 本地 CIF 池"
-        s_neg1_ver = f"`universal-hts v{FRAMEWORK_VERSION}`"
-        s_neg1_src = "本框架内置拉取器（支持 OPTIMADE/MP/JARVIS）或用户本地提供晶体结构"
-    entries.append({
-        "stage": "Stage -1 结构获取",
-        "tool": s_neg1_tool,
-        "version": s_neg1_ver,
-        "source": s_neg1_src,
-        "role": "拉取候选晶体 CIF 与热力学/对称性元数据",
-    })
-
-    # Stage 0: Pool hygiene
-    entries.append({
-        "stage": "Stage 0 晶池清洗",
-        "tool": "`pool_hygiene.py` + `ASE` + `spglib`",
-        "version": f"`v{FRAMEWORK_VERSION}` / ASE {_pkg_version('ase')} / spglib {_pkg_version('spglib')}",
-        "source": "本框架内置模块 + 第三方开源 PyPI 库（`ase`、`spglib`）",
-        "role": "原胞标准化、禁选元素过滤、真空感知化学计量与几何指纹去重",
-    })
-
-    # Stage 1: Reference benchmark calibration
-    sent_status = "已执行" if sentinel_scoreboard else "待执行"
-    entries.append({
-        "stage": f"Stage 1 基准标定（{sent_status}）",
-        "tool": f"`sentinel_bench.py` + `{ev_info['eval_spec']}`",
-        "version": f"`universal-hts v{FRAMEWORK_VERSION}`",
-        "source": f"本框架内置门禁 + 离线标准基准库（`references/golden_sentinels/`）及 {ev_info['eval_origin']}",
-        "role": "正负对照基准 Recall/Spec/MAE/Spearman 标定与耗时预测",
-    })
-
-    # Stage 2: Multi-tier funnel physics engine (list evaluator + every detected third-party engine explicitly)
-    entries.append({
-        "stage": "Stage 2 漏斗编排",
-        "tool": f"`funnel_runner.py` + `{ev_info['eval_spec']}`",
-        "version": f"`universal-hts v{FRAMEWORK_VERSION}`",
-        "source": f"本框架内置断点调度器 + {ev_info['eval_origin']}",
-        "role": f"Tier-1 (`{t1_eng}`) 与 Tier-2 (`{t2_eng}`) 分级筛选、SHA-256 指纹校验与原子合并",
-    })
-
-    phys_libs = ev_info["detected_libs"]
-    if not phys_libs:
-        # Fall back to recipe-declared MLIP/DFT engines if built-in or external evaluator
-        for cand in ev_info["declared_t2"] + ev_info["declared_t3"]:
-            if cand in _TOOL_PROVENANCE_CATALOG:
-                phys_libs.append(cand)
-    for lib_key in phys_libs:
-        if lib_key in {"torch"}:
-            continue  # mention PyTorch concisely inside MLIP or separately only if primary
-        info = _TOOL_PROVENANCE_CATALOG.get(lib_key)
-        if not info:
-            continue
-        disp, dist, src_txt = info
-        entries.append({
-            "stage": "Stage 2 底层物理引擎",
-            "tool": f"`{disp}`",
-            "version": _pkg_version(dist),
-            "source": src_txt,
-            "role": "实际执行结构弛豫、能量/受力、声子振动、MD 或相图计算",
-        })
-
-    # Stage 3: Hard QA gates
-    n_gates = len((qa_report or {}).get("gates", {}))
-    entries.append({
-        "stage": f"Stage 3 硬 QA 门禁（{n_gates} 项）" if n_gates else "Stage 3 硬 QA 门禁",
-        "tool": "`universal_qa.py`",
-        "version": f"`universal-hts v{FRAMEWORK_VERSION}`",
-        "source": "本框架内置质检门禁引擎（`scripts/lib/universal_qa.py`）",
-        "role": "强制拦截不收敛、NaN、原子撞车、高应变相变、脱附/骨架熔化等伪阳性",
-    })
-
-    # Stage 4-5: Polymorph audit & Leak-free Group-CV
-    s5_tools = "`audit_report.py` + `descriptor_cv.py` + `scikit-learn`"
-    s5_vers = f"`v{FRAMEWORK_VERSION}` / sklearn {_pkg_version('scikit-learn')}"
-    s5_src = "本框架内置模块 + 第三方开源 PyPI 库（`scikit-learn`）"
-    if _pkg_version("shap").startswith("v"):
-        s5_tools += " + `SHAP`"
-        s5_vers += f" / shap {_pkg_version('shap')}"
-        s5_src += " + `shap`"
-    entries.append({
-        "stage": f"Stage 4–5 归因建模（{'已执行' if descriptor_summary else '可选'}）",
-        "tool": s5_tools,
-        "version": s5_vers,
-        "source": s5_src,
-        "role": "多晶型相变开关发现、0 K 静态描述符提取与零泄漏 `chemsys` Group-CV 归因",
-    })
-
-    # Stage 6: Overview figure, screening report & offline dashboard
-    entries.append({
-        "stage": "Stage 6 报告与出图",
-        "tool": "`prl_plotting.py` + `screening_report.py` + `dashboard.py` + `Matplotlib` + `Pillow`",
-        "version": f"`v{FRAMEWORK_VERSION}` / mpl {_pkg_version('matplotlib')} / PIL {_pkg_version('pillow')}",
-        "source": "本框架内置交付模块 + 第三方开源 PyPI 库（`matplotlib`、`pillow`）+ 内置 800 篇文献索引",
-        "role": "自动输出 600 dpi 三联总览图（含 3D 晶体插图）、结构化 Markdown 报告与离线交互看板",
-    })
-
-    return entries
 
 
 def _f(val: Any) -> float:
@@ -293,6 +100,185 @@ def _extract_elements(chemsys: str, formula: str = "") -> set[str]:
         if els:
             return els
     return set(re.findall(r"[A-Z][a-z]?", str(formula or "")))
+
+
+def _is_ref_flag(r: dict[str, Any]) -> bool:
+    return str(r.get("is_reference", "")).strip().lower() in {"true", "1", "yes"}
+
+
+def _detect_evaluator_provenance(
+    pdir: Path,
+    recipe: dict[str, Any],
+    rows: list[dict[str, Any]],
+) -> dict[str, Any]:
+    """Inspect checkpoints, master CSV, project evaluator.py, and recipe dependencies to identify real tools used."""
+    eval_spec = ""
+    for r in rows:
+        ev = str(r.get("evaluator", "")).strip()
+        if ev:
+            eval_spec = ev
+            break
+
+    if not eval_spec:
+        pm_dir = pdir / "funnel" / "per_material"
+        if pm_dir.is_dir():
+            for jf in sorted(pm_dir.glob("*.json"))[:5]:
+                try:
+                    rec = json.loads(jf.read_text(encoding="utf-8"))
+                    if rec.get("evaluator"):
+                        eval_spec = str(rec["evaluator"])
+                        break
+                except Exception:
+                    continue
+
+    eval_file = pdir / "evaluator.py"
+    detected_libs: list[str] = []
+    if eval_file.is_file():
+        src = eval_file.read_text(encoding="utf-8", errors="ignore")
+        for key in (
+            "mattersim", "mace", "chgnet", "matgl", "orb_models", "phonopy", "phono3py",
+            "pymatgen", "ase", "scipy", "torch",
+        ):
+            if re.search(rf"(?:^|\n)\s*(?:from|import)\s+{re.escape(key)}\b", src):
+                detected_libs.append(key)
+        if "vasp" in src.lower() and "vasp_std" in src.lower():
+            detected_libs.append("vasp_std")
+        if "pw.x" in src.lower():
+            detected_libs.append("pw.x")
+
+    deps = recipe.get("dependencies", {}) or {}
+    declared_t2 = [str(x.get("name", "")).lower() for x in (deps.get("tier2_mlip_and_open_tools") or []) if isinstance(x, dict)]
+    declared_t3 = [str(x.get("name", "")).lower() for x in (deps.get("tier3_external_licensed_or_hpc") or []) if isinstance(x, dict)]
+
+    if "builtin_demo" in eval_spec.lower() or "demoevaluator" in eval_spec.lower():
+        eval_origin = f"本框架内置演示插件（`universal-hts v{FRAMEWORK_VERSION}`，仅用于干跑/回归测试）"
+    elif any(k in eval_spec.lower() for k in ("vaspevaluator", "qeevaluator", "asemlipevaluator")):
+        eval_origin = f"本框架内置标准插件（`universal-hts v{FRAMEWORK_VERSION}` `scripts/plugins/`）"
+    elif eval_file.is_file():
+        eval_origin = "项目自定义领域计算器（`evaluator.py`，基于 `universal-hts` `BaseHTSEvaluator` 契约编排）"
+    else:
+        eval_origin = f"`universal-hts v{FRAMEWORK_VERSION}` 计算器插件"
+
+    return {
+        "eval_spec": eval_spec or ("evaluator.py" if eval_file.is_file() else "recipe evaluator"),
+        "eval_origin": eval_origin,
+        "has_custom_evaluator": eval_file.is_file(),
+        "detected_libs": list(dict.fromkeys(detected_libs)),
+        "declared_t2": declared_t2,
+        "declared_t3": declared_t3,
+    }
+
+
+def collect_stage_tool_provenance(
+    pdir: Path,
+    recipe: dict[str, Any],
+    rows: list[dict[str, Any]],
+    *,
+    qa_report: dict[str, Any] | None = None,
+    sentinel_scoreboard: dict[str, Any] | None = None,
+    descriptor_summary: dict[str, Any] | None = None,
+    raw_meta: list[dict[str, str]] | None = None,
+) -> list[dict[str, str]]:
+    """Collect a step-by-step audit table of every tool invoked and its authoritative provenance."""
+    ev_info = _detect_evaluator_provenance(pdir, recipe, rows)
+    t1_eng = str(recipe.get("funnel", {}).get("tier1", {}).get("engine", "tier1_proxy"))
+    t2_eng = str(recipe.get("funnel", {}).get("tier2", {}).get("engine", "tier2_refinement"))
+    entries: list[dict[str, str]] = []
+
+    # Step 3: Database fetch & unified pool cleaning
+    has_mp_ids = any(str(r.get("material_id", "")).startswith("mp-") for r in rows[:20])
+    if raw_meta and has_mp_ids:
+        s3_tool = "`fetch_structures.py` + `mp-api` + `pool_hygiene.py` + `ASE` + `spglib`"
+        s3_ver = f"`v{FRAMEWORK_VERSION}` / mp-api {_pkg_version('mp-api')} / ASE {_pkg_version('ase')} / spglib {_pkg_version('spglib')}"
+        s3_src = "本框架内置拉取与清洗模块 + Materials Project 官方 API（PyPI `mp-api`）+ 第三方开源库（`ase`、`spglib`）"
+    else:
+        s3_tool = "`fetch_structures.py` + `pool_hygiene.py` + `ASE` + `spglib`"
+        s3_ver = f"`v{FRAMEWORK_VERSION}` / ASE {_pkg_version('ase')} / spglib {_pkg_version('spglib')}"
+        s3_src = "本框架内置模块 + 公开晶体数据库（OPTIMADE/MP/JARVIS）或本地结构 + 第三方开源库（`ase`、`spglib`）"
+    entries.append({
+        "stage": "Step 3 数据库选材与建总池",
+        "tool": s3_tool,
+        "version": s3_ver,
+        "source": s3_src,
+        "role": "拉取候选晶体、并入经典对照材料并自动完成原胞标准化与几何去重",
+    })
+
+    # Step 4: Local tool & trained model discovery
+    entries.append({
+        "stage": "Step 4 本地工具与模型检索",
+        "tool": "`env_bootstrap.py` / `run_hts.py tools`",
+        "version": f"`universal-hts v{FRAMEWORK_VERSION}`",
+        "source": "本框架内置环境与本地预训练模型扫描器（`scripts/lib/env_bootstrap.py`）",
+        "role": "探测本机 GPU/CPU、已装计算库、本地已训练模型权重与外部 DFT 二进制",
+    })
+
+    # Step 5: Evaluator build & reference calibration
+    entries.append({
+        "stage": "Step 5 筛选工具与经典校准",
+        "tool": f"`{ev_info['eval_spec']}` + `sentinel_bench.py`",
+        "version": f"`universal-hts v{FRAMEWORK_VERSION}`",
+        "source": f"{ev_info['eval_origin']} + 离线标准基准库（`references/golden_sentinels/`）",
+        "role": f"编排 Tier-1 (`{t1_eng}`) / Tier-2 (`{t2_eng}`) 计算并在经典对照材料上验准 Recall/Spec/MAE",
+    })
+
+    # Step 6: Underlying physics / MLIP engines invoked by the screening tool
+    phys_libs = ev_info["detected_libs"]
+    if not phys_libs:
+        for cand in ev_info["declared_t2"] + ev_info["declared_t3"]:
+            if cand in _TOOL_PROVENANCE_CATALOG:
+                phys_libs.append(cand)
+    for lib_key in phys_libs:
+        if lib_key == "torch":
+            continue
+        info = _TOOL_PROVENANCE_CATALOG.get(lib_key)
+        if not info:
+            continue
+        disp, dist, src_txt = info
+        entries.append({
+            "stage": "Step 6 底层物理/势函数引擎",
+            "tool": f"`{disp}`",
+            "version": _pkg_version(dist),
+            "source": src_txt,
+            "role": "实际执行结构弛豫、能量/受力、声子振动、MD 或相图热力学计算",
+        })
+
+    # Step 6b: Resumable runner + automatic background QA
+    n_gates = len((qa_report or {}).get("gates", {}))
+    entries.append({
+        "stage": f"Step 6 筛选执行与自动质检（{n_gates} 项 QA）" if n_gates else "Step 6 筛选执行与自动质检",
+        "tool": "`funnel_runner.py` + `universal_qa.py`",
+        "version": f"`universal-hts v{FRAMEWORK_VERSION}`",
+        "source": "本框架内置断点调度与硬质检门禁引擎（`scripts/lib/`）",
+        "role": "SHA-256 指纹断点续算、原子汇总与后台防撞车/防脱附/防假收敛拦截",
+    })
+
+    # Optional analytics if executed
+    if descriptor_summary:
+        s_opt = "`descriptor_cv.py` + `scikit-learn`"
+        v_opt = f"`v{FRAMEWORK_VERSION}` / sklearn {_pkg_version('scikit-learn')}"
+        src_opt = "本框架可选扩展 + 第三方开源 PyPI 库（`scikit-learn`）"
+        if _pkg_version("shap").startswith("v"):
+            s_opt += " + `SHAP`"
+            v_opt += f" / shap {_pkg_version('shap')}"
+            src_opt += " + `shap`"
+        entries.append({
+            "stage": "可选扩展 · 0 K 特征归因",
+            "tool": s_opt,
+            "version": v_opt,
+            "source": src_opt,
+            "role": "严格零泄漏 `chemsys` Group-CV（ROC/PR-AUC）与物理特征重要度归因",
+        })
+
+    # Step 7: 3-panel overview figure & structured report
+    entries.append({
+        "stage": "Step 7 三联图与报告交付",
+        "tool": "`prl_plotting.py` + `screening_report.py` + `Matplotlib` + `Pillow`",
+        "version": f"`v{FRAMEWORK_VERSION}` / mpl {_pkg_version('matplotlib')} / PIL {_pkg_version('pillow')}",
+        "source": "本框架内置交付模块 + 第三方开源 PyPI 库（`matplotlib`、`pillow`）+ 内置 800 篇文献索引",
+        "role": "自动输出 600 dpi 三联汇总图（含 3D 晶体插图）与本 7 步结构化筛选报告",
+    })
+
+    return entries
 
 
 def _match_literature_context(recipe: dict[str, Any]) -> dict[str, Any] | None:
@@ -413,7 +399,6 @@ def _domain_verification_recommendations(recipe: dict[str, Any], language: str =
             ("热力学相竞争与有限温相变排查", "核验 $E_{\\text{hull}}$ 与工作温区内的多晶型相变稳定性。"),
         ]
 
-    # Universal materials screening recommendations
     if language == "en":
         return [
             ("High-Accuracy DFT / Beyond-PBE Verification", "Recompute top candidates with tightened convergence cutoffs, dense k-meshes, and higher-rung functionals (SCAN/HSE06) as appropriate."),
@@ -487,7 +472,7 @@ def build_screening_report(
     overview_fig_relpath: str | None = None,
     language: str = "zh",
 ) -> str:
-    """Build a complete, reviewer- and presentation-ready Markdown screening report."""
+    """Build a streamlined 7-step Markdown screening report aligned directly with the user workflow."""
     pdir = Path(project_dir).resolve()
     meta = recipe.get("metadata", {})
     funnel = recipe.get("funnel", {})
@@ -504,13 +489,22 @@ def build_screening_report(
     pos_thr = float(funnel.get("positive_threshold", 0.0) or 0.0)
     gray_abs = float(qa_cfg.get("gray_zone_abs", 0.0) or 0.0)
 
-    # Auto-load companion artifacts from project_dir if not passed explicitly
+    # Auto-load companion artifacts
     if qa_report is None:
         qa_report = _read_json_if_exists(pdir / "qa" / "universal_qa_report.json")
     if sentinel_scoreboard is None:
         sentinel_scoreboard = _read_json_if_exists(pdir / "sentinel" / "sentinel_scoreboard.json")
     if descriptor_summary is None:
         descriptor_summary = _read_json_if_exists(pdir / "descriptors" / "descriptor_audit_summary.json")
+
+    local_inv = _read_json_if_exists(pdir / "local_tools_inventory.json")
+    if local_inv is None:
+        try:
+            from lib.env_bootstrap import discover_local_screening_tools
+
+            local_inv = discover_local_screening_tools(extra_dirs=[pdir], recipe=recipe, max_depth=3)
+        except Exception:
+            local_inv = None
 
     clean_pool = _read_csv_if_exists(pdir / "pool" / "clean_pool.csv")
     dropped_pool = _read_csv_if_exists(pdir / "pool" / "dropped.csv")
@@ -526,13 +520,16 @@ def build_screening_report(
     n_ok = sum(1 for r in rows if str(r.get("status", "")).upper() == "OK")
     n_t2 = sum(1 for r in rows if str(r.get("tier2_ran", "")).lower() == "true")
     n_pos = sum(1 for r in rows if str(r.get("label", "")).lower() == "positive")
-    n_neg = sum(1 for r in rows if str(r.get("label", "")).lower() == "negative")
     n_t1f = sum(1 for r in rows if str(r.get("label", "")).lower() == "filtered_tier1")
     chemsys_set = {str(r.get("chemsys", "")) for r in rows if r.get("chemsys")}
     n_chemsys = len(chemsys_set) or n_fun
     hit_rate = (n_pos / max(n_fun, 1)) * 100.0
 
-    # Pool composition analysis
+    # Reference controls (either tagged directly inside clean_pool/rows OR from sentinel_master.csv)
+    in_pool_refs = [r for r in (clean_pool or rows) if _is_ref_flag(r)]
+    ref_ids = {str(r.get("material_id", "")) for r in in_pool_refs} | {str(r.get("material_id", "")) for r in sentinel_rows}
+
+    # Pool composition statistics
     pool_src = clean_pool if clean_pool else rows
     all_elems: set[str] = set()
     arity_cnt: Counter[str] = Counter()
@@ -547,7 +544,7 @@ def build_screening_report(
         arity_cnt["单质 (Unary)" if na <= 1 else ("二元 (Binary)" if na == 2 else ("三元 (Ternary)" if na == 3 else "四元及以上 (Quaternary+)"))] += 1
         cs = spacegroup_to_crystal_system(r.get("sg_number"), str(r.get("sg_symbol", "")))
         csys_cnt[cs] += 1
-        for k_nat in ("n_atoms_prim", "n_atoms", "nsites"):
+        for k_nat in ("nprim", "n_atoms_prim", "n_atoms", "nsites"):
             v = _f(r.get(k_nat))
             if math.isfinite(v) and v > 0:
                 natoms_vals.append(int(round(v)))
@@ -573,10 +570,7 @@ def build_screening_report(
             gray_items.append(f"`{r.get('formula', r.get('material_id'))}` ({v:.4g} {unit})")
     switches = discover_polymorph_switches(rows, target_key)
 
-    # Match 800-paper literature KB context
     lit_match = _match_literature_context(recipe)
-
-    # Resolve overview figure relative path from qa/screening_report.md
     if overview_fig_relpath is None:
         cand_ov = pdir / "figures" / "PNG_600dpi" / "Fig_screening_overview.png"
         if cand_ov.is_file():
@@ -585,130 +579,203 @@ def build_screening_report(
     qa_overall = (qa_report or {}).get("overall", "NOT_RUN")
     sent_passed = (sentinel_scoreboard or {}).get("calibration_passed", None)
     now_str = _dt.datetime.now().strftime("%Y-%m-%d %H:%M")
+    py_ver = f"Python {sys.version_info.major}.{sys.version_info.minor}.{sys.version_info.micro}"
 
     # =========================================================================
-    # Compose Structured Markdown Report
+    # Report Header + 7 Streamlined Sections
     # =========================================================================
-    md: list[str] = []
-    md.extend([
-        f"# 高通量材料筛选分析报告 — `{pdir.name}`",
+    md: list[str] = [
+        f"# 高通量材料筛选报告 — `{pdir.name}`",
         "",
-        f"> **项目配方**：`{rname}` ｜ **所属领域**：{domain}  ",
-        f"> **核心目标指标**：`{target_key}`（单位：`{unit or 'a.u.'}`，判定规则：`{mode}`，阈值：`{pos_thr:g}`）  ",
-        f"> **数据池与命中概况**：初始池 **{n_initial}** → 清洗后 **{n_clean}**（**{n_chemsys}** 独立 `chemsys`）→ Tier-2 精算 **{n_t2}** → **Positive Hits = {n_pos}（{hit_rate:.1f}%）**  ",
-        f"> **质量审计状态**：Stage 1 基准标定 **`{'PASS' if sent_passed is True else ('FAIL' if sent_passed is False else 'NOT_RUN')}`** ｜ Stage 3 硬 QA 门禁 **`{qa_overall}`** ｜ 报告生成时间：`{now_str}`",
+        f"> **筛选方案**：`{rname}` ｜ **研究领域**：{domain}  ",
+        f"> **筛选目标**：`{target_key}`（单位：`{unit or 'a.u.'}`，规则：`{mode} {pos_thr:g}`）  ",
+        f"> **总池与命中**：总材料池 **{n_clean}**（含经典对照 **{len(ref_ids)}**、独立 `chemsys` **{n_chemsys}**）→ 精算 **{n_t2}** → **Positive Hits = {n_pos}（{hit_rate:.1f}%）**  ",
+        f"> **质量审计**：经典对照校准 **`{'PASS' if sent_passed is True else ('FAIL' if sent_passed is False else 'NOT_RUN')}`** ｜ 后台硬质检 QA **`{qa_overall}`** ｜ 引擎：`universal-hts v{FRAMEWORK_VERSION}`（`{now_str}`）",
         "",
         "---",
         "",
-        "## 1. 背景介绍",
+        "## 1. 筛选目标",
         "",
-        f"本研究面向 **{domain}** 领域的理性材料发现需求。{desc_txt}",
+        f"本次高通量筛选面向 **{domain}** 领域的理性材料发现任务。{desc_txt}",
         "",
-        f"围绕核心物理目标量 **`{target_key}`**（单位 `{unit or 'a.u.'}`），传统纯高阶第一性原理全量穷举往往受限于算力开销大、结构弛豫易发散或重构失真，以及多晶型/化学体系交叉验证泄漏等问题。本筛选工作采用标准化 **`universal-hts`** 全栈高通量筛选范式（Stages -1 至 6），将物理契约约束、标准基准体系标定、两级漏斗精算、硬技术 QA 门禁与零泄漏特征归因整合为可复现、可审计的自动化计算流水线。",
+        f"- **核心物理指标**：`{target_key}`（单位：`{unit or 'a.u.'}`）",
+        f"- **阳性命中判据**：`{mode} {pos_thr:g} {unit}`（阈值边界敏感灰区：`±{gray_abs} {unit}`）",
+        f"- **科学目标**：在覆盖 **{n_chemsys}** 个独立化学体系的候选晶体池中，结合经典对照材料同台标定，高效挖掘满足性能窗口的新型高潜力候选材料，并从物理分区与化学/晶系维度归纳构效规律。",
+    ]
+
+    # =========================================================================
+    # Section 2: Workflow & Protocol Design
+    # =========================================================================
+    t1_cfg = funnel.get("tier1", {})
+    t2_cfg = funnel.get("tier2", {})
+    active_gates = list((qa_report or {}).get("gates", {}).keys())
+    qa_gate_list_str = ", ".join(active_gates) if active_gates else "G0–G5 (+ 配方形态门禁)"
+
+    md.extend([
+        "",
+        "---",
+        "",
+        "## 2. 筛选流程与方案设计",
+        "",
+        "本次筛选严格遵循 `universal-hts` 精简 7 步闭环流程（前台 7 步直通、后台自动去重与硬质检兜底）：",
+        "",
+        "```mermaid",
+        "flowchart LR",
+        f'    S1["1. 确定筛选目标<br/>{target_key} ({mode} {pos_thr:g})"] --> S2["2. 设计筛选方案<br/>Tier-1 → Tier-2"]',
+        f'    S2 --> S3["3. 数据库建总池<br/>N = {n_clean} (含经典对照 {len(ref_ids)})"]',
+        '    S3 --> S4["4. 检索本地工具<br/>GPU / 开源库 / 预训练模型"]',
+        f'    S4 --> S5["5. 制作工具并校准<br/>经典对照 {("PASS" if sent_passed else "Check") if sent_passed is not None else "待校准"}"]',
+        f'    S5 --> S6["6. 运行筛选与质检<br/>精算 {n_t2} → Hits {n_pos} | QA {qa_overall}"]',
+        '    S6 --> S7["7. 三联汇总图与报告"]',
+        "```",
+        "",
+        "| 方案层级 | 计算引擎 / 核心协议 | 放行规则与隐形安全底线 |",
+        "| :--- | :--- | :--- |",
+        f"| **Tier-1 快速初筛** | `{t1_cfg.get('engine', 'tier1_proxy')}` | {t1_cfg.get('description', '快速代理评估')}；放行条件：`{t1_cfg.get('pass_rule', '配方阈值过滤')}` |",
+        f"| **Tier-2 精密确认** | `{t2_cfg.get('engine', 'tier2_refinement')}` | {t2_cfg.get('description', '高精度物理精算')}；强制收敛=`{t2_cfg.get('require_convergence', True)}` |",
+        f"| **后台自动硬质检 (QA)** | `universal_qa.py`（`{qa_gate_list_str}`） | 最小键长比 `min_dmin_ratio ≥ {qa_cfg.get('min_dmin_ratio', 0.75)}`，最大晶格应变 `≤ {qa_cfg.get('max_strain_pct', 10.0)}%` |",
     ])
 
     if lit_match:
         md.extend([
             "",
-            f"### 领域顶刊范式参考（自动匹配 800 篇文献知识库 · `{lit_match['domain_id']}` {lit_match.get('name_zh', '')}）",
+            f"### 方案设计参考依据（自动匹配内置 800 篇文献知识库 · `{lit_match['domain_id']}` {lit_match.get('name_zh', '')}）",
             "",
-            f"- **知识库覆盖规模**：该方向收录 **{lit_match.get('paper_count', 0)} 篇**代表性文献，高频主流计算工具包括："
+            f"- **领域收录规模**：**{lit_match.get('paper_count', 0)} 篇**顶刊论文，高频主流工具包括："
             + "、".join(f"`{t['name']}` ({t['papers']})" for t in (lit_match.get("top_tools") or [])[:6]) + "。",
         ])
         for wf in (lit_match.get("curated_workflows") or [])[:3]:
             md.append(
-                f"- **代表范式 ({wf.get('year', '')}, *{wf.get('journal', '')}*)**：{wf.get('study_type', '')} — "
+                f"- **顶刊范式参考 ({wf.get('year', '')}, *{wf.get('journal', '')}*)**：{wf.get('study_type', '')} — "
                 f"{wf.get('screening_workflow', '')}（DOI: `{wf.get('doi', 'N/A')}`）"
             )
 
+    # =========================================================================
+    # Section 3: Database Selection & Unified Crystal Pool (with Classic References)
+    # =========================================================================
     md.extend([
         "",
         "---",
         "",
-        "## 2. 筛选目的",
-        "",
-        f"1. **科学发现目标**：在覆盖 **{n_chemsys}** 个独立化学体系（`chemsys`）的 **{n_clean}** 个合规晶体结构池中，系统评估 `{target_key}`，精准筛选满足 `{mode} {pos_thr:g} {unit}` 判据的高潜力候选材料，并从物理分区、化学家族/晶系富集及 0 K 静态结构基因三个维度揭示构效规律。",
-        "2. **工程质量与可审计目标**：严格执行 Stage 0 化学计量+几何去重清洗、Stage 1 标准基准体系定量标定、Stage 2 SHA-256 指纹校验断点续算、Stage 3 硬技术 QA 门禁（拦截不收敛、原子撞车、大应变相变、脱附/骨架坍塌等伪阳性）及 Stage 5 防泄漏 `chemsys` 分组交叉验证，确保所有结论经得起同行评议审计。",
-        "",
-        "---",
-        "",
-        "## 3. 总的数据池构成（Stage -1 & Stage 0）",
+        "## 3. 数据库选材与总材料池构成（含经典对照材料）",
         "",
         "| 数据池统计维度 | 实测统计值与构成明细 |",
         "| :--- | :--- |",
-        f"| **初始扫描候选数** | **{n_initial}** 个晶体结构（清洗保留 **{n_clean}**，Stage 0 剔除 **{n_dropped}**） |",
+        f"| **初始扫描 → 清洗后总池** | 扫描 **{n_initial}** → 保留 **{n_clean}**（自动去重/剔除 **{n_dropped}**），纳入经典对照 **{len(ref_ids)}** 例 |",
         f"| **独立化学体系数 (`chemsys`)** | **{n_chemsys}** 个独立化学体系 |",
         f"| **覆盖元素种类** | 共 **{len(all_elems)}** 种元素（`{', '.join(sorted(all_elems)[:24])}{' ...' if len(all_elems) > 24 else ''}`） |",
         f"| **组分阶数分布** | " + " · ".join(f"{k} **{v}**" for k, v in arity_cnt.most_common()) + " |",
         f"| **晶系分布（Crystal System）** | " + " · ".join(f"{k} **{v}**" for k, v in csys_cnt.most_common()) + " |",
     ])
     if natoms_vals:
-        md.append(f"| **原胞原子数范围** | **{min(natoms_vals)} – {max(natoms_vals)}** 原子/原胞（配方上限 `{pool_cfg.get('max_primitive_atoms', '—')}`） |")
+        md.append(f"| **原胞原子数范围** | **{min(natoms_vals)} – {max(natoms_vals)}** 原子/原胞（上限 `{pool_cfg.get('max_primitive_atoms', '—')}`） |")
     if ehull_vals:
         md.append(f"| **热力学相稳定性 ($E_{{\\text{{hull}}}}$)** | **{min(ehull_vals):.4f} – {max(ehull_vals):.4f} eV/atom**（共 {len(ehull_vals)} 条记录） |")
     if drop_reasons:
-        md.append("| **Stage 0 剔除原因统计** | " + "；".join(f"`{k}`: {v}" for k, v in drop_reasons.most_common(6)) + " |")
+        md.append("| **后台清洗剔除统计** | " + "；".join(f"`{k}`: {v}" for k, v in drop_reasons.most_common(6)) + " |")
     else:
-        md.append("| **Stage 0 清洗结果** | 零重复结构、零放射性/禁选元素，全部结构满足配方洁净度要求 |")
+        md.append("| **后台清洗结果** | 零重复结构、零放射性/禁选元素，全部结构满足配方洁净度要求 |")
+
+    # List classic reference materials included in the pool
+    ref_display = in_pool_refs if in_pool_refs else sentinel_rows
+    if ref_display:
+        ref_tags = ", ".join(
+            f"**{r.get('formula', r.get('material_id'))}** (`{r.get('material_id', '')}`, {r.get('expected_label') or r.get('label') or 'ref'})"
+            for r in ref_display[:12]
+        )
+        md.extend([
+            "",
+            f"- **并入总池的经典对照材料（{len(ref_display)} 例）**：{ref_tags}。这些已知正/负经典体系既用于筛选工具试跑校准，也在最终结果总图与排名中与新候选同台对比。",
+        ])
 
     # =========================================================================
-    # Section 4: Standardized Workflow
+    # Section 4: Local Tools, Hardware & Trained Model Discovery
     # =========================================================================
-    t1_cfg = funnel.get("tier1", {})
-    t2_cfg = funnel.get("tier2", {})
-    active_gates = list((qa_report or {}).get("gates", {}).keys())
-    qa_gate_list_str = ", ".join(active_gates) if active_gates else "G0–G5 (+ 配方可选形态门禁 G6–G10)"
-
     md.extend([
         "",
         "---",
         "",
-        "## 4. 标准化高通量筛选流程",
+        "## 4. 本地可用工具与预训练模型检索",
         "",
-        "```mermaid",
-        "flowchart LR",
-        f'    S0["Stage -1 & 0<br/>结构池获取与清洗<br/>N = {n_initial} → {n_clean}"] --> S1["Stage 1<br/>标准基准标定<br/>{("PASS" if sent_passed else "Check") if sent_passed is not None else "Pending"}"]',
-        f'    S1 --> T1["Stage 2 · Tier-1<br/>快速代理筛选<br/>完成 {n_ok}/{n_fun} | 淘汰 {n_t1f}"]',
-        f'    T1 --> T2["Stage 2 · Tier-2<br/>高精度物理复算<br/>晋级 {n_t2} 例"]',
-        f'    T2 --> QA["Stage 3<br/>硬技术 QA 门禁<br/>{qa_overall}"]',
-        f'    QA --> S5["Stage 4–5<br/>多晶型 & 0K Group-CV<br/>Hits = {n_pos} ({hit_rate:.1f}%)"]',
-        '    S5 --> S6["Stage 6<br/>汇总总览图 · 报告 · 看板"]',
-        "```",
-        "",
-        "| 流程阶段 | 核心计算引擎 / 协议 | 关键参数与放行/验收规则 |",
-        "| :--- | :--- | :--- |",
-        f"| **Stage 0 池清洗** | `pool_hygiene.py` 真空感知化学计量+几何指纹去重 | `symprec={pool_cfg.get('symprec_A', 0.01)} Å`，排除放射性元素=`{pool_cfg.get('exclude_radioactive', True)}` |",
-        f"| **Stage 1 基准验证门禁** | `sentinel_bench.py` 正负基准对照标定 | 要求 `Recall ≥ {recipe.get('sentinels', {}).get('min_recall', 0.8)}`，`Spec ≥ {recipe.get('sentinels', {}).get('min_specificity', 0.85)}` |",
-        f"| **Stage 2 · Tier-1** | `{t1_cfg.get('engine', 'tier1_proxy')}` | {t1_cfg.get('description', '快速代理初筛')}；放行：`{t1_cfg.get('pass_rule', '配方阈值过滤')}` |",
-        f"| **Stage 2 · Tier-2** | `{t2_cfg.get('engine', 'tier2_refinement')}` | {t2_cfg.get('description', '高精度精算确认')}；强制收敛=`{t2_cfg.get('require_convergence', True)}` |",
-        f"| **Stage 3 硬 QA 门禁** | `universal_qa.py` | 启用门禁：`{qa_gate_list_str}`；`min_dmin_ratio ≥ {qa_cfg.get('min_dmin_ratio', 0.75)}`，`max_strain_pct ≤ {qa_cfg.get('max_strain_pct', 10.0)}%` |",
-        f"| **Stage 5 物理建模** | `descriptor_cv.py` 零泄漏分组交叉验证 | 严格 `0 K` 静态描述符 + `Nested StratifiedGroupKFold({desc_cfg.get('group_cv_key', 'chemsys')})` + 双指标 `ROC-AUC / PR-AUC` |",
     ])
+    if local_inv:
+        hw = local_inv.get("hardware", {})
+        gpus = hw.get("gpus") or []
+        gpu_desc = "、".join(f"`{g['name']}` ({g['memory']})" for g in gpus) if gpus else "未检测到 NVIDIA GPU（仅 CPU 模式）"
+        pkgs = local_inv.get("installed_packages") or []
+        models = local_inv.get("pretrained_models") or []
+        bins = local_inv.get("available_binaries") or []
+        plugins = local_inv.get("builtin_plugins") or []
+        case_evals = local_inv.get("reference_case_evaluators") or []
+
+        md.extend([
+            f"- **本地计算硬件**：CPU **{hw.get('cpu_cores', '—')} 核** ｜ GPU：{gpu_desc} ｜ 运行环境：`{py_ver}`（{hw.get('os', '')}）",
+            f"- **已安装计算材料开源库（{len(pkgs)} 项）**：" + ("、".join(f"`{p['name']}` ({p['version']})" for p in pkgs[:16]) or "无"),
+            f"- **外部 DFT / 物理求解二进制**：" + ("、".join(f"`{b['name']}` (`{b['description']}`)" for b in bins) if bins else "本机 PATH 未检出 VASP/QE/LAMMPS 等外部二进制，优先采用本地 GPU/MLIP 或超算 Slurm 作业模式"),
+            f"- **框架内置可复用计算插件 / 案例模板**：插件 `{', '.join(plugins)}`；参考案例 `{', '.join(case_evals)}`",
+        ])
+        if models:
+            md.extend([
+                "",
+                f"### 检索到的本地已训练/缓存模型权重（共 {len(models)} 个）",
+                "",
+                "| 模型文件名 | 归属类别 | 体积 (MB) | 本地路径 |",
+                "| :--- | :--- | ---: | :--- |",
+            ])
+            for m in models[:12]:
+                md.append(f"| `{m['name']}` | {m['family']} | {m['size_mb']:.2f} | `{m['path']}` |")
+        else:
+            md.append("- **本地已训练/缓存模型文件**：标准缓存与项目目录中未额外检出独立模型权重文件（如使用私有训练模型，可通过 `run_hts.py tools --scan-dir <模型目录>` 扫描纳管）。")
+    else:
+        md.append("- *未检测到 `local_tools_inventory.json`；可执行 `run_hts.py tools --project <dir>` 记录本机硬件、开源包与已训练模型清单。*")
 
     # =========================================================================
-    # Section 5: Screening Results & Multi-Dimensional Analysis
+    # Section 5: Screening Tool Construction, Provenance & Reference Calibration
     # =========================================================================
+    tool_entries = collect_stage_tool_provenance(
+        pdir,
+        recipe,
+        rows,
+        qa_report=qa_report,
+        sentinel_scoreboard=sentinel_scoreboard,
+        descriptor_summary=descriptor_summary,
+        raw_meta=raw_meta,
+    )
+    ev_info = _detect_evaluator_provenance(pdir, recipe, rows)
     md.extend([
         "",
         "---",
         "",
-        "## 5. 筛选结果与多维度分析",
+        "## 5. 筛选工具制作、工具来源溯源与经典对照校准",
         "",
-        "### 5.1 Stage 1：标准基准体系标定结果",
+        f"### 5.1 本轮筛选工具与各步骤工具来源溯源",
+        "",
+        f"- **本轮核心计算器**：`{ev_info['eval_spec']}`（来源：{ev_info['eval_origin']}）",
+        f"- **全流程各步骤实际调用工具与权威出处**（由 `universal-hts v{FRAMEWORK_VERSION}` 自动审计）：",
+        "",
+        "| 筛选步骤 | 调用工具 / 模块 | 实测版本 / 标识 | 工具来源与出处 | 本步职责 |",
+        "| :--- | :--- | :--- | :--- | :--- |",
+    ])
+    for te in tool_entries:
+        md.append(f"| **{te['stage']}** | {te['tool']} | {te['version']} | {te['source']} | {te['role']} |")
+
+    md.extend([
+        "",
+        "### 5.2 经典对照材料试跑校准结果",
         "",
     ])
     if sentinel_scoreboard:
-        md.extend([
-            f"- **标定结论**：**`{'PASS' if sentinel_scoreboard.get('calibration_passed') else 'FAIL'}`** ｜ "
+        wt = sentinel_scoreboard.get("projected_walltime_hours", sentinel_scoreboard.get("projected_total_walltime_hours"))
+        wt_str = f" ｜ 预估全池耗时 ≈ `{wt} h`" if wt is not None else ""
+        md.append(
+            f"- **校准结论**：**`{'PASS' if sentinel_scoreboard.get('calibration_passed') else 'FAIL'}`** ｜ "
             f"Recall = **`{sentinel_scoreboard.get('recall')}`** ｜ Specificity = **`{sentinel_scoreboard.get('specificity')}`** ｜ "
-            f"Proxy vs Tier-2 MAE = **`{sentinel_scoreboard.get('proxy_vs_dft_mae')} {unit}`**（Spearman $\\rho$ = `{sentinel_scoreboard.get('proxy_vs_dft_spearman_rho')}`）",
-        ])
+            f"Tier-1 vs Tier-2 MAE = **`{sentinel_scoreboard.get('proxy_vs_dft_mae')} {unit}`**（Spearman $\\rho$ = `{sentinel_scoreboard.get('proxy_vs_dft_spearman_rho')}`）{wt_str}"
+        )
         if sentinel_scoreboard.get("tier2_vs_ref_mae") is not None:
-            wt = sentinel_scoreboard.get("projected_walltime_hours", sentinel_scoreboard.get("projected_total_walltime_hours"))
-            wt_str = f"，预估全池耗时 ≈ `{wt} h`" if wt is not None else ""
             md.append(
-                f"- **外部文献真值对齐**：Tier-2 vs Ref MAE = **`{sentinel_scoreboard.get('tier2_vs_ref_mae')} {unit}`**，"
-                f"Spearman $\\rho$ = **`{sentinel_scoreboard.get('tier2_vs_ref_spearman_rho')}`**{wt_str}"
+                f"- **文献真值定量对齐**：Tier-2 vs Ref MAE = **`{sentinel_scoreboard.get('tier2_vs_ref_mae')} {unit}`**，"
+                f"Spearman $\\rho$ = **`{sentinel_scoreboard.get('tier2_vs_ref_spearman_rho')}`**"
             )
         if sentinel_rows:
             md.extend([
@@ -722,26 +789,11 @@ def build_screening_report(
                     f"{_fmt(sr.get('tier1_score'))} | **{_fmt(sr.get(target_key, sr.get('target_value')))}** | `{sr.get('label', '')}` |"
                 )
     else:
-        md.append("- *本次项目目录中尚未检测到 `sentinel/sentinel_scoreboard.json`；正式发表前请运行 `run_hts.py benchmark` 完成标准基准体系标定。*")
+        md.append("- *尚未执行经典对照材料试跑校准；建议在总池标注 `is_reference=True` 后运行 `run_hts.py funnel --calibrate-first` 或 `run_hts.py benchmark` 完成精度验证。*")
 
-    # 5.2 Overview figure
-    md.extend([
-        "",
-        "### 5.2 筛选漏斗与多维分类汇总总览图",
-        "",
-    ])
-    if overview_fig_relpath:
-        md.extend([
-            f"![高通量筛选漏斗、分组分类与二维机理总览图]({overview_fig_relpath})",
-            "",
-            f"> **图 1（三联汇总总览图）**：*(a)* 五级逐级收窄筛选漏斗（`{n_initial} → {n_clean} → {n_ok} → {n_t2} → {n_pos} Hits`）；"
-            "*(b)* 阳性命中队列（红）与非活性/淘汰队列（蓝）在不同化学家族/晶系中的占比分布对比；"
-            "*(c)* 全池材料在二维核心物理机理平面上的分区分布及自动选取的代表性晶体 3D 结构插图（同步输出 600 dpi PNG + PDF/SVG 矢量图）。",
-        ])
-    else:
-        md.append("- *提示：运行 `run_hts.py plot --project <dir>` 或取消 `--skip-overview-fig` 即可自动生成并嵌入三联汇总总览图。*")
-
-    # 5.3 Multi-dimensional classification & enrichment
+    # =========================================================================
+    # Section 6: Screening Execution & Multi-Dimensional Results Analysis
+    # =========================================================================
     regimes = _classify_physical_regimes(rows, recipe)
     x_cat_lbl, grp_labels, row_groups = classify_cohort_groups(rows, recipe)
     grp_pos = [0] * len(grp_labels)
@@ -754,9 +806,13 @@ def build_screening_report(
 
     md.extend([
         "",
-        "### 5.3 全池多维度分类与富集规律",
+        "---",
         "",
-        "#### （1）物理机理分区统计",
+        "## 6. 筛选执行与多维度结果分析",
+        "",
+        f"全池共执行 **{n_fun}** 个材料，成功收敛 **{n_ok}/{n_fun}**，Tier-1 淘汰 **{n_t1f}** 例，晋级 Tier-2 精算 **{n_t2}** 例，最终确认 **Positive Hits = {n_pos} 例（命中率 {hit_rate:.1f}%）**。",
+        "",
+        "### 6.1 物理机理分区统计",
         "",
         "| 物理分类区间 | 定量判据 | 数量（占比） | 代表材料 |",
         "| :--- | :--- | :---: | :--- |",
@@ -767,7 +823,7 @@ def build_screening_report(
 
     md.extend([
         "",
-        f"#### （2）队列分组对比分析（按 {x_cat_lbl}）",
+        f"### 6.2 队列分组对比与富集规律（按 {x_cat_lbl}）",
         "",
         "| 分类组别 | Positive Hits（组内占比） | Inactive / Filtered（组内占比） | 该组命中率 | 富集倍数 |",
         "| :--- | :---: | :---: | :---: | :---: |",
@@ -777,13 +833,11 @@ def build_screening_report(
         clean_gl = gl.replace("\n", " ")
         p_share = cp / max(n_pos, 1) * 100.0
         i_share = ci / n_inact * 100.0
-        grp_tot = cp + ci
-        grp_hit_rate = cp / max(grp_tot, 1) * 100.0
+        grp_hit_rate = cp / max(cp + ci, 1) * 100.0
         enrich = (p_share / i_share) if i_share > 0 else float("inf")
         enr_str = f"**{enrich:.2f}×**" if math.isfinite(enrich) else "∞"
         md.append(f"| **{clean_gl}** | {cp} ({p_share:.1f}%) | {ci} ({i_share:.1f}%) | {grp_hit_rate:.1f}% | {enr_str} |")
 
-    # Optional site / ground-state config breakdown if present
     for extra_col, extra_title in (
         ("best_site", "最优吸附位点分布（Tier-2 正例）"),
         ("ground_state_config", "基态多构型分支分布（正例）"),
@@ -796,12 +850,8 @@ def build_screening_report(
                 f"- **{extra_title}**：" + " · ".join(f"`{k}` **{v}** ({v / len(vals_ex) * 100:.1f}%)" for k, v in cnt_ex.most_common()),
             ])
 
-    # 5.4 Top-15 Ranked Candidates
-    md.extend([
-        "",
-        "### 5.4 Top 15 明星候选材料排名",
-        "",
-    ])
+    # Top-15 Ranked Candidates (highlighting classic references in the same table!)
+    md.extend(["", "### 6.3 Top 15 候选材料排名（含经典对照同台对比）", ""])
     ranked_rows = []
     for r in rows:
         v = _f(r.get(target_key, r.get("target_value")))
@@ -810,7 +860,6 @@ def build_screening_report(
     ranked_rows.sort(key=lambda t: (0 if str(t[1].get("label", "")).lower() == "positive" else 1, -t[0] if mode == "threshold_gt" else t[0]))
     top15 = ranked_rows[:15]
 
-    # Pick up to 3 informative auxiliary numeric/text columns present in rows
     aux_candidates = [
         ("dG_H_signed_eV", "ΔG_H* (eV)"),
         ("best_site", "最优点位"),
@@ -839,10 +888,12 @@ def build_screening_report(
                 raw_v = r.get(col, "")
                 fv = _f(raw_v)
                 aux_cells.append(f"{fv:.4f}" if math.isfinite(fv) else (str(raw_v) or "—"))
+            mid_s = str(r.get("material_id", ""))
+            ref_badge = " `[经典对照]`" if (_is_ref_flag(r) or mid_s in ref_ids) else ""
             row_cells = [
                 str(idx),
-                f"`{r.get('material_id', '')}`",
-                f"**{r.get('formula', '')}**",
+                f"`{mid_s}`",
+                f"**{r.get('formula', '')}**{ref_badge}",
                 f"`{r.get('sg_symbol', '')}`",
                 f"**{val:.4f}**",
                 _fmt(r.get("tier1_score")),
@@ -851,57 +902,7 @@ def build_screening_report(
     else:
         md.append("- *当前无有限数值的 Tier-2 候选记录。*")
 
-    # 5.5 Polymorph Switches
-    md.extend([
-        "",
-        f"### 5.5 同组分多晶型相变开关（Stage 4 · 发现 `{len(switches)}` 组）",
-        "",
-    ])
-    if switches:
-        md.extend([
-            "| 化学式 | 化学体系 | 阳性晶相 (目标值) | 阴性晶相 (目标值) |",
-            "| :--- | :--- | :--- | :--- |",
-        ])
-        for sw in switches[:15]:
-            p_str = ", ".join(f"`{x['sg'] or x['material_id']}` ({x['value']:+.4g})" for x in sw["positive_phases"])
-            n_str = ", ".join(f"`{x['sg'] or x['material_id']}` ({x['value']:+.4g})" for x in sw["negative_phases"])
-            md.append(f"| **{sw['formula']}** | `{sw['chemsys']}` | {p_str} | {n_str} |")
-    else:
-        md.append("- 本数据池中未检测到同分子式同时包含阳性与阴性多晶型的结构开关（如为单相独立化学体系池属正常现象）。")
-
-    # 5.6 Stage 5 Leak-free Group-CV & Feature Attribution
-    md.extend([
-        "",
-        "### 5.6 0 K 静态描述符与防泄漏 Group-CV 物理归因（Stage 5）",
-        "",
-    ])
-    if descriptor_summary:
-        lin = (descriptor_summary.get("models") or {}).get("nested_linear_group_cv", {})
-        gb = (descriptor_summary.get("models") or {}).get("nested_gbdt_group_cv", {})
-        md.extend([
-            f"- **样本与零泄漏验证**：在 **{descriptor_summary.get('n_samples')}** 个样本、**{descriptor_summary.get('n_unique_groups')}** 个独立 `{descriptor_summary.get('group_col', 'chemsys')}` 分组上执行严格 `Nested StratifiedGroupKFold`，零分组泄漏核验 = **`{descriptor_summary.get('zero_group_leakage_verified')}`**。",
-            f"- **线性模型（Linear Group-CV）**：`ROC-AUC = {lin.get('roc_auc')}` ｜ `PR-AUC (AP) = {lin.get('pr_auc_ap')}`",
-            f"- **非线性集成（GBDT Group-CV）**：`ROC-AUC = {gb.get('roc_auc')}` ｜ `PR-AUC (AP) = {gb.get('pr_auc_ap')}`",
-        ])
-        if feat_attr_rows:
-            md.extend([
-                "",
-                "| 排名 | 0 K 静态特征描述符 | 归因重要度 | 物理作用方向 |",
-                "| ---: | :--- | ---: | :--- |",
-            ])
-            for i_f, fr in enumerate(feat_attr_rows[:8], start=1):
-                fname = fr.get("feature") or fr.get("descriptor") or ""
-                imp = fr.get("mean_abs_attribution") or fr.get("importance") or fr.get("shap_mean_abs") or ""
-                sdir = _f(fr.get("signed_direction", fr.get("std_coef")))
-                if math.isfinite(sdir):
-                    sign = f"正向促进 (`{sdir:+.2f}`)" if sdir > 0 else f"负向抑制 (`{sdir:+.2f}`)"
-                else:
-                    sign = fr.get("direction") or fr.get("sign") or "—"
-                md.append(f"| {i_f} | `{fname}` | {_fmt(imp, 4)} | {sign} |")
-    else:
-        md.append("- *尚未运行 Stage 5 描述符建模；可执行 `run_hts.py descriptors --project <dir>` 自动补充 0 K 特征零泄漏 Group-CV 与归因分析。*")
-
-    # 5.7 Stage 3 QA Gate & Gray Zone
+    # Background Hard QA audit & Gray Zone
     _GATE_DESC = {
         "G0_NONEMPTY_TIER2": "Tier-2 精算非空校验（防止全池空跑）",
         "G1_CONVERGENCE": "全部评估条目几何/电子步收敛校验",
@@ -915,16 +916,12 @@ def build_screening_report(
         "G9_POLAR_BRANCH_CONTINUITY": "铁电极化翻转路径绝缘性与分支连续校验",
         "G10_THERMODYNAMIC_STABILITY": "热力学凸包能量 E_hull 稳定窗口校验",
     }
-    md.extend([
-        "",
-        "### 5.7 Stage 3 硬技术 QA 门禁验收与灰区审计",
-        "",
-    ])
+    md.extend(["", "### 6.4 后台自动硬质检（QA）与边界灰区审计", ""])
     if qa_report and qa_report.get("gates"):
         md.extend([
-            f"- **总体 QA 结论**：**`{qa_report.get('overall')}`**（覆盖 `total={qa_report.get('n_materials')}`，`tier2={qa_report.get('n_tier2_evaluated')}`，`tier1_filtered={qa_report.get('n_tier1_filtered')}`）",
+            f"- **总体质检结论**：**`{qa_report.get('overall')}`**（覆盖 `total={qa_report.get('n_materials')}`，`tier2={qa_report.get('n_tier2_evaluated')}`，`tier1_filtered={qa_report.get('n_tier1_filtered')}`）",
             "",
-            "| QA 门禁编号 | 状态 | 失败条目数 | 说明 |",
+            "| 质检门禁 | 状态 | 失败数 | 核验内容 |",
             "| :--- | :---: | ---: | :--- |",
         ])
         for gname, ginfo in qa_report["gates"].items():
@@ -933,105 +930,112 @@ def build_screening_report(
             gdesc = ginfo.get("detail") or ginfo.get("description") or _GATE_DESC.get(gname, "配方定制硬质检门")
             md.append(f"| `{gname}` | {badge} | {ginfo.get('n_failed', 0)} | {gdesc} |")
     else:
-        md.append("- *尚未运行 Stage 3 QA 门禁；建议运行 `run_hts.py qa` 生成正式门禁审计报告。*")
+        md.append("- *尚未生成 `qa/universal_qa_report.json`；可运行 `run_hts.py qa` 补充正式硬质检审计。*")
 
     thr_expr = f"|{target_key} - {pos_thr:g}| ≤ {gray_abs} {unit}" if pos_thr != 0.0 else f"|{target_key}| ≤ {gray_abs} {unit}"
-    md.extend([
-        "",
-        f"- **阈值灰区排查（`{thr_expr}`）**：共检出 **{len(gray_items)}** 个贴近判定边界的敏感样本"
-        + (f"（示例：{', '.join(gray_items[:8])}）" if gray_items else "") + "，发表或实验投料前应对灰区样本进行更高精度复核并报告敏感性分析。",
-    ])
+    md.append(
+        f"\n- **阈值灰区排查（`{thr_expr}`）**：共检出 **{len(gray_items)}** 个贴近判定边界的敏感样本"
+        + (f"（示例：{', '.join(gray_items[:8])}）" if gray_items else "") + "。"
+    )
+
+    # Optional analytics (only expand if actually discovered / run, keeping report clean!)
+    if switches:
+        md.extend([
+            "",
+            f"### 6.5 同组分多晶型相变开关（发现 `{len(switches)}` 组）",
+            "",
+            "| 化学式 | 化学体系 | 阳性晶相 (目标值) | 阴性晶相 (目标值) |",
+            "| :--- | :--- | :--- | :--- |",
+        ])
+        for sw in switches[:15]:
+            p_str = ", ".join(f"`{x['sg'] or x['material_id']}` ({x['value']:+.4g})" for x in sw["positive_phases"])
+            n_str = ", ".join(f"`{x['sg'] or x['material_id']}` ({x['value']:+.4g})" for x in sw["negative_phases"])
+            md.append(f"| **{sw['formula']}** | `{sw['chemsys']}` | {p_str} | {n_str} |")
+
+    if descriptor_summary:
+        lin = (descriptor_summary.get("models") or {}).get("nested_linear_group_cv", {})
+        gb = (descriptor_summary.get("models") or {}).get("nested_gbdt_group_cv", {})
+        md.extend([
+            "",
+            "### 6.6 可选深度分析：0 K 静态描述符与防泄漏 Group-CV 归因",
+            "",
+            f"- **零泄漏分组交叉验证**：**{descriptor_summary.get('n_samples')}** 样本 / **{descriptor_summary.get('n_unique_groups')}** 独立 `{descriptor_summary.get('group_col', 'chemsys')}`，零泄漏核验 = **`{descriptor_summary.get('zero_group_leakage_verified')}`**；"
+            f"Linear (`ROC={lin.get('roc_auc')}`, `PR={lin.get('pr_auc_ap')}`)，GBDT (`ROC={gb.get('roc_auc')}`, `PR={gb.get('pr_auc_ap')}`)。",
+        ])
+        if feat_attr_rows:
+            md.extend([
+                "",
+                "| 排名 | 0 K 静态特征描述符 | 归因重要度 | 物理作用方向 |",
+                "| ---: | :--- | ---: | :--- |",
+            ])
+            for i_f, fr in enumerate(feat_attr_rows[:8], start=1):
+                fname = fr.get("feature") or fr.get("descriptor") or ""
+                imp = fr.get("mean_abs_attribution") or fr.get("importance") or fr.get("shap_mean_abs") or ""
+                sdir = _f(fr.get("signed_direction", fr.get("std_coef")))
+                sign = (f"正向促进 (`{sdir:+.2f}`)" if sdir > 0 else f"负向抑制 (`{sdir:+.2f}`)") if math.isfinite(sdir) else (fr.get("direction") or "—")
+                md.append(f"| {i_f} | `{fname}` | {_fmt(imp, 4)} | {sign} |")
 
     # =========================================================================
-    # Section 6: Limitations & Verification Recommendations
+    # Section 7: 3-Panel Overview Figure, Limitations, Verification & Deliverables
     # =========================================================================
     md.extend([
         "",
         "---",
         "",
-        "## 6. 科学局限性与下一步复核建议",
+        "## 7. 筛选结果三联汇总图与复核建议",
         "",
-        "### 6.1 领域专属高精度复核路线",
+        "### 7.1 三联汇总总览图",
         "",
     ])
+    if overview_fig_relpath:
+        md.extend([
+            f"![高通量筛选三联汇总总览图]({overview_fig_relpath})",
+            "",
+            f"> **图 1（三联汇总总览图）**：*(a)* 五级逐级收窄筛选漏斗（`{n_initial} → {n_clean} → {n_ok} → {n_t2} → {n_pos} Hits`）；"
+            "*(b)* 阳性命中（红）与非活性/淘汰（蓝）在化学家族/晶系中的占比分布对比；"
+            "*(c)* 全池材料在二维核心物理机理平面上的分区分布及自动选取的代表性晶体 3D 结构插图（同步导出 600 dpi PNG + PDF/SVG 矢量图）。",
+        ])
+    else:
+        md.append("- *提示：运行 `run_hts.py plot --project <dir>` 即可自动生成并嵌入三联汇总总览图。*")
+
+    md.extend(["", "### 7.2 科学局限性与下一步复核建议", ""])
     for idx_r, (title_r, body_r) in enumerate(_domain_verification_recommendations(recipe, language=language), start=1):
         md.append(f"{idx_r}. **{title_r}**：{body_r}")
 
     approx_audits = list(desc_cfg.get("approximation_audits") or [])
     if approx_audits:
-        md.extend([
-            "",
-            "### 6.2 配方声明的必查近似边界清单（Approximation Audits）",
-            "",
-        ])
-        for item in approx_audits:
-            md.append(f"- [ ] {item}")
+        md.append("")
+        md.append("**配方必查近似边界**：" + "；".join(approx_audits))
 
-    # Dynamic runtime warnings
     dyn_notes: list[str] = []
     if sentinel_scoreboard is None:
-        dyn_notes.append("尚未完成 Stage 1 标准基准体系标定，请补跑 `run_hts.py benchmark` 并汇报真实 MAE 与最大误差。")
+        dyn_notes.append("尚未完成经典对照材料校准，建议用 `run_hts.py funnel --calibrate-first` 或 `run_hts.py benchmark` 补跑验证。")
     if qa_overall != "PASS":
-        dyn_notes.append(f"Stage 3 硬 QA 门禁当前状态为 `{qa_overall}`，请先排查并消除失败门禁再推进实验或发表。")
+        dyn_notes.append(f"后台硬 QA 门禁状态为 `{qa_overall}`，请先排查失败门禁再推进实验或发表。")
     if len(gray_items) > 0:
-        dyn_notes.append(f"共有 {len(gray_items)} 个候选落入判定阈值灰区（±{gray_abs} {unit}），建议提升精度单独复算。")
-    if n_chemsys < 10:
-        dyn_notes.append(f"当前独立化学体系数较少（`chemsys = {n_chemsys}`），统计规律外推至未知化学空间时需谨慎。")
+        dyn_notes.append(f"共有 {len(gray_items)} 个候选落入判定阈值灰区（±{gray_abs} {unit}），建议提升精度复算。")
     if dyn_notes:
-        md.extend(["", "### 6.3 本轮运行动态审计提醒", ""])
+        md.append("")
         for dn in dyn_notes:
             md.append(f"- ⚠️ {dn}")
 
-    # =========================================================================
-    # Section 7: Per-Stage Tooling & Source Provenance Registry
-    # =========================================================================
-    tool_entries = collect_stage_tool_provenance(
-        pdir,
-        recipe,
-        rows,
-        qa_report=qa_report,
-        sentinel_scoreboard=sentinel_scoreboard,
-        descriptor_summary=descriptor_summary,
-        raw_meta=raw_meta,
-    )
-    py_ver = f"Python {sys.version_info.major}.{sys.version_info.minor}.{sys.version_info.micro}"
     md.extend([
         "",
-        "---",
+        "### 7.3 归档产物速查清单",
         "",
-        "## 7. 各筛选阶段调用工具与来源溯源",
-        "",
-        f"> **可复现与透明声明**：本报告由 `universal-hts v{FRAMEWORK_VERSION}`（`{py_ver}`）自动审计生成。下表逐阶段列明本轮筛选实际调用的框架模块、第三方开源引擎/机器学习势函数、外部数据库或商业软件及其权威来源出处。",
-        "",
-        "| 筛选阶段 | 调用工具 / 模块 | 实测版本 / 标识 | 工具来源与出处 | 本阶段职责 |",
-        "| :--- | :--- | :--- | :--- | :--- |",
-    ])
-    for te in tool_entries:
-        md.append(f"| **{te['stage']}** | {te['tool']} | {te['version']} | {te['source']} | {te['role']} |")
-
-    # =========================================================================
-    # Section 8: Archived Deliverables Inventory
-    # =========================================================================
-    md.extend([
-        "",
-        "---",
-        "",
-        "## 8. 归档产物文件清单",
-        "",
-        "| 产物类别 | 相对路径（位于项目目录下） | 状态 |",
+        "| 产物类别 | 相对路径 | 状态 |",
         "| :--- | :--- | :---: |",
     ])
     deliverables = [
-        ("完整筛选报告 (Markdown)", "qa/screening_report.md"),
-        ("审稿人独立审计日志", "qa/audit_log.md"),
+        ("7 步完整筛选报告 (Markdown)", "qa/screening_report.md"),
         ("三联汇总总览图 (600 dpi PNG)", "figures/PNG_600dpi/Fig_screening_overview.png"),
         ("三联汇总总览图 (PDF / SVG 矢量)", "figures/PDF_vector/Fig_screening_overview.pdf"),
+        ("本地工具与预训练模型检索清单", "local_tools_inventory.json"),
         ("主筛选数据总表", "funnel/funnel_master.csv"),
-        ("Stage 0 清洗结构池", "pool/clean_pool.csv"),
-        ("Stage 1 基准标定报告", "sentinel/sentinel_scoreboard.json"),
-        ("Stage 3 硬 QA 门禁报告", "qa/universal_qa_report.json"),
-        ("Stage 5 防泄漏 Group-CV 审计", "descriptors/descriptor_audit_summary.json"),
-        ("离线单文件交互看板", "qa/dashboard.html"),
+        ("统一清洗总池（含经典对照）", "pool/clean_pool.csv"),
+        ("经典对照校准报告", "sentinel/sentinel_scoreboard.json"),
+        ("后台硬质检 QA 报告", "qa/universal_qa_report.json"),
+        ("离线交互看板（可选）", "qa/dashboard.html"),
     ]
     for cat, relp in deliverables:
         exists = (pdir / relp).is_file() or (relp == "qa/screening_report.md")
