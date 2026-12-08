@@ -115,15 +115,23 @@ def evaluate_universal_qa(rows: list[dict[str, Any]], recipe: dict[str, Any]) ->
                 if raw_des is None or str(raw_des).strip() == "":
                     failures["G7_ADSORBATE_INTEGRITY"].append(f"{key} (MISSING_ADSORBATE_DESORBED)")
                 elif _to_bool(raw_des):
-                    failures["G7_ADSORBATE_INTEGRITY"].append(f"{key} (ADSORBATE_DESORBED)")
+                    if is_t1_filtered:
+                        tier1_safety_rejects.append(f"{key} (tier1_filtered ADSORBATE_DESORBED)")
+                    else:
+                        failures["G7_ADSORBATE_INTEGRITY"].append(f"{key} (ADSORBATE_DESORBED)")
             if max_surf_rms is not None:
                 srms = _to_float(r.get("surface_reconstruction_rms_A"))
                 if not math.isfinite(srms):
                     failures["G7_ADSORBATE_INTEGRITY"].append(f"{key} (MISSING_SURFACE_RMS)")
                 elif srms > float(max_surf_rms):
-                    failures["G7_ADSORBATE_INTEGRITY"].append(
-                        f"{key} (surface_rms={srms:.3f} A > {float(max_surf_rms)} A)"
-                    )
+                    if is_t1_filtered:
+                        tier1_safety_rejects.append(
+                            f"{key} (tier1_filtered surface_rms={srms:.3f} A > {float(max_surf_rms)} A)"
+                        )
+                    else:
+                        failures["G7_ADSORBATE_INTEGRITY"].append(
+                            f"{key} (surface_rms={srms:.3f} A > {float(max_surf_rms)} A)"
+                        )
 
         if max_host_rmsd is not None:
             hrmsd = _to_float(r.get("host_max_rmsd_A"))

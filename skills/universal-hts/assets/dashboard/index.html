@@ -216,7 +216,7 @@ function renderAll(data) {
   const rows = [
     ["Clean Pool (Stage 0)", data.pool_counts.kept, ""],
     ["Funnel Completed (Stage 2)", p.completed, ""],
-    ["Tier-2 Confirmed (OK)", p.ok, "teal"],
+    ["Tier-2 Confirmed (OK)", (p.tier2_ran !== undefined ? p.tier2_ran : p.ok), "teal"],
     ["Positive Hits", p.positive, "crimson"],
   ];
   document.getElementById("funnelBars").innerHTML = rows.map(([lbl, val, cls]) => {
